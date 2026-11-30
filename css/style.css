@@ -1789,3 +1789,4 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 .app-ui .hero .eyebrow { color: #fff; border-color: rgba(201,164,106,.7); background: rgba(255,255,255,.06); }
 .hero-aff { display: table; margin: -6px 0 4px; }
 .hero-aff + .ph-share-row { margin-top: 14px; }
+.hero .lead + .slogan { margin-top: -6px; }
