@@ -1520,7 +1520,7 @@ a.course-band { color: #fff; text-decoration: none; }
 .app-ui .lessons .open .num, .app-ui .num-pill { background: var(--navy); color: var(--rose); }
 .app-ui .lessons .done .num { background: var(--ok); color: #fff; }
 .app-ui .found a::after, .app-ui .lessons li.open > a::after {
-  content: "‹"; margin-inline-start: auto; color: var(--muted); font-size: 1.3rem; line-height: 1; padding-inline-start: 6px;
+  content: ""; flex: none; margin-inline-start: auto; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 0 2px 2px; transform: rotate(45deg); margin-inline-end: 4px;
 }
 .app-ui .lessons li.open > a { grid-template-columns: 38px 1fr auto 14px; }
 
@@ -1558,3 +1558,55 @@ a.course-band { color: #fff; text-decoration: none; }
   .app-ui .hero, .app-ui .page-head, .app-ui .site-footer { width: auto; margin: 0; border-radius: 0; box-shadow: none; }
 }
 @media (max-width: 860px) { .app-ui .admin-fab { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---- واجهة التطبيق: البطاقات الكبيرة تصبح صفوفًا (صورة مصغّرة + عنوان + وصف + سهم) ---- */
+.app-ui .lib-feature, .app-ui .topic-card {
+  min-height: 0; aspect-ratio: auto; display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 0 14px;
+  padding: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 20px; box-shadow: var(--soft); isolation: auto;
+}
+.app-ui .lib-feature::after, .app-ui .topic-card::after { display: none; }
+.app-ui .lib-feature .cover-img, .app-ui .topic-card .cover-img {
+  position: static; grid-column: 1; grid-row: 1; width: 74px; height: 74px; border-radius: 16px; z-index: auto; transform: none !important;
+}
+.app-ui .lib-feature-body, .app-ui .topic-body { grid-column: 2; grid-row: 1; padding: 0; max-width: none; gap: 2px; position: static; }
+.app-ui .lib-feature-body { display: grid; grid-template-columns: minmax(0, 1fr) 34px; }
+.app-ui .lib-feature-body > * { grid-column: 1; }
+.app-ui .lib-feature h2 { font-family: var(--font); font-weight: 800; font-size: 1.08rem; color: var(--ink); text-shadow: none; }
+.app-ui .lib-feature .lib-slogan, .app-ui .lib-feature p { color: var(--muted); font-size: .86rem; font-weight: 500; text-shadow: none; }
+.app-ui .lib-feature .topic-ic, .app-ui .topic-card .topic-ic { display: none; }
+/* الزر يصير رابطًا يغطي البطاقة كلها، ويظهر سهمًا في دائرة */
+.app-ui .lib-feature .btn.lib-go {
+  grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 34px; height: 34px; padding: 0; margin: 0; border-radius: 50%;
+  font-size: 0; background: var(--surface-2); color: var(--ink); position: static; box-shadow: none;
+}
+.app-ui .lib-feature .btn.lib-go::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateX(2px) rotate(45deg); }
+.app-ui .lib-feature .btn.lib-go::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+.app-ui .lib-feature { position: relative; }
+.app-ui .topic-body { grid-template-columns: minmax(0, 1fr) 34px; }
+.app-ui .topic-body b { grid-column: 1; font-size: 1.02rem; color: var(--ink); text-shadow: none; }
+.app-ui .topic-body small { grid-column: 1; color: var(--muted); text-shadow: none; font-size: .82rem; }
+.app-ui .topic-go {
+  grid-column: 2; grid-row: 1 / span 2; width: 34px; height: 34px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0; background: var(--surface-2); color: var(--ink);
+}
+.app-ui .topic-go::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateX(2px) rotate(45deg); }
+.app-ui .topic-card:hover, .app-ui .lib-feature:hover { border-color: var(--gold); }
+.app-ui .topic-grid, .app-ui .topic-grid.two { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .app-ui .topic-grid, .app-ui .topic-grid.two { grid-template-columns: 1fr; } }
+/* أقسام الرئيسية متقاربة كالقائمة */
+.app-ui #home-library, .app-ui #home-space, .app-ui #home-noor { padding-top: 10px; padding-bottom: 0; }
+
+/* مربعات الأيقونات (كما في الفيديو) */
+.app-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.app-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px 10px; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--soft, var(--shadow)); color: var(--ink); text-decoration: none !important;
+}
+.app-tile:hover { border-color: var(--gold); transform: translateY(-1px); }
+.app-tile-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--rose) 26%, var(--surface)); color: var(--navy); }
+:root[data-theme="dark"] .app-tile-ic { color: var(--rose); }
+.app-tile-ic .ic { width: 24px; height: 24px; }
+.app-tile small { font-size: .76rem; font-weight: 700; line-height: 1.35; }
+.app-tiles-sec { padding-bottom: 0; }
+.app-tiles-sec .sec-title { margin-bottom: 12px; }

@@ -140,7 +140,15 @@
       <div class="wrap"><blockquote class="hadith">${esc(SITE.hadith)} <cite>— حديث شريف</cite></blockquote></div>
     </section>
 
-    <section class="wrap section" id="home-library">
+    <section class="wrap section app-tiles-sec">
+      <h2 class="sec-title">روابط سريعة</h2>
+      <div class="app-tiles">
+        ${[["#/courses", "cap", "الدورات المتاحة"], ["#/plan", "map", "المخطط السنوي"], ["#/verify", "award", "التحقق من شهادة"], ["#/about", "layers", "عن المنصة"]]
+          .map(([h, i, t]) => `<a class="app-tile" href="${h}"><span class="app-tile-ic">${ic(i)}</span><small>${t}</small></a>`).join("")}
+      </div>
+    </section>
+
+    <section class="wrap section home-rows-first" id="home-library">
       <div class="lib-feature">
         ${coverImg(MH.fromRoot(h.libCover || "assets/library/hero.jpg"))}
         <div class="lib-feature-body">
