@@ -1784,3 +1784,5 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   /* التذييل يتكرر أسفل كل صفحة، وما فيه مذكور في البطاقة الكحلية و«عن المنصة»، فيُخفى في الهاتف */
   .app-ui .site-footer { display: none; }
 }
+.hero-org { margin: -4px 0 14px; padding: 8px 14px; border-radius: 14px; background: rgba(255,255,255,.08); border-inline-start: 3px solid #c9a46a; color: #fff; font-size: .95rem; line-height: 1.7; display: inline-block; }
+.hero-org b { color: #f3d8dc; }
