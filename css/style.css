@@ -1774,8 +1774,6 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 .home-search input { flex: 1; padding: 13px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; box-shadow: var(--soft, var(--shadow)); }
 .home-search .btn { border-radius: 16px; padding-inline: 20px; }
 @media (max-width: 860px) {
-  body.app-ui[data-area="home"] .site-header { display: none; }
-  .app-ui .site-header { transition: transform .25s ease; }
-  body.app-ui.hdr-hide .site-header { transform: translateY(calc(-100% - 24px - env(safe-area-inset-top, 0px))); }
+  /* الهاتف: لا شريط علوي؛ البحث في الرئيسية، والتنقل بالشريط السفلي ومسار الصفحة */
+  body.app-ui .site-header { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .app-ui .site-header { transition: none; } }
