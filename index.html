@@ -34,7 +34,9 @@
   <link rel="stylesheet" href="css/style.css?v=__BUILD__">
   <script>
     try { var t = localStorage.getItem("mahajja-theme"); if (t) document.documentElement.dataset.theme = t;
-      var fs = localStorage.getItem("mahajja-font"); if (fs) document.documentElement.dataset.font = fs; } catch (e) {}
+      var fp = localStorage.getItem("mahajja-fontpct"); if (!fp) { var fs = localStorage.getItem("mahajja-font"); fp = fs === "lg" ? "110" : fs === "xl" ? "125" : ""; }
+      if (fp && fp !== "100") document.documentElement.style.fontSize = fp + "%";
+      var rf = localStorage.getItem("mahajja-readfont"); if (rf) document.documentElement.dataset.read = rf; } catch (e) {}
   </script>
 </head>
 <body class="app-ui">
@@ -48,11 +50,12 @@
       <nav class="main-nav" aria-label="القائمة الرئيسية">
         <a href="#/" data-area="home">الرئيسية</a>
         <a href="#/courses" data-area="courses">الدورات المتاحة</a>
+        <a href="#/favorites" data-area="favorites">المفضّلة</a>
         <a href="#/student" data-area="student">حسابي</a>
       </nav>
       <div class="bar-tools">
-        <button class="icon-btn" id="fontToggle" aria-label="تكبير الخط" title="حجم الخط">ع<small>+</small></button>
-        <button class="icon-btn" id="themeToggle" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">☾</button>
+        <a class="icon-btn" href="#/search" aria-label="البحث في المنصة" title="البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <a class="icon-btn" href="#/settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
         <span id="userChip"></span>
         <button class="icon-btn menu" id="navToggle" aria-label="القائمة" aria-expanded="false">☰</button>
       </div>
@@ -84,6 +87,7 @@
   <nav class="bottom-nav" aria-label="التنقل السريع">
     <a href="#/" data-tab2="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>الرئيسية</span></a>
     <a href="#/courses" data-tab2="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-5"/><path d="M21.5 9v5"/></svg><span>الدورات</span></a>
+    <a href="#/favorites" data-tab2="favorites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg><span>المفضّلة</span></a>
     <a href="#/student" data-tab2="student"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-3.8 4.3-5.5 8-5.5s6.8 1.7 8 5.5"/></svg><span>حسابي</span></a>
   </nav>
 

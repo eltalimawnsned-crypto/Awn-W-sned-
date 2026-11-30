@@ -39,20 +39,21 @@
 
   /* ---------------- القوالب المشتركة ---------------- */
   /* زر «مشاركة» أعلى الصفحة (واتساب). share: عنوان الرسالة، أو [العنوان، الرابط المختصر #/…] */
-  const headShare = (share) => {
+  const headShare = (share, fav) => {
     if (!share) return "";
+    const favHtml = fav ? favBtn(fav) : "";
     const [t, h] = Array.isArray(share) ? share : [share, null];
     const url = h ? location.href.split("#")[0] + h : location.href;
     return `<div class="ph-share-row"><a class="ph-share" href="https://wa.me/?text=${encodeURIComponent(t + "\n" + url)}" target="_blank" rel="noopener">${WA_IC} مشاركة عبر واتساب</a>
-      <button type="button" class="ph-share ph-copy" data-copy-link${h ? ` data-url="${esc(url)}"` : ""}>نسخ الرابط</button></div>`;
+      <button type="button" class="ph-share ph-copy" data-copy-link${h ? ` data-url="${esc(url)}"` : ""}>نسخ الرابط</button>${favHtml}</div>`;
   };
-  const pageHead = (title, sub, crumbs = [], share) => `
+  const pageHead = (title, sub, crumbs = [], share, fav) => `
     <section class="page-head">
       <div class="wrap">
         ${crumbs.length ? `<nav class="crumbs">${crumbs.map(([t, h]) => (h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join("<i>‹</i>")}</nav>` : ""}
         <h1>${esc(title)}</h1>
         ${sub ? `<p>${esc(sub)}</p>` : ""}
-        ${headShare(share)}
+        ${headShare(share, fav)}
       </div>
     </section>`;
 
@@ -151,6 +152,7 @@
     </section>
 
     <section class="wrap" id="installSlot"></section>
+    ${fawaidCard()}
     <section class="wrap section app-tiles-sec">
       <h2 class="sec-title">روابط سريعة</h2>
       <div class="app-tiles">
@@ -274,7 +276,8 @@
     return `
     ${pageHead(it.title, it.desc, av
       ? [["الرئيسية", "#/"], ["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [it.title]]
-      : [["الرئيسية", "#/"], ["المكتبة العلمية", "#/library"], [cat.name, "#/library?cat=" + cat.id], [it.title]], it.title)}
+      : [["الرئيسية", "#/"], ["المكتبة العلمية", "#/library"], [cat.name, "#/library?cat=" + cat.id], [it.title]], it.title,
+      { k: "item:" + it.id, href: (av ? "#/space/item/" : "#/library/item/") + it.id, title: it.title, sub: it.author || cat.name, kind: it.type })}
     <section class="wrap section detail">
       <div class="detail-main">
         ${media}
@@ -416,7 +419,7 @@
     const cat = catOf(s.cat);
     const pls = playlistsOf(s.id);
     return `
-    ${pageHead(s.name, s.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name]], s.name)}
+    ${pageHead(s.name, s.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name]], s.name, { k: "series:" + s.id, href: "#/series/" + s.id, title: s.name, sub: cat.name, kind: "series" })}
     <section class="wrap section detail">
       <div class="detail-main">
         <h2 class="sec-title">قوائم التشغيل</h2>
@@ -455,7 +458,7 @@
     const enrolled = u && u.enrolled[c.id];
     const t = teacher(c.teacher);
     return `
-    ${pageHead(c.title, c.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title]], c.title + " — " + s.name)}
+    ${pageHead(c.title, c.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title]], c.title + " — " + s.name, { k: "pl:" + c.id, href: "#/playlist/" + c.id, title: c.title, sub: s.name, kind: "playlist" })}
     <section class="wrap section detail">
       <div class="detail-main">
         <div class="box">
@@ -558,7 +561,7 @@
     const u = me();
     rememberLast({ href: `#/lesson/${c.id}/${l.id}`, title: lessonName(l), sub: `${s.name} — ${c.title}`, audio: !!l.audio });
     return `
-    ${pageHead(lessonName(l), `${s.name} — ${c.title}`, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title, "#/playlist/" + c.id], [l.title]], lessonName(l) + " — " + s.name)}
+    ${pageHead(lessonName(l), `${s.name} — ${c.title}`, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title, "#/playlist/" + c.id], [l.title]], lessonName(l) + " — " + s.name, { k: "lesson:" + c.id + "/" + l.id, href: `#/lesson/${c.id}/${l.id}`, title: lessonName(l), sub: `${s.name} — ${c.title}`, kind: l.audio && !l.video ? "audio" : "lesson" })}
     <section class="wrap section detail">
       <div class="detail-main">
         ${lessonMain(c, l)}
@@ -816,7 +819,7 @@
         : `${js === "rejected" ? `<div class="pending">لم يُقبل طلبك السابق. يمكنك إعادة الطلب أو التواصل مع إدارة المعهد.</div>` : ""}
            <button class="btn block" data-enroll="${esc(c.id)}">${u ? (js === "rejected" ? "إعادة طلب الالتحاق" : "طلب الالتحاق بالدورة") : "سجّل الدخول لطلب الالتحاق"}</button>`;
     return `
-    ${pageHead(c.title, c.desc, [["الرئيسية", "#/"], ["الدورات المتاحة", "#/courses"], [c.title]], "دورة «" + c.title + "» — منصة المحجة البيضاء")}
+    ${pageHead(c.title, c.desc, [["الرئيسية", "#/"], ["الدورات المتاحة", "#/courses"], [c.title]], "دورة «" + c.title + "» — منصة المحجة البيضاء", { k: "course:" + c.id, href: "#/courses/" + c.id, title: c.title, sub: "دورة", kind: "course" })}
     <section class="wrap section detail">
       <div class="detail-main">
         ${(c.goals || []).length ? `<div class="box"><h3>${ic("check")} أهداف الدورة</h3><ul class="goals">${c.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
@@ -1300,6 +1303,200 @@
     installEvt = null; fillInstall();
   }
 
+  /* ================= المرحلة الثانية =================
+     الإعدادات والمفضّلة محفوظة في هذا الجهاز فقط (localStorage). */
+
+  /* ---- المفضّلة ---- */
+  const FAV_IC = { lesson: "▶", audio: "♪", video: "▶", book: "📕", file: "📄", text: "☰", series: "📚", playlist: "☰", course: "🎓" };
+  const FAV_GROUP = { lesson: "الحلقات والدروس", audio: "الحلقات والدروس", video: "الحلقات والدروس", text: "الحلقات والدروس", book: "الكتب", file: "الكتب", series: "السلاسل وقوائم التشغيل", playlist: "السلاسل وقوائم التشغيل", course: "الدورات" };
+  const favs = () => { try { const x = JSON.parse(lsGet("mahajja-favs") || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+  const saveFavs = (xs) => lsSet("mahajja-favs", JSON.stringify(xs));
+  const isFav = (k) => favs().some((x) => x.k === k);
+  const favBtn = (o) => `<button type="button" class="ph-share ph-fav${isFav(o.k) ? " on" : ""}" data-fav="${esc(JSON.stringify(o))}" aria-pressed="${isFav(o.k)}">${isFav(o.k) ? "★ في المفضّلة" : "☆ أضف إلى المفضّلة"}</button>`;
+  function toggleFav(btn) {
+    let o; try { o = JSON.parse(btn.dataset.fav); } catch (e) { return; }
+    const xs = favs(), i = xs.findIndex((x) => x.k === o.k);
+    if (i >= 0) { xs.splice(i, 1); toast("أُزيل من المفضّلة"); } else { xs.unshift(Object.assign({ t: Date.now() }, o)); toast("أُضيف إلى المفضّلة ★"); }
+    saveFavs(xs);
+    const on = i < 0;
+    btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? "★ في المفضّلة" : "☆ أضف إلى المفضّلة";
+  }
+  const removeFav = (k) => saveFavs(favs().filter((x) => x.k !== k));
+  function viewFavorites() {
+    const xs = favs();
+    const groups = [...new Set(xs.map((x) => FAV_GROUP[x.kind] || "أخرى"))];
+    return `
+    ${pageHead("المفضّلة", "ما حفظته للرجوع إليه. تُحفظ المفضّلة في هذا الجهاز.", [["الرئيسية", "#/"], ["المفضّلة"]])}
+    <section class="wrap section narrow">
+      ${xs.length ? groups.map((g) => `<h2 class="sub-title">${esc(g)}</h2>
+        <ul class="found fav-list mb">${xs.filter((x) => (FAV_GROUP[x.kind] || "أخرى") === g).map((x) => `<li>
+          <a href="${esc(x.href)}"><span class="num-pill">${FAV_IC[x.kind] || "★"}</span><span><b>${esc(x.title)}</b><small class="muted">${esc(x.sub || "")}</small></span></a>
+          <button type="button" class="fav-rm" data-fav-rm="${esc(x.k)}" aria-label="إزالة من المفضّلة">✕</button></li>`).join("")}</ul>`).join("")
+        : `<div class="empty"><p style="font-size:2.2rem;margin:0">☆</p><p><b>لم تحفظ شيئًا بعد.</b></p><p>اضغط «☆ أضف إلى المفضّلة» أعلى أي حلقة أو كتاب أو سلسلة أو دورة، فتجده هنا.</p>
+          <div class="actions center"><a class="btn" href="#/space">تصفّح فضاء الطلاب</a><a class="btn ghost" href="#/library">المكتبة العلمية</a></div></div>`}
+    </section>`;
+  }
+
+  /* ---- البحث الشامل: الدورات والكتب والسلاسل والحلقات ---- */
+  function viewSearch(params) {
+    const q = ((params && params.get("q")) || "").trim();
+    const k = norm(q);
+    const hit = (...xs) => k && xs.some((x) => norm(x).includes(k));
+    const vis = (cat) => topics().some((t) => t.id === cat);
+    const progs = k ? programs().filter((c) => !c.hidden && hit(c.title, c.desc, (c.goals || []).join(" "))) : [];
+    const books = k ? libDocs().filter((i) => hit(i.title, i.author, i.desc)) : [];
+    const ser = k ? state.series.filter((s) => vis(s.cat) && hit(s.name, s.matn, s.author, s.desc)) : [];
+    const pls = k ? state.courses.filter((c) => { const s = seriesOf(c.series); return s && vis(s.cat) && hit(c.title, c.desc); }) : [];
+    const eps = [];
+    if (k) state.courses.forEach((c) => { const s = seriesOf(c.series); if (!s || !vis(s.cat)) return; c.lessons.forEach((l) => { if (hit(l.topic, l.title, l.summary)) eps.push({ c, l, s }); }); });
+    const singles = k ? state.library.filter((i) => isAV(i) && vis(i.cat) && hit(i.title, i.author, i.desc)) : [];
+    const n = progs.length + books.length + ser.length + pls.length + eps.length + singles.length;
+    const row = (href, pill, title, sub) => `<li><a href="${href}"><span class="num-pill">${pill}</span><span><b>${esc(title)}</b><small class="muted">${esc(sub || "")}</small></span></a></li>`;
+    const grp = (title, items) => items.length ? `<h2 class="sub-title">${title} <small class="muted">(${arNum(items.length)})</small></h2><ul class="found mb">${items.join("")}</ul>` : "";
+    return `
+    ${pageHead("البحث في المنصة", "ابحث في الدورات والكتب والسلاسل والحلقات معًا.", [["الرئيسية", "#/"], ["البحث"]])}
+    <section class="wrap section narrow">
+      <form class="search mb" data-form="globalSearch" role="search">
+        <input type="search" name="q" value="${esc(q)}" placeholder="اكتب كلمة: اسم متن، موضوع، شيخ، كتاب…" aria-label="البحث في المنصة" ${q ? "" : "autofocus"}>
+        <button class="btn">بحث</button>
+      </form>
+      ${!k ? `<p class="muted">لا يهم الهمز ولا التاء المربوطة ولا الألف المقصورة: «الاخضري» تجد «الأخضري».</p>`
+        : n ? `<p class="muted">${arNum(n)} نتيجة لـ«${esc(q)}»</p>
+          ${grp("الدورات", progs.map((c) => row("#/courses/" + c.id, "🎓", c.title, c.desc)))}
+          ${grp("الكتب", books.map((i) => row("#/library/item/" + i.id, "📕", i.title, i.author)))}
+          ${grp("المتون والسلاسل", ser.map((s) => row("#/series/" + s.id, "📚", s.name, catOf(s.cat).name)))}
+          ${grp("قوائم التشغيل", pls.map((c) => row("#/playlist/" + c.id, ic("play"), c.title, seriesOf(c.series).name)))}
+          ${grp("الحلقات", eps.slice(0, 40).map(({ c, l, s }) => row(`#/lesson/${c.id}/${l.id}`, pad2(l.num), l.topic || l.title, `${s.name} — ${c.title}`)))}
+          ${grp("دروس وتلاوات مفردة", singles.map((i) => row("#/space/item/" + i.id, typeIcon[i.type] || "♪", i.title, i.author)))}`
+        : `<div class="empty">لا توجد نتائج لـ«${esc(q)}». جرّب كلمة أقصر أو أخرى.</div>`}
+    </section>`;
+  }
+
+  /* ---- الإعدادات ---- */
+  const FONT_STEPS = [85, 90, 100, 110, 120, 130, 140, 150];
+  const curFontPct = () => { const v = Number(lsGet("mahajja-fontpct")); if (FONT_STEPS.includes(v)) return v; const o = lsGet("mahajja-font"); return o === "lg" ? 110 : o === "xl" ? 125 : 100; };
+  function stepFont(dir) {
+    const cur = curFontPct();
+    let i = FONT_STEPS.findIndex((x) => x >= cur); if (i < 0) i = FONT_STEPS.length - 1;
+    if (FONT_STEPS[i] !== cur && dir < 0) i++;
+    const nx = FONT_STEPS[Math.max(0, Math.min(FONT_STEPS.length - 1, i + dir))];
+    lsSet("mahajja-fontpct", String(nx)); lsSet("mahajja-font", "");
+    document.documentElement.style.fontSize = nx === 100 ? "" : nx + "%";
+    delete document.documentElement.dataset.font;
+  }
+  const curTheme = () => lsGet("mahajja-theme") || "auto";
+  function setTheme(v) {
+    if (v === "auto") { delete document.documentElement.dataset.theme; lsSet("mahajja-theme", ""); }
+    else { document.documentElement.dataset.theme = v; lsSet("mahajja-theme", v); }
+  }
+  function setReadFont(v) {
+    if (v) document.documentElement.dataset.read = v; else delete document.documentElement.dataset.read;
+    lsSet("mahajja-readfont", v || "");
+  }
+  const seg = (attr, cur, opts) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button type="button" class="${String(cur) === String(v) ? "on" : ""}" data-${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
+  function viewSettings() {
+    const pct = curFontPct();
+    const nFav = favs().length;
+    const build = (() => { const m = document.querySelector('meta[name="build"]'); return m && m.content !== "__BUILD__" ? m.content : "محلي"; })();
+    return `
+    ${pageHead("الإعدادات", "تُحفظ إعداداتك في هذا الجهاز.", [["الرئيسية", "#/"], ["الإعدادات"]])}
+    <section class="wrap section narrow settings">
+      <h2 class="sub-title">المظهر</h2>
+      <div class="set-group">
+        <div class="set-row"><span>الوضع</span>${seg("set-theme", curTheme(), [["auto", "تلقائي"], ["light", "نهاري"], ["dark", "ليلي"]])}</div>
+      </div>
+
+      <h2 class="sub-title">الخط</h2>
+      <div class="set-group">
+        <div class="set-row"><span>حجم الخط</span>
+          <div class="stepper-ctl"><button type="button" data-font-step="-1" aria-label="تصغير الخط" ${pct <= FONT_STEPS[0] ? "disabled" : ""}>−</button><b dir="ltr">${arNum(pct)}٪</b><button type="button" data-font-step="1" aria-label="تكبير الخط" ${pct >= FONT_STEPS[FONT_STEPS.length - 1] ? "disabled" : ""}>+</button></div></div>
+        <div class="set-row"><span>خط القراءة<small>للملخصات والفوائد والمقالات</small></span>${seg("set-read", lsGet("mahajja-readfont") || "", [["", "حديث"], ["naskh", "نسخي"]])}</div>
+        <p class="set-preview">«${esc(SITE.hadith)}»</p>
+      </div>
+
+      <h2 class="sub-title">الصوت</h2>
+      <div class="set-group">
+        <div class="set-row"><span>سرعة التشغيل</span>${seg("set-speed", curSpeed(), SPEEDS.slice().sort((a, b) => a - b).map((r) => [r, speedTxt(r)]))}</div>
+      </div>
+
+      <h2 class="sub-title">التطبيق</h2>
+      <div class="set-group">
+        <a class="set-row set-link" href="#/" data-show-install><span>📲 تثبيت المنصة على الهاتف</span><i>‹</i></a>
+        <a class="set-row set-link" href="#/" data-share-site><span>💬 شارك المنصة عبر واتساب</span><i>‹</i></a>
+        <a class="set-row set-link" href="#/favorites"><span>★ المفضّلة</span><span class="muted">${arNum(nFav)}</span></a>
+        <button type="button" class="set-row set-link" data-clear-history><span>🗑 مسح سجل الاستماع و«تابع من حيث توقفت»</span></button>
+      </div>
+      <p class="muted small center-text">الإصدار <bdi dir="ltr">${esc(build)}</bdi></p>
+    </section>`;
+  }
+
+  /* ---- الاختبار: سؤال في كل شاشة، مع شريط تقدّم وحفظ تلقائي للإجابات ---- */
+  const qsDraftKey = (f) => "mahajja-quiz:" + f.dataset.course + "@" + (f.dataset.unit || "");
+  function enhanceQuiz() {
+    const f = $("#quizForm");
+    if (!f || f.classList.contains("stepper")) return;
+    const fs = $$("fieldset", f);
+    if (fs.length < 2) return;
+    f.classList.add("stepper");
+    $$("input[required]", f).forEach((x) => x.removeAttribute("required"));
+    let draft = {}; try { draft = JSON.parse(lsGet(qsDraftKey(f)) || "{}") || {}; } catch (e) { draft = {}; }
+    Object.entries(draft).forEach(([n, val]) => { const el = f.querySelector(`input[name="${n}"][value="${val}"]`); if (el) el.checked = true; });
+    fs[0].insertAdjacentHTML("beforebegin", `<div class="qs-head"><b id="qsNum"></b><span class="bar"><span id="qsBar"></span></span></div>`);
+    fs[fs.length - 1].insertAdjacentHTML("afterend", `<div class="qs-nav">
+        <button type="button" class="btn ghost" data-qs="prev">→ السابق</button>
+        <button type="button" class="btn" data-qs="next">التالي ←</button></div>
+      <div class="qs-dots" aria-label="الانتقال إلى سؤال">${fs.map((x, i) => `<button type="button" data-qs-go="${i}" aria-label="السؤال ${arNum(i + 1)}">${arNum(i + 1)}</button>`).join("")}</div>`);
+    const answered = new Set($$("input:checked", f).map((x) => x.name)).size;
+    if ($("#quizProgress")) $("#quizProgress").textContent = `أجبت عن ${arNum(answered)} من ${arNum(fs.length)}`;
+    const first = fs.findIndex((x) => !x.querySelector("input:checked"));
+    qsShow(first < 0 ? fs.length - 1 : first);
+  }
+  function qsShow(i) {
+    const f = $("#quizForm"); if (!f) return;
+    const fs = $$("fieldset", f), n = fs.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    f.dataset.step = i;
+    fs.forEach((x, j) => { x.hidden = j !== i; });
+    $("#qsNum").textContent = `السؤال ${arNum(i + 1)} من ${arNum(n)}`;
+    $("#qsBar").style.width = Math.round(((i + 1) / n) * 100) + "%";
+    f.querySelector('[data-qs="prev"]').disabled = i === 0;
+    const last = i === n - 1;
+    f.querySelector('[data-qs="next"]').hidden = last;
+    const sub = f.querySelector("button.btn.lg"); if (sub) sub.hidden = !last;
+    $$(".qs-dots button", f).forEach((b, j) => { b.classList.toggle("cur", j === i); b.classList.toggle("done", !!fs[j].querySelector("input:checked")); });
+  }
+  function qsGo(dir, manual) {
+    const f = $("#quizForm"); if (!f) return;
+    const i = Number(f.dataset.step || 0);
+    if (manual && dir > 0 && !$$("fieldset", f)[i].querySelector("input:checked")) { toast("اختر إجابة، أو انتقل برقم السؤال أسفل الصفحة", "warn"); }
+    qsShow(i + dir);
+    f.scrollIntoView({ block: "start" });
+  }
+  let qsTimer = 0;
+  function qsChanged(f, input) {
+    const d = {}; $$("input:checked", f).forEach((x) => { d[x.name] = x.value; });
+    lsSet(qsDraftKey(f), JSON.stringify(d));
+    const fs = $$("fieldset", f), i = Number(f.dataset.step || 0);
+    $$(".qs-dots button", f).forEach((b, j) => b.classList.toggle("done", !!fs[j].querySelector("input:checked")));
+    clearTimeout(qsTimer);
+    if (input.closest("fieldset") === fs[i] && i < fs.length - 1) qsTimer = setTimeout(() => qsShow(i + 1), 450);
+  }
+
+  /* ---- فائدة اليوم: تختارها الإدارة، وتتبدّل يوميًا ---- */
+  function fawaidCard() {
+    const xs = (((state.settings || {}).home || {}).fawaid || []).filter((x) => x && x.text);
+    if (!xs.length) return "";
+    const d = new Date(); const day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
+    const f = xs[day % xs.length];
+    const msg = `💡 فائدة اليوم\n${f.text}${f.src ? "\n— " + f.src : ""}\n\n${location.href.split("#")[0]}`;
+    return `<section class="wrap section fawaid-sec"><div class="fawaid">
+      <span class="fawaid-tag">💡 فائدة اليوم</span>
+      <p>${esc(f.text)}</p>${f.src ? `<small>— ${esc(f.src)}</small>` : ""}
+      <a class="ph-share" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA_IC} أرسلها لمن تحب</a>
+    </div></section>`;
+  }
+
   function route() {
     const raw = location.hash.slice(1) || "/";
     const [path, qs] = raw.split("?");
@@ -1323,6 +1520,9 @@
     else if (area === "noor") html = viewNoor();
     else if (area === "courses") html = seg[1] ? viewCourseInfo(seg[1]) : viewStudentCourses();
     else if (area === "about") html = viewAbout();
+    else if (area === "settings") html = viewSettings();
+    else if (area === "favorites") html = viewFavorites();
+    else if (area === "search") html = viewSearch(params);
     else if (area === "series") html = viewSeries(seg[1]);
     else if (area === "playlist") html = viewPlaylist(seg[1]);
     else if (area === "lesson") html = viewLessonPublic(seg[1], seg[2]);
@@ -1343,7 +1543,7 @@
     $("#app").innerHTML = html;
     document.body.dataset.area = area;
     /* القائمة الثلاثية: الرئيسية (ومعها المكتبة وفضاء الطلاب) · الدورات المتاحة · حسابي */
-    const navArea = area === "courses" ? "courses" : area === "student" ? "student" : area === "about" ? "" : "home";
+    const navArea = area === "courses" ? "courses" : area === "student" ? "student" : area === "favorites" ? "favorites" : ["about", "settings", "search"].includes(area) ? "" : "home";
     $$(".main-nav a").forEach((a) => a.classList.toggle("on", a.dataset.area === navArea));
     $$(".bottom-nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab2 === navArea));
     $("#navToggle").setAttribute("aria-expanded", "false");
@@ -1354,6 +1554,7 @@
     renderRegBar(area);
     renderStorageWarn();
     enhanceAudio($("#app"));
+    enhanceQuiz();
     fillInstall();
     window.scrollTo(0, 0);
   }
@@ -1459,6 +1660,19 @@
       return;
     }
     if (d.aud) { audAction(t, d.aud); return; }
+    if (d.fav) { toggleFav(t); return; }
+    if (d.favRm) { removeFav(d.favRm); route(); return; }
+    if (d.setTheme) { setTheme(d.setTheme); route(); return; }
+    if (d.setRead !== undefined) { setReadFont(d.setRead); route(); return; }
+    if (d.fontStep) { stepFont(Number(d.fontStep)); route(); return; }
+    if (d.setSpeed) { lsSet("mahajja-speed", d.setSpeed); $$("audio").forEach((x) => { x.defaultPlaybackRate = x.playbackRate = Number(d.setSpeed); }); route(); return; }
+    if (d.clearHistory !== undefined) {
+      if (!confirmTap(t, "تأكيد المسح؟")) return;
+      try { Object.keys(localStorage).filter((k) => k.startsWith("mahajja-pos:") || k === "mahajja-last-seen").forEach((k) => localStorage.removeItem(k)); } catch (e2) { /* */ }
+      toast("مُسح سجل الاستماع من هذا الجهاز"); route(); return;
+    }
+    if (d.qs) { qsGo(d.qs === "next" ? 1 : -1, true); return; }
+    if (d.qsGo !== undefined) { qsShow(Number(d.qsGo)); return; }
     if (d.install !== undefined) { doInstall(); return; }
     if (d.iosGuide !== undefined) { openIOSGuide(); return; }
     if (d.iosClose !== undefined) { closeIOSGuide(); return; }
@@ -1471,6 +1685,7 @@
       lsSet("mahajja-install-x", "");
       if (isStandalone()) { e.preventDefault(); toast("المنصة مثبّتة على جهازك بالفعل"); return; }
       if (isIOSdev() && !installEvt) { e.preventDefault(); openIOSGuide(); return; }
+      if (installEvt) { e.preventDefault(); doInstall(); return; }
       setTimeout(() => { fillInstall(); const el = $("#installSlot"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
       return;
     }
@@ -1564,6 +1779,7 @@
       const total = f.querySelectorAll("fieldset").length;
       const answered = new Set($$("input:checked", f).map((x) => x.name)).size;
       $("#quizProgress").textContent = `أجبت عن ${arNum(answered)} من ${arNum(total)}`;
+      if (f.classList.contains("stepper")) qsChanged(f, e.target);
     }
   });
   document.addEventListener("keydown", (e) => {
@@ -1579,6 +1795,10 @@
     const v = Object.fromEntries(new FormData(f).entries());
 
     switch (f.dataset.form || f.id) {
+      case "globalSearch": {
+        location.hash = "#/search" + ((v.q || "").trim() ? "?q=" + encodeURIComponent(v.q.trim()) : "");
+        break;
+      }
       case "spaceSearch": {
         location.hash = "#/space" + ((v.q || "").trim() ? "?q=" + encodeURIComponent(v.q.trim()) : "");
         break;
@@ -1642,6 +1862,8 @@
         const c = unit ? { quiz: (stageOf(c0, unit) || {}).quiz || [] } : c0;
         const key = unit ? stageKey(cid, unit) : cid;
         const answers = c.quiz.map((q, i) => Number(v["q" + i]));
+        const miss = c.quiz.findIndex((q, i) => v["q" + i] === undefined);
+        if (miss >= 0) { toast(`لم تجب عن السؤال ${arNum(miss + 1)} بعد`, "warn"); if (f.classList.contains("stepper")) qsShow(miss); break; }
         const fbtn = f.querySelector("[data-final]");
         if (fbtn && !confirmTap(fbtn, "تأكيد التسليم؟ لا يمكن التعديل بعده — اضغط مرة أخرى")) break;
         if (MH.cloud.online && MH.cloud.online()) {
@@ -1655,6 +1877,7 @@
           me().results[key] = { score, total: c.quiz.length, date: today(), answers };
           save();
         }
+        lsSet(qsDraftKey(f), "");
         const rk = me().results[key];
         toast(rk && rk.pending ? "تم تسليم إجاباتك، وتُعلَن النتيجة بعد مراجعة الإدارة" : passed(rk) ? "أحسنت! نجحت في الاختبار" : "لم تبلغ ٦٠٪؛ راجع الدروس وأعد المحاولة", rk && (rk.pending || passed(rk)) ? "ok" : "warn");
         const qh = unit ? `#/student/stage/${cid}/${unit}` : "#/student/quiz/" + cid;
