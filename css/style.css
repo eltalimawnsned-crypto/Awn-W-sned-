@@ -1610,3 +1610,34 @@ a.course-band { color: #fff; text-decoration: none; }
 .app-tile small { font-size: .76rem; font-weight: 700; line-height: 1.35; }
 .app-tiles-sec { padding-bottom: 0; }
 .app-tiles-sec .sec-title { margin-bottom: 12px; }
+
+/* =========================================================
+   المرحلة الأولى: مشاركة واتساب، والمشغّل الصوتي، و«تابع من حيث توقفت»، وتثبيت التطبيق
+   ========================================================= */
+.share-row { display: grid; gap: 8px; margin-top: 10px; }
+.box > .share-row:first-child { margin-top: 0; }
+.wa-share { background: #1f9d55; color: #fff; border-color: #1f9d55; }
+.wa-share:hover { background: #198a4a; }
+.wa-share .ic { width: 20px; height: 20px; }
+
+.aud-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.aud-b { font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; padding: 6px 12px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.aud-b:hover { border-color: var(--gold); }
+.aud-speed { min-width: 64px; }
+.aud-resume { background: var(--navy); color: #fff; border-color: var(--navy); }
+:root[data-theme="dark"] .aud-resume { background: var(--rose); color: var(--navy); }
+.audio-box audio { width: 100%; }
+
+.continue.last-seen { grid-template-columns: 52px minmax(0, 1fr) auto; --c: var(--navy); }
+.continue.last-seen .continue-icon { width: 52px; height: 52px; text-decoration: none; color: #fff; }
+.continue.last-seen .continue-text { color: var(--ink); text-decoration: none; }
+.continue.last-seen .continue-text b { font-size: 1.02rem; line-height: 1.5; }
+@media (max-width: 560px) { .continue.last-seen { grid-template-columns: 46px minmax(0, 1fr) auto; } .continue.last-seen .continue-icon { width: 46px; height: 46px; } }
+.ls-x { background: none; border: 0; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 6px; line-height: 1; align-self: start; }
+
+.install-card { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; margin-top: 12px;
+  padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--soft, var(--shadow)); }
+.install-card img { border-radius: 12px; }
+.install-card b { display: block; }
+.install-card small { color: var(--muted); font-size: .82rem; line-height: 1.6; display: block; }

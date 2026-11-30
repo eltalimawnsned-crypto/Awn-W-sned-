@@ -116,7 +116,7 @@
     const docs = libDocs();
     const h = (state.settings && state.settings.home) || {};
     return `
-    ${me() && currentCourse(me()) ? `<section class="wrap continue-top">${continueCard(me())}</section>` : ""}
+    ${me() && currentCourse(me()) ? `<section class="wrap continue-top">${continueCard(me())}</section>` : lastSeenCard()}
     <section class="hero hero-slim">
       <div class="wrap hero-inner">
         <div class="hero-text">
@@ -143,9 +143,10 @@
     <section class="wrap section app-tiles-sec">
       <h2 class="sec-title">روابط سريعة</h2>
       <div class="app-tiles">
-        ${[["#/courses", "cap", "الدورات المتاحة"], ["#/plan", "map", "المخطط السنوي"], ["#/verify", "award", "التحقق من شهادة"], ["#/about", "layers", "عن المنصة"]]
+        ${[["#/courses", "cap", "الدورات المتاحة"], ["#/student", "user", "حسابي"], ["#/verify", "award", "التحقق من شهادة"], ["#/about", "layers", "عن المنصة"]]
           .map(([h, i, t]) => `<a class="app-tile" href="${h}"><span class="app-tile-ic">${ic(i)}</span><small>${t}</small></a>`).join("")}
       </div>
+      <div id="installSlot"></div>
     </section>
 
     <section class="wrap section home-rows-first" id="home-library">
@@ -255,6 +256,7 @@
     const cat = catOf(it.cat);
     const av = isAV(it);
     const related = state.library.filter((i) => i.cat === it.cat && i.id !== it.id && isAV(i) === av).slice(0, 4);
+    if (av) rememberLast({ href: "#/space/item/" + it.id, title: it.title, sub: cat.name, audio: it.type === "audio" });
     let media = "";
     if (it.type === "video") media = videoBlock(it.video, it.title);
     if (it.type === "audio")
@@ -287,7 +289,7 @@
             ${it.duration ? `<dt>المدة</dt><dd>${esc(it.duration)}</dd>` : ""}
             ${it.level ? `<dt>المستوى</dt><dd>${esc(it.level)}</dd>` : ""}
           </dl>
-          <button class="btn block ghost" id="shareBtn">مشاركة الرابط</button>
+          ${shareButtons(it.title)}
         </div>
         ${related.length ? `<div class="box"><h3>مواد ذات صلة</h3><ul class="rel">${related.map((r) => `<li><a href="${itemHref(r)}"><span>${typeIcon[r.type]}</span>${esc(r.title)}</a></li>`).join("")}</ul></div>` : ""}
       </aside>
@@ -465,6 +467,7 @@
             <dt>الدروس</dt><dd>${arNum(c.lessons.length)}</dd>
           </dl>
           <p class="note">ⓘ الدروس متاحة للجميع دون تسجيل.</p>
+          ${shareButtons(c.title + " — " + s.name)}
         </div>
         ${programsWithPlaylist(c.id).slice(0, 1).map(courseLink).join("")}
         <div>
@@ -543,6 +546,7 @@
     const cat = catOf(s.cat);
     const prev = c.lessons[i - 1], next = c.lessons[i + 1];
     const u = me();
+    rememberLast({ href: `#/lesson/${c.id}/${l.id}`, title: lessonName(l), sub: `${s.name} — ${c.title}`, audio: !!l.audio });
     return `
     ${pageHead(lessonName(l), `${s.name} — ${c.title}`, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title, "#/playlist/" + c.id], [l.title]])}
     <section class="wrap section detail">
@@ -555,7 +559,7 @@
           ${next ? `<a class="btn ghost" href="#/lesson/${c.id}/${next.id}">${esc(next.title)} ←</a>` : `<span></span>`}
         </div>
       </div>
-      <aside class="detail-side sheet-side">${lessonSheet(c, l)}</aside>
+      <aside class="detail-side sheet-side">${lessonSheet(c, l)}${shareBox(lessonName(l) + " — " + s.name)}</aside>
     </section>`;
   }
 
@@ -843,6 +847,7 @@
           <p class="note">ⓘ الالتحاق والاختبار والشهادة تتطلب حسابًا وموافقة الإدارة.</p>
           ${waBtn(`السلام عليكم، أستفسر عن دورة «${c.title}» في منصة المحجة البيضاء.${u ? " (" + u.name + ")" : ""}`, "استفسر عن الدورة عبر واتساب")}
         </div>
+        <div class="box">${shareButtons("دورة «" + c.title + "»")}</div>
       </aside>
     </section>`;
   }
@@ -1147,6 +1152,104 @@
   const viewNotFound = () => `<section class="wrap section"><div class="empty"><h2>الصفحة غير موجودة</h2><a class="btn" href="#/">العودة إلى الرئيسية</a></div></section>`;
 
   /* ---------------- الموجّه ---------------- */
+  /* ================= المرحلة الأولى: تسهيلات للطلاب =================
+     كلها محفوظة في هاتف المستخدم فقط (localStorage)، ولا تمس قاعدة البيانات. */
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } };
+
+  /* ---- مشاركة عبر واتساب ونسخ الرابط ---- */
+  const shareButtons = (title) => `<div class="share-row">
+      <a class="btn block wa-share" href="https://wa.me/?text=${encodeURIComponent(title + "\n" + location.href)}" target="_blank" rel="noopener">${WA_IC} مشاركة عبر واتساب</a>
+      <button type="button" class="btn block ghost" data-copy-link>نسخ الرابط</button>
+    </div>`;
+  const shareBox = (title) => `<div class="box">${shareButtons(title)}</div>`;
+  const WA_IC = `<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>`;
+
+  /* ---- «تابع من حيث توقفت» لكل زائر (آخر حلقة أو مادة فتحها) ---- */
+  function rememberLast(o) { lsSet("mahajja-last-seen", JSON.stringify(Object.assign({ t: Date.now() }, o))); lsSet("mahajja-last-x", ""); }
+  function lastSeenCard() {
+    let o = null; try { o = JSON.parse(lsGet("mahajja-last-seen") || "null"); } catch (e) { o = null; }
+    if (!o || !o.href || lsGet("mahajja-last-x") === "1") return "";
+    return `<section class="wrap continue-top" data-box>
+      <div class="continue last-seen">
+        <a class="continue-icon" href="${esc(o.href)}" aria-hidden="true" tabindex="-1">▶</a>
+        <a class="continue-text" href="${esc(o.href)}">
+          <small>تابع من حيث توقفت</small>
+          <b>${esc(o.title)}</b>
+          <small>${esc(o.sub || "")}</small>
+        </a>
+        <button type="button" class="ls-x" data-dismiss="last" aria-label="إخفاء">✕</button>
+      </div>
+    </section>`;
+  }
+
+  /* ---- المشغّل الصوتي: السرعة، والرجوع والتقديم ١٠ ثوانٍ، والإكمال من حيث توقف ---- */
+  const SPEEDS = [1, 1.25, 1.5, 0.75];
+  const speedTxt = (r) => arNum(r).replace(".", "٫") + "×";
+  const curSpeed = () => { const v = parseFloat(lsGet("mahajja-speed")); return SPEEDS.includes(v) ? v : 1; };
+  const posKey = (a) => "mahajja-pos:" + (a.currentSrc || a.getAttribute("src") || "");
+  const mmss = (t) => { t = Math.floor(t); return arNum(Math.floor(t / 60)) + ":" + arNum(t % 60).padStart(2, "٠"); };
+  function enhanceAudio(root) {
+    (root || document).querySelectorAll("audio:not([data-enh])").forEach((a) => {
+      a.dataset.enh = "1";
+      a.defaultPlaybackRate = a.playbackRate = curSpeed();
+      const saved = parseFloat(lsGet(posKey(a))) || 0;
+      a.insertAdjacentHTML("afterend", `<div class="aud-ctl" role="group" aria-label="التحكم في التشغيل">
+        <button type="button" class="aud-b" data-aud="back" aria-label="رجوع ١٠ ثوانٍ">↺ ١٠ث</button>
+        <button type="button" class="aud-b" data-aud="fwd" aria-label="تقديم ١٠ ثوانٍ">١٠ث ↻</button>
+        <button type="button" class="aud-b aud-speed" dir="ltr" data-aud="speed" aria-label="سرعة التشغيل">${speedTxt(curSpeed())}</button>
+        ${saved > 15 ? `<button type="button" class="aud-b aud-resume" data-aud="resume">⏵ أكمل من ${mmss(saved)}</button>` : ""}
+      </div>`);
+      let last = 0;
+      a.addEventListener("timeupdate", () => {
+        if (Date.now() - last < 4000) return; last = Date.now();
+        if (a.currentTime > 15 && (!a.duration || a.currentTime < a.duration - 20)) lsSet(posKey(a), String(Math.floor(a.currentTime)));
+      });
+      a.addEventListener("ended", () => lsSet(posKey(a), ""));
+      a.addEventListener("play", () => { a.playbackRate = curSpeed(); });
+    });
+  }
+  function audAction(btn, act) {
+    const box = btn.closest(".aud-ctl"), a = box && box.previousElementSibling;
+    if (!a || a.tagName !== "AUDIO") return;
+    if (act === "back") a.currentTime = Math.max(0, a.currentTime - 10);
+    else if (act === "fwd") a.currentTime = Math.min(a.duration || a.currentTime + 10, a.currentTime + 10);
+    else if (act === "speed") {
+      const nx = SPEEDS[(SPEEDS.indexOf(curSpeed()) + 1) % SPEEDS.length];
+      lsSet("mahajja-speed", String(nx));
+      $$("audio").forEach((x) => { x.defaultPlaybackRate = x.playbackRate = nx; });
+      $$(".aud-speed").forEach((b) => { b.textContent = speedTxt(nx); });
+    } else if (act === "resume") {
+      const t = parseFloat(lsGet(posKey(a))) || 0;
+      const go = () => { a.currentTime = t; a.play().catch(() => {}); };
+      if (a.readyState >= 1) go(); else { a.addEventListener("loadedmetadata", go, { once: true }); a.load(); }
+      btn.remove();
+    }
+  }
+
+  /* ---- تثبيت المنصة على الهاتف ---- */
+  let installEvt = null;
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+  function fillInstall() {
+    const slot = $("#installSlot");
+    if (!slot) return;
+    if (isStandalone() || lsGet("mahajja-install-x") === "1" || (!installEvt && !isIOS())) { slot.innerHTML = ""; return; }
+    slot.innerHTML = `<div class="install-card" data-box>
+      <img src="assets/icons/icon-192.png" alt="" width="48" height="48">
+      <div><b>ثبّت المنصة على هاتفك</b>
+        <small>${installEvt ? "تفتح كتطبيق بضغطة واحدة، وأسرع، وتعمل صفحاتها حتى عند ضعف الإنترنت." : "اضغط زر المشاركة <b>⎋</b> في الأسفل، ثم «إضافة إلى الشاشة الرئيسية»."}</small></div>
+      ${installEvt ? `<button type="button" class="btn sm" data-install>تثبيت</button>` : ""}
+      <button type="button" class="ls-x" data-dismiss="install" aria-label="إخفاء">✕</button>
+    </div>`;
+  }
+  async function doInstall() {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) { /* */ }
+    installEvt = null; fillInstall();
+  }
+
   function route() {
     const raw = location.hash.slice(1) || "/";
     const [path, qs] = raw.split("?");
@@ -1200,6 +1303,8 @@
     closeAuthModal();
     renderRegBar(area);
     renderStorageWarn();
+    enhanceAudio($("#app"));
+    fillInstall();
     window.scrollTo(0, 0);
   }
 
@@ -1296,6 +1401,16 @@
     if (!t) return;
     const d = t.dataset;
 
+    if (d.copyLink !== undefined) {
+      const url = location.href;
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+        .then(() => toast("تم نسخ الرابط"))
+        .catch(() => toast(url));
+      return;
+    }
+    if (d.aud) { audAction(t, d.aud); return; }
+    if (d.install !== undefined) { doInstall(); return; }
+    if (d.dismiss) { e.preventDefault(); lsSet("mahajja-" + d.dismiss + "-x", "1"); const box = t.closest("[data-box]"); if (box) box.remove(); return; }
     if (d.soon !== undefined) {
       e.preventDefault();
       toast("هذا القسم قيد الإعداد، وسيُتاح قريبًا بإذن الله", "warn");
@@ -1486,6 +1601,12 @@
   });
 
   window.addEventListener("hashchange", route);
+  /* تثبيت المنصة كتطبيق (PWA): عامل الخدمة، وزر التثبيت */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+  window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); installEvt = ev; fillInstall(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; lsSet("mahajja-install-x", "1"); fillInstall(); toast("تم تثبيت المنصة على جهازك"); });
   /* رقم الإصدار المنشور (يُختم تلقائيًا عند كل نشر) ليعرف المستخدم أي نسخة يشاهد */
   (() => {
     const m = document.querySelector('meta[name="build"]');
