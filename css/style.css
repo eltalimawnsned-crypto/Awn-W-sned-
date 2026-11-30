@@ -1790,3 +1790,9 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 .hero-aff { display: table; margin: -6px 0 4px; }
 .hero-aff + .ph-share-row { margin-top: 14px; }
 .hero .lead + .slogan { margin-top: -6px; }
+/* الهاتف: أسفل الموقع يظهر في الرئيسية وحدها (ذكر الجمعية)، ولا يتكرر في بقية الصفحات؛ واسم المنصة لا يتكرر لأنه في البطاقة الكحلية */
+@media (max-width: 860px) {
+  body.app-ui[data-area="home"] .site-footer { display: block; }
+  body.app-ui[data-area="home"] .foot-brand { display: none; }
+  body.app-ui[data-area="home"] .site-footer .foot-org { margin: 0; font-size: 1rem; }
+}

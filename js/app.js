@@ -134,7 +134,6 @@
           <h1>${esc(SITE.name)}</h1>
           <p class="lead">${esc(SITE.mission)}</p>
           <p class="slogan">«${esc(SITE.slogan)}»</p>
-          <span class="eyebrow hero-aff">تابعة لجمعية عون وسند الخيرية وبإشرافها – موريتانيا</span>
           ${headShare([SITE.name + " — «" + SITE.slogan + "»", "#/"])}
         </div>
         <div class="hero-art" aria-hidden="true">
