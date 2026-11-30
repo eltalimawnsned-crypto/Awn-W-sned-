@@ -1777,3 +1777,10 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   /* الهاتف: لا شريط علوي؛ البحث في الرئيسية، والتنقل بالشريط السفلي ومسار الصفحة */
   body.app-ui .site-header { display: none; }
 }
+/* شعار المعهد أعلى البطاقة الكحلية في الهاتف (بعد حذف الشريط العلوي) */
+.hero-logo { display: none; }
+@media (max-width: 860px) {
+  .app-ui .hero-logo { display: block; width: 72px; height: 72px; border-radius: 50%; border: 2px solid #c9a46a; background: var(--deep); margin: 0 0 12px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  /* التذييل يتكرر أسفل كل صفحة، وما فيه مذكور في البطاقة الكحلية و«عن المنصة»، فيُخفى في الهاتف */
+  .app-ui .site-footer { display: none; }
+}
