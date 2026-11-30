@@ -129,7 +129,7 @@
     <section class="hero hero-slim">
       <div class="wrap hero-inner">
         <div class="hero-text">
-          <span class="eyebrow"><img src="assets/logo-mark.png" alt="" width="18" height="18">من مشاريع جمعية عون وسند الخيرية – موريتانيا</span>
+          <span class="eyebrow">من مشاريع جمعية عون وسند الخيرية – موريتانيا</span>
           <h1>${esc(SITE.name)}</h1>
           <p class="slogan">«${esc(SITE.slogan)}»</p>
           <p class="lead">${esc(SITE.mission)}</p>
