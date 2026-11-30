@@ -38,12 +38,21 @@
   const onAuthPage = () => !me() && /^#\/student\/?$/.test(location.hash);
 
   /* ---------------- القوالب المشتركة ---------------- */
-  const pageHead = (title, sub, crumbs = []) => `
+  /* زر «مشاركة» أعلى الصفحة (واتساب). share: عنوان الرسالة، أو [العنوان، الرابط المختصر #/…] */
+  const headShare = (share) => {
+    if (!share) return "";
+    const [t, h] = Array.isArray(share) ? share : [share, null];
+    const url = h ? location.href.split("#")[0] + h : location.href;
+    return `<div class="ph-share-row"><a class="ph-share" href="https://wa.me/?text=${encodeURIComponent(t + "\n" + url)}" target="_blank" rel="noopener">${WA_IC} مشاركة عبر واتساب</a>
+      <button type="button" class="ph-share ph-copy" data-copy-link${h ? ` data-url="${esc(url)}"` : ""}>نسخ الرابط</button></div>`;
+  };
+  const pageHead = (title, sub, crumbs = [], share) => `
     <section class="page-head">
       <div class="wrap">
         ${crumbs.length ? `<nav class="crumbs">${crumbs.map(([t, h]) => (h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join("<i>‹</i>")}</nav>` : ""}
         <h1>${esc(title)}</h1>
         ${sub ? `<p>${esc(sub)}</p>` : ""}
+        ${headShare(share)}
       </div>
     </section>`;
 
@@ -235,7 +244,7 @@
     };
     const catObj = cat !== "all" ? catOf(cat) : null;
     return `
-    ${pageHead("المكتبة العلمية المفتوحة", "«ادخل واحصل على كتابك» — كتب علمية مجانية تفتحها وتنزّلها دون تسجيل.", [["الرئيسية", "#/"], ["المكتبة العلمية", catObj || q ? "#/library" : null], ...(catObj ? [[catObj.name]] : q ? [["نتائج البحث"]] : [])])}
+    ${pageHead("المكتبة العلمية المفتوحة", "«ادخل واحصل على كتابك» — كتب علمية مجانية تفتحها وتنزّلها دون تسجيل.", [["الرئيسية", "#/"], ["المكتبة العلمية", catObj || q ? "#/library" : null], ...(catObj ? [[catObj.name]] : q ? [["نتائج البحث"]] : [])], "المكتبة العلمية — منصة المحجة البيضاء")}
     <section class="wrap section">
       <form class="search" id="libSearch" role="search">
         <input type="search" name="q" placeholder="ابحث عن كتاب أو مؤلف…" value="${esc(q)}" aria-label="بحث في المكتبة">
@@ -264,7 +273,7 @@
     return `
     ${pageHead(it.title, it.desc, av
       ? [["الرئيسية", "#/"], ["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [it.title]]
-      : [["الرئيسية", "#/"], ["المكتبة العلمية", "#/library"], [cat.name, "#/library?cat=" + cat.id], [it.title]])}
+      : [["الرئيسية", "#/"], ["المكتبة العلمية", "#/library"], [cat.name, "#/library?cat=" + cat.id], [it.title]], it.title)}
     <section class="wrap section detail">
       <div class="detail-main">
         ${media}
@@ -332,7 +341,7 @@
     const gid = params && params.get("g");
     if (gid) setTimeout(() => { const el = document.getElementById("grp-" + gid); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
     return `
-    ${pageHead("فضاء الطلاب", "دروس وسلاسل علمية مفتوحة للجميع، مرتبة حسب الأقسام.", [["الرئيسية", "#/"], ["فضاء الطلاب", q ? "#/space" : null], ...(q ? [["نتائج البحث"]] : [])])}
+    ${pageHead("فضاء الطلاب", "دروس وسلاسل علمية مفتوحة للجميع، مرتبة حسب الأقسام.", [["الرئيسية", "#/"], ["فضاء الطلاب", q ? "#/space" : null], ...(q ? [["نتائج البحث"]] : [])], "فضاء الطلاب — منصة المحجة البيضاء")}
     <section class="wrap section">
       <form class="search" id="spaceSearch" role="search">
         <input type="search" name="q" value="${esc(q)}" placeholder="ابحث عن متن أو سلسلة أو حلقة أو مقال…" aria-label="بحث في فضاء الطلاب">
@@ -360,7 +369,7 @@
     const block = (title, list) => (list.length ? `<h2 class="sec-title">${title} <small class="muted">(${arNum(list.length)})</small></h2><div class="row-list mb">${list.map(libCard).join("")}</div>` : "");
     const subObj = subs.find((x) => x.id === sub);
     return `
-    ${pageHead(subObj ? subObj.name : t.name, subObj ? t.name : t.desc, [["الرئيسية", "#/"], ["فضاء الطلاب", "#/space"], [t.name, sub ? "#/space/" + t.id : null], ...(subObj ? [[subObj.name]] : [])])}
+    ${pageHead(subObj ? subObj.name : t.name, subObj ? t.name : t.desc, [["الرئيسية", "#/"], ["فضاء الطلاب", "#/space"], [t.name, sub ? "#/space/" + t.id : null], ...(subObj ? [[subObj.name]] : [])], (subObj ? subObj.name : t.name) + " — منصة المحجة البيضاء")}
     <section class="wrap section">
       ${subs.length ? `<nav class="chips sub-chips mb" aria-label="أبواب القسم">
         <a class="chip ${sub ? "" : "on"}" href="#/space/${esc(t.id)}">الكل</a>
@@ -406,7 +415,7 @@
     const cat = catOf(s.cat);
     const pls = playlistsOf(s.id);
     return `
-    ${pageHead(s.name, s.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name]])}
+    ${pageHead(s.name, s.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name]], s.name)}
     <section class="wrap section detail">
       <div class="detail-main">
         <h2 class="sec-title">قوائم التشغيل</h2>
@@ -445,7 +454,7 @@
     const enrolled = u && u.enrolled[c.id];
     const t = teacher(c.teacher);
     return `
-    ${pageHead(c.title, c.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title]])}
+    ${pageHead(c.title, c.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title]], c.title + " — " + s.name)}
     <section class="wrap section detail">
       <div class="detail-main">
         <div class="box">
@@ -548,7 +557,7 @@
     const u = me();
     rememberLast({ href: `#/lesson/${c.id}/${l.id}`, title: lessonName(l), sub: `${s.name} — ${c.title}`, audio: !!l.audio });
     return `
-    ${pageHead(lessonName(l), `${s.name} — ${c.title}`, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title, "#/playlist/" + c.id], [l.title]])}
+    ${pageHead(lessonName(l), `${s.name} — ${c.title}`, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title, "#/playlist/" + c.id], [l.title]], lessonName(l) + " — " + s.name)}
     <section class="wrap section detail">
       <div class="detail-main">
         ${lessonMain(c, l)}
@@ -559,7 +568,7 @@
           ${next ? `<a class="btn ghost" href="#/lesson/${c.id}/${next.id}">${esc(next.title)} ←</a>` : `<span></span>`}
         </div>
       </div>
-      <aside class="detail-side sheet-side">${lessonSheet(c, l)}${shareBox(lessonName(l) + " — " + s.name)}</aside>
+      <aside class="detail-side sheet-side">${lessonSheet(c, l)}</aside>
     </section>`;
   }
 
@@ -780,7 +789,7 @@
   function viewStudentCourses() {
     const u = me();
     return `
-    ${pageHead("الدورات المتاحة", "دورات منظمة بالتسجيل والمتابعة والاختبارات والشهادات.", [["الرئيسية", "#/"], ["الدورات المتاحة"]])}
+    ${pageHead("الدورات المتاحة", "دورات منظمة بالتسجيل والمتابعة والاختبارات والشهادات.", [["الرئيسية", "#/"], ["الدورات المتاحة"]], "الدورات المتاحة — منصة المحجة البيضاء")}
     <section class="wrap section">
       ${(() => { const all = programs();
         const groups = [...new Set(all.map((c) => c.topic))];
@@ -806,7 +815,7 @@
         : `${js === "rejected" ? `<div class="pending">لم يُقبل طلبك السابق. يمكنك إعادة الطلب أو التواصل مع إدارة المعهد.</div>` : ""}
            <button class="btn block" data-enroll="${esc(c.id)}">${u ? (js === "rejected" ? "إعادة طلب الالتحاق" : "طلب الالتحاق بالدورة") : "سجّل الدخول لطلب الالتحاق"}</button>`;
     return `
-    ${pageHead(c.title, c.desc, [["الرئيسية", "#/"], ["الدورات المتاحة", "#/courses"], [c.title]])}
+    ${pageHead(c.title, c.desc, [["الرئيسية", "#/"], ["الدورات المتاحة", "#/courses"], [c.title]], "دورة «" + c.title + "» — منصة المحجة البيضاء")}
     <section class="wrap section detail">
       <div class="detail-main">
         ${(c.goals || []).length ? `<div class="box"><h3>${ic("check")} أهداف الدورة</h3><ul class="goals">${c.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
@@ -939,7 +948,7 @@
     u.last = { cid, lid, at: today() }; save();
     const nextHref = next ? `#/student/lesson/${c.id}/${next.id}` : `#/student/course/${c.id}`;
     return `
-    ${pageHead(lessonName(l), `${arNum(i + 1)} من ${arNum(c.lessons.length)} — ${c.title}`, [["حسابي", "#/student"], [c.title, "#/student/course/" + c.id], [l.title]])}
+    ${pageHead(lessonName(l), `${arNum(i + 1)} من ${arNum(c.lessons.length)} — ${c.title}`, [["حسابي", "#/student"], [c.title, "#/student/course/" + c.id], [l.title]], (() => { const pl = (c.units || []).find((x) => x.lessons.some((y) => y.id === l.id)); return pl ? [lessonName(l) + " — " + c.title, `#/lesson/${pl.id}/${l.id}`] : null; })())}
     <section class="wrap section detail">
       <div class="detail-main">
         ${lessonMain(c, l)}
@@ -1073,7 +1082,7 @@
 
   function viewAbout() {
     return `
-    ${pageHead("عن المنصة", SITE.slogan, [["الرئيسية", "#/"], ["عن المنصة"]])}
+    ${pageHead("عن المنصة", SITE.slogan, [["الرئيسية", "#/"], ["عن المنصة"]], SITE.name + " — «" + SITE.slogan + "»")}
     <section class="wrap section narrow prose">
       <h2>رسالتنا</h2><p>${esc(SITE.mission)}</p>
       <h2>الجهة المشرفة</h2>
@@ -1402,7 +1411,7 @@
     const d = t.dataset;
 
     if (d.copyLink !== undefined) {
-      const url = location.href;
+      const url = d.url || location.href;
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
         .then(() => toast("تم نسخ الرابط"))
         .catch(() => toast(url));

@@ -1641,3 +1641,10 @@ a.course-band { color: #fff; text-decoration: none; }
 .install-card img { border-radius: 12px; }
 .install-card b { display: block; }
 .install-card small { color: var(--muted); font-size: .82rem; line-height: 1.6; display: block; }
+/* زر المشاركة أعلى الصفحة */
+.ph-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ph-share { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .86rem; font-weight: 700; padding: 6px 14px; border-radius: 99px;
+  background: #1f9d55; color: #fff !important; border: 0; cursor: pointer; text-decoration: none !important; }
+.ph-share .ic { width: 18px; height: 18px; }
+.ph-share.ph-copy { background: rgba(255,255,255,.14); }
+.ph-share:hover { filter: brightness(1.08); }
