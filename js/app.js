@@ -1405,7 +1405,6 @@
   const seg = (attr, cur, opts) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button type="button" class="${String(cur) === String(v) ? "on" : ""}" data-${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
   function viewSettings() {
     const pct = curFontPct();
-    const nFav = favs().length;
     const build = (() => { const m = document.querySelector('meta[name="build"]'); return m && m.content !== "__BUILD__" ? m.content : "محلي"; })();
     return `
     ${pageHead("الإعدادات", "تُحفظ إعداداتك في هذا الجهاز.", [["الرئيسية", "#/"], ["الإعدادات"]])}
@@ -1430,7 +1429,6 @@
 
       <h2 class="sub-title">بياناتك على هذا الجهاز</h2>
       <div class="set-group">
-        <a class="set-row set-link" href="#/favorites"><span>★ المفضّلة</span><span class="muted">${arNum(nFav)}</span></a>
         <button type="button" class="set-row set-link" data-clear-history><span>🗑 مسح سجل الاستماع و«تابع من حيث توقفت»</span></button>
       </div>
       <p class="muted small center-text">الإصدار <bdi dir="ltr">${esc(build)}</bdi></p>
