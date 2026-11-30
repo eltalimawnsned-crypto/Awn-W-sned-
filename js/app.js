@@ -133,6 +133,7 @@
           <h1>${esc(SITE.name)}</h1>
           <p class="slogan">«${esc(SITE.slogan)}»</p>
           <p class="lead">${esc(SITE.mission)}</p>
+          ${headShare([SITE.name + " — «" + SITE.slogan + "»", "#/"])}
         </div>
         <div class="hero-art" aria-hidden="true">
           <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--sand)"/><stop offset="1" stop-color="var(--rose)"/></linearGradient></defs>
@@ -1430,6 +1431,11 @@
     }
     if (d.aud) { audAction(t, d.aud); return; }
     if (d.install !== undefined) { doInstall(); return; }
+    if (d.shareSite !== undefined) {
+      e.preventDefault();
+      window.open("https://wa.me/?text=" + encodeURIComponent(SITE.name + " — «" + SITE.slogan + "»\n" + location.href.split("#")[0]), "_blank", "noopener");
+      return;
+    }
     if (d.showInstall !== undefined) {
       lsSet("mahajja-install-x", "");
       if (isStandalone()) { e.preventDefault(); toast("المنصة مثبّتة على جهازك بالفعل"); return; }
