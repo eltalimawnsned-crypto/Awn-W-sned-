@@ -1730,3 +1730,11 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 .fawaid p { margin: 10px 0 4px; font-size: 1.05rem; line-height: 1.9; }
 .fawaid small { display: block; color: var(--muted); margin-bottom: 10px; }
 .fawaid .ph-share { font-size: .8rem; padding: 5px 12px; }
+/* التذييل المختصر */
+.app-ui .foot-grid { grid-template-columns: 1fr; text-align: center; padding-bottom: 6px; }
+.app-ui .foot-bottom { text-align: center; justify-content: center; }
+/* شريط حالة الهاتف (الساعة والشبكة) عند فتح المنصة كتطبيق مثبّت */
+.app-ui { padding-top: env(safe-area-inset-top, 0px); }
+.app-ui .site-header { top: calc(8px + env(safe-area-inset-top, 0px)); }
+.app-ui::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--deep); z-index: 70; pointer-events: none; }
+.foot-links { margin: 6px 0 0; } .foot-links a { color: rgba(255,255,255,.85); }
