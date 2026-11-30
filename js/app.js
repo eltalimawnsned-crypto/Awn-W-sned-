@@ -131,10 +131,10 @@
       <div class="wrap hero-inner">
         <div class="hero-text">
           <img class="hero-logo" src="assets/logo-mahajja.png" alt="شعار معهد المحجة البيضاء" width="72" height="72">
-          <span class="eyebrow">تابعة لجمعية عون وسند الخيرية وبإشرافها – موريتانيا</span>
           <h1>${esc(SITE.name)}</h1>
           <p class="slogan">«${esc(SITE.slogan)}»</p>
           <p class="lead">${esc(SITE.mission)}</p>
+          <span class="eyebrow hero-aff">تابعة لجمعية عون وسند الخيرية وبإشرافها – موريتانيا</span>
           ${headShare([SITE.name + " — «" + SITE.slogan + "»", "#/"])}
         </div>
         <div class="hero-art" aria-hidden="true">
