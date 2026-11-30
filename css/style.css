@@ -1639,7 +1639,8 @@ a.course-band { color: #fff; text-decoration: none; }
 .install-card { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; margin-top: 12px;
   padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--soft, var(--shadow)); }
 .install-card img { border-radius: 12px; }
-.install-card b { display: block; }
+.install-card > div > b { display: block; }
+.install-card small b { color: var(--ink); }
 .install-card small { color: var(--muted); font-size: .82rem; line-height: 1.6; display: block; }
 /* زر المشاركة أعلى الصفحة */
 .ph-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

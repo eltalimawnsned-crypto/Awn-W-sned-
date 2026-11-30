@@ -149,13 +149,13 @@
       <div class="wrap"><blockquote class="hadith">${esc(SITE.hadith)} <cite>— حديث شريف</cite></blockquote></div>
     </section>
 
+    <section class="wrap" id="installSlot"></section>
     <section class="wrap section app-tiles-sec">
       <h2 class="sec-title">روابط سريعة</h2>
       <div class="app-tiles">
         ${[["#/courses", "cap", "الدورات المتاحة"], ["#/student", "user", "حسابي"], ["#/verify", "award", "التحقق من شهادة"], ["#/about", "layers", "عن المنصة"]]
           .map(([h, i, t]) => `<a class="app-tile" href="${h}"><span class="app-tile-ic">${ic(i)}</span><small>${t}</small></a>`).join("")}
       </div>
-      <div id="installSlot"></div>
     </section>
 
     <section class="wrap section home-rows-first" id="home-library">
@@ -1239,15 +1239,26 @@
   /* ---- تثبيت المنصة على الهاتف ---- */
   let installEvt = null;
   const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+  /* إرشاد التثبيت بحسب المتصفح (زر «تثبيت» المباشر لا يتيحه إلا Chrome وEdge وSamsung على أندرويد والحاسوب) */
+  function installHint() {
+    const ua = navigator.userAgent;
+    const ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|Snapchat|TikTok/i.test(ua);
+    if (installEvt) return "تفتح كتطبيق بضغطة واحدة، وأسرع، وتعمل صفحاتها حتى عند ضعف الإنترنت.";
+    if (inApp) return "افتح هذه الصفحة في المتصفح أولًا: اضغط <b>⋮</b> أو <b>⋯</b> في الأعلى ثم «فتح في المتصفح» (Chrome أو Safari)، ثم ثبّتها من هناك.";
+    if (ios && !/safari/i.test(ua) || ios && /crios|fxios|edgios/i.test(ua)) return "على الآيفون يكون التثبيت من Safari: افتح الموقع في Safari، ثم اضغط زر المشاركة <b>⬆︎</b> ثم «إضافة إلى الشاشة الرئيسية».";
+    if (ios) return "اضغط زر المشاركة <b>⬆︎</b> في أسفل الشاشة، ثم اختر «إضافة إلى الشاشة الرئيسية».";
+    if (/android/i.test(ua)) return "اضغط زر القائمة <b>⋮</b> في أعلى المتصفح، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+    return "من قائمة المتصفح اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».";
+  }
   function fillInstall() {
     const slot = $("#installSlot");
     if (!slot) return;
-    if (isStandalone() || lsGet("mahajja-install-x") === "1" || (!installEvt && !isIOS())) { slot.innerHTML = ""; return; }
+    if (isStandalone() || lsGet("mahajja-install-x") === "1") { slot.innerHTML = ""; return; }
     slot.innerHTML = `<div class="install-card" data-box>
       <img src="assets/icons/icon-192.png" alt="" width="48" height="48">
       <div><b>ثبّت المنصة على هاتفك</b>
-        <small>${installEvt ? "تفتح كتطبيق بضغطة واحدة، وأسرع، وتعمل صفحاتها حتى عند ضعف الإنترنت." : "اضغط زر المشاركة <b>⎋</b> في الأسفل، ثم «إضافة إلى الشاشة الرئيسية»."}</small></div>
+        <small>${installHint()}</small></div>
       ${installEvt ? `<button type="button" class="btn sm" data-install>تثبيت</button>` : ""}
       <button type="button" class="ls-x" data-dismiss="install" aria-label="إخفاء">✕</button>
     </div>`;
@@ -1419,6 +1430,12 @@
     }
     if (d.aud) { audAction(t, d.aud); return; }
     if (d.install !== undefined) { doInstall(); return; }
+    if (d.showInstall !== undefined) {
+      lsSet("mahajja-install-x", "");
+      if (isStandalone()) { e.preventDefault(); toast("المنصة مثبّتة على جهازك بالفعل"); return; }
+      setTimeout(() => { fillInstall(); const el = $("#installSlot"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+      return;
+    }
     if (d.dismiss) { e.preventDefault(); lsSet("mahajja-" + d.dismiss + "-x", "1"); const box = t.closest("[data-box]"); if (box) box.remove(); return; }
     if (d.soon !== undefined) {
       e.preventDefault();
