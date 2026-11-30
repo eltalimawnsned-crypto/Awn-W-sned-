@@ -1252,6 +1252,30 @@
     if (/android/i.test(ua)) return "اضغط زر القائمة <b>⋮</b> في أعلى المتصفح، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
     return "من قائمة المتصفح اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».";
   }
+  const isIOSdev = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const SHARE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>`;
+  const ADD_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+  function openIOSGuide() {
+    closeIOSGuide();
+    const safari = !/crios|fxios|edgios|FBAN|FBAV|Instagram|WhatsApp/i.test(navigator.userAgent);
+    document.body.insertAdjacentHTML("beforeend", `<div class="ios-guide" id="iosGuide" role="dialog" aria-modal="true" aria-label="تثبيت المنصة على الآيفون">
+      <div class="ios-sheet">
+        <button type="button" class="ls-x ios-x" data-ios-close aria-label="إغلاق">✕</button>
+        <img src="assets/icons/icon-192.png" alt="" width="56" height="56">
+        <h3>تثبيت المنصة على الآيفون</h3>
+        ${safari ? "" : `<p class="ios-warn">⚠️ التثبيت على الآيفون من متصفح <b>Safari</b> فقط. انسخ الرابط وافتحه في Safari أولًا.
+          <button type="button" class="btn sm" data-copy-link data-url="${esc(location.href.split("#")[0])}">نسخ رابط المنصة</button></p>`}
+        <ol class="ios-steps">
+          <li><span class="ios-ic">${SHARE_SVG}</span><span>اضغط زر <b>المشاركة</b> في شريط Safari <b>أسفل الشاشة</b> (مربع يخرج منه سهم).<small>إن لم تجده: اضغط <b>⋯</b> أو <b>ᴀA</b> بجانب عنوان الموقع، ثم «مشاركة».</small></span></li>
+          <li><span class="ios-ic">${ADD_SVG}</span><span>انزل في القائمة واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<small>Add to Home Screen</small></span></li>
+          <li><span class="ios-ic ios-ok">✓</span><span>اضغط <b>«إضافة»</b> في الأعلى، فتظهر أيقونة المحجة البيضاء بين تطبيقاتك.</span></li>
+        </ol>
+        <button type="button" class="btn block" data-ios-close>فهمت</button>
+      </div>
+      ${safari ? `<div class="ios-point" aria-hidden="true"><span>زر المشاركة هنا</span><b>↓</b></div>` : ""}
+    </div>`);
+  }
+  function closeIOSGuide() { const g = $("#iosGuide"); if (g) g.remove(); }
   function fillInstall() {
     const slot = $("#installSlot");
     if (!slot) return;
@@ -1260,7 +1284,7 @@
       <img src="assets/icons/icon-192.png" alt="" width="48" height="48">
       <div><b>ثبّت المنصة على هاتفك</b>
         <small>${installHint()}</small></div>
-      ${installEvt ? `<button type="button" class="btn sm" data-install>تثبيت</button>` : ""}
+      ${installEvt ? `<button type="button" class="btn sm" data-install>تثبيت</button>` : isIOSdev() ? `<button type="button" class="btn sm" data-ios-guide>كيف؟</button>` : ""}
       <button type="button" class="ls-x" data-dismiss="install" aria-label="إخفاء">✕</button>
     </div>`;
   }
@@ -1431,6 +1455,8 @@
     }
     if (d.aud) { audAction(t, d.aud); return; }
     if (d.install !== undefined) { doInstall(); return; }
+    if (d.iosGuide !== undefined) { openIOSGuide(); return; }
+    if (d.iosClose !== undefined) { closeIOSGuide(); return; }
     if (d.shareSite !== undefined) {
       e.preventDefault();
       window.open("https://wa.me/?text=" + encodeURIComponent(SITE.name + " — «" + SITE.slogan + "»\n" + location.href.split("#")[0]), "_blank", "noopener");
@@ -1439,6 +1465,7 @@
     if (d.showInstall !== undefined) {
       lsSet("mahajja-install-x", "");
       if (isStandalone()) { e.preventDefault(); toast("المنصة مثبّتة على جهازك بالفعل"); return; }
+      if (isIOSdev() && !installEvt) { e.preventDefault(); openIOSGuide(); return; }
       setTimeout(() => { fillInstall(); const el = $("#installSlot"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
       return;
     }
