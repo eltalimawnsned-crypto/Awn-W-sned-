@@ -151,6 +151,12 @@
       <div class="wrap"><blockquote class="hadith">${esc(SITE.hadith)} <cite>— حديث شريف</cite></blockquote></div>
     </section>
 
+    <section class="wrap home-search">
+      <form class="search" data-form="globalSearch" role="search">
+        <input type="search" name="q" placeholder="ابحث عن درس، متن، كتاب، دورة…" aria-label="البحث في المنصة">
+        <button class="btn">بحث</button>
+      </form>
+    </section>
     <section class="wrap" id="installSlot"></section>
     ${fawaidCard()}
 
@@ -1892,6 +1898,21 @@
   });
 
   window.addEventListener("hashchange", route);
+  /* الشريط العلوي: يختفي عند النزول في الصفحة، ويعود عند الصعود قليلًا */
+  (() => {
+    let lastY = window.scrollY, ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY, dy = y - lastY;
+        if (y < 60 || dy < -6) document.body.classList.remove("hdr-hide");
+        else if (dy > 6 && !document.body.classList.contains("nav-open")) document.body.classList.add("hdr-hide");
+        if (Math.abs(dy) > 6) lastY = y;
+        ticking = false;
+      });
+    }, { passive: true });
+    window.addEventListener("hashchange", () => document.body.classList.remove("hdr-hide"));
+  })();
   /* تثبيت المنصة كتطبيق (PWA): عامل الخدمة، وزر التثبيت */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

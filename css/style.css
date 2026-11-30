@@ -1766,3 +1766,16 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 .more-list .set-row > span:first-child { font-weight: 700; }
 /* مساحة أسفل الصفحة بقدر الشريط السفلي العائم، حتى لا يغطي آخر المحتوى */
 @media (max-width: 860px) { body.app-ui { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); } }
+
+/* الشريط العلوي في الهاتف: يُخفى في الرئيسية (البطاقة الكحلية فيها اسم المنصة وخانة البحث تحتها)،
+   وفي بقية الصفحات يختفي عند النزول ويعود عند الصعود */
+.home-search { margin-top: 14px; }
+.home-search .search { display: flex; gap: 8px; }
+.home-search input { flex: 1; padding: 13px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; box-shadow: var(--soft, var(--shadow)); }
+.home-search .btn { border-radius: 16px; padding-inline: 20px; }
+@media (max-width: 860px) {
+  body.app-ui[data-area="home"] .site-header { display: none; }
+  .app-ui .site-header { transition: transform .25s ease; }
+  body.app-ui.hdr-hide .site-header { transform: translateY(calc(-100% - 24px - env(safe-area-inset-top, 0px))); }
+}
+@media (prefers-reduced-motion: reduce) { .app-ui .site-header { transition: none; } }
