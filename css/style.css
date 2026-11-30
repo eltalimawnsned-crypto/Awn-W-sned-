@@ -1761,3 +1761,6 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   :root:not([data-theme="light"]) .app-ui .bottom-nav a.on { color: var(--rose); }
   :root:not([data-theme="light"]) .app-ui .bottom-nav a.on svg { background: var(--rose); color: var(--navy); }
 }
+/* اختصار الأزرار: في الهاتف يغني الشريط السفلي عن القائمة ☰ */
+@media (max-width: 860px) { .app-ui .icon-btn.menu { display: none; } }
+.more-list .set-row > span:first-child { font-weight: 700; }

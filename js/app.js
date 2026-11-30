@@ -153,13 +153,6 @@
 
     <section class="wrap" id="installSlot"></section>
     ${fawaidCard()}
-    <section class="wrap section app-tiles-sec">
-      <h2 class="sec-title">روابط سريعة</h2>
-      <div class="app-tiles">
-        ${[["#/verify", ic("award"), "التحقق من شهادة"], ["#/about", ic("layers"), "عن المنصة"], ["#/search", ic("search"), "البحث"], ["#/settings", `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`, "الإعدادات"]]
-          .map(([h, i, t]) => `<a class="app-tile" href="${h}"><span class="app-tile-ic">${i}</span><small>${t}</small></a>`).join("")}
-      </div>
-    </section>
 
     <section class="wrap section home-rows-first" id="home-library">
       <div class="lib-feature">
@@ -685,8 +678,22 @@
         ${authForms(!!pending || regOpen())}
         <p class="note">ⓘ حسابك وتقدّمك في الدروس محفوظان في خادم المنصة، فتدخل بهما من أي جهاز.</p>
       </div>
-    </section>`;
+    </section>
+    ${moreList()}`;
   }
+
+  /* «المزيد»: كل ما ليس في الشريط السفلي، في مكان واحد داخل «حسابي» */
+  const moreList = () => `
+    <section class="wrap section narrow more-list">
+      <h2 class="sub-title">المزيد</h2>
+      <div class="set-group">
+        <a class="set-row set-link" href="#/settings"><span>⚙️ الإعدادات<small>الوضع الليلي، حجم الخط، سرعة الصوت</small></span><i>‹</i></a>
+        <a class="set-row set-link" href="#/verify"><span>🏅 التحقق من شهادة</span><i>‹</i></a>
+        <a class="set-row set-link" href="#/about"><span>ℹ️ عن المنصة</span><i>‹</i></a>
+        <a class="set-row set-link" href="#/" data-show-install><span>📲 تثبيت التطبيق على الهاتف</span><i>‹</i></a>
+        <a class="set-row set-link" href="#/" data-share-site><span>💬 شارك المنصة عبر واتساب</span><i>‹</i></a>
+      </div>
+    </section>`;
 
   const studentNav = (active) => `
     <nav class="subnav wrap">
@@ -785,6 +792,7 @@
       <div class="box"><div class="table-wrap"><table><thead><tr><th>الدورة</th><th>الاختبار</th><th>النتيجة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${resRows}</tbody></table></div></div>
     </section>` : ""}
     ${waNumber() ? `<section class="wrap section narrow-btn">${waBtn(`السلام عليكم، أنا ${u.name} من طلاب منصة المحجة البيضاء.`)}</section>` : ""}
+    ${moreList()}
     <section class="wrap section mobile-only">
       <button type="button" class="btn block ghost logout-block" data-logout>تسجيل الخروج ⎋</button>
     </section>`;
@@ -1412,7 +1420,7 @@
         <div class="set-row"><span>حجم الخط</span>
           <div class="stepper-ctl"><button type="button" data-font-step="-1" aria-label="تصغير الخط" ${pct <= FONT_STEPS[0] ? "disabled" : ""}>−</button><b dir="ltr">${arNum(pct)}٪</b><button type="button" data-font-step="1" aria-label="تكبير الخط" ${pct >= FONT_STEPS[FONT_STEPS.length - 1] ? "disabled" : ""}>+</button></div></div>
         <div class="set-row"><span>خط القراءة<small>للملخصات والفوائد والمقالات</small></span>${seg("set-read", lsGet("mahajja-readfont") || "", [["", "حديث"], ["naskh", "نسخي"]])}</div>
-        <p class="set-preview">«${esc(SITE.hadith)}»</p>
+        <p class="set-preview">${esc(SITE.hadith)}</p>
       </div>
 
       <h2 class="sub-title">الصوت</h2>
@@ -1420,10 +1428,8 @@
         <div class="set-row"><span>سرعة التشغيل</span>${seg("set-speed", curSpeed(), SPEEDS.slice().sort((a, b) => a - b).map((r) => [r, speedTxt(r)]))}</div>
       </div>
 
-      <h2 class="sub-title">التطبيق</h2>
+      <h2 class="sub-title">بياناتك على هذا الجهاز</h2>
       <div class="set-group">
-        <a class="set-row set-link" href="#/" data-show-install><span>📲 تثبيت المنصة على الهاتف</span><i>‹</i></a>
-        <a class="set-row set-link" href="#/" data-share-site><span>💬 شارك المنصة عبر واتساب</span><i>‹</i></a>
         <a class="set-row set-link" href="#/favorites"><span>★ المفضّلة</span><span class="muted">${arNum(nFav)}</span></a>
         <button type="button" class="set-row set-link" data-clear-history><span>🗑 مسح سجل الاستماع و«تابع من حيث توقفت»</span></button>
       </div>
