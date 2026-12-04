@@ -105,6 +105,14 @@
   /* ---------------- الصفحة الرئيسية ---------------- */
   /* المكتبة للكتب فقط، وكل ما سواها (مرئي، صوتي، مقال، ملف تعليمي) يُعرض في فضاء الطلاب ضمن قسمه */
   const isAV = inSpace;
+  /* التاريخ الهجري (تقويم أم القرى)، مع تعديل بالأيام تضبطه الإدارة ليوافق رؤية الهلال محليًا */
+  const hijriToday = () => {
+    try {
+      const off = Number(((state.settings || {}).home || {}).hijriOffset) || 0;
+      return new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+        .format(new Date(Date.now() + off * 864e5));
+    } catch (e) { return ""; }
+  };
   const libDocs = () => state.library.filter((i) => i.type === "book");
 
   /* بطاقة موضوع في فضاء الطلاب: صورة واسعة + العنوان + زر الدخول */
@@ -131,6 +139,7 @@
       <div class="wrap hero-inner">
         <div class="hero-text">
           <img class="hero-logo" src="assets/logo-mahajja.png" alt="شعار معهد المحجة البيضاء" width="72" height="72">
+          ${hijriToday() ? `<p class="hijri">${esc(hijriToday())}</p>` : ""}
           <h1>${esc(SITE.name)}</h1>
           <p class="lead">${esc(SITE.mission)}</p>
           <p class="slogan">«${esc(SITE.slogan)}»</p>

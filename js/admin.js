@@ -667,6 +667,9 @@
         <label>الشعار التعريفي<input name="libSlogan" value="${esc(h.libSlogan || "ادخل واحصل على كتابك")}"></label>
         <h3 class="mt">${ic("users")} التواصل مع الإدارة</h3>
         <label>رقم واتساب الإدارة (مع رمز الدولة، مثل 22233445566) — يظهر زر واتساب في صفحة الدورة و«حسابي»، ويختفي إن تُرك فارغًا<input name="whatsapp" dir="ltr" inputmode="tel" value="${esc(h.whatsapp || "")}" placeholder="222XXXXXXXX"></label>
+        <h3 class="mt">📅 التاريخ الهجري</h3>
+        <label>تعديل التاريخ الهجري المعروض في الرئيسية (بالأيام) — يُحسب بتقويم أم القرى؛ اكتب ‎-1 أو ‎+1 مثلًا ليوافق رؤية الهلال في موريتانيا
+          <select name="hijriOffset">${[-2, -1, 0, 1, 2].map((n) => `<option value="${n}" ${Number(h.hijriOffset || 0) === n ? "selected" : ""}>${n > 0 ? "+" + n : n} ${n === 0 ? "(دون تعديل)" : "يوم"}</option>`).join("")}</select></label>
         <h3 class="mt">💡 فائدة اليوم</h3>
         <label>الفوائد — فائدة في كل فقرة (افصل بينها بسطر فارغ). ويُكتب المصدر في سطر يبدأ بـ «—». تظهر في الرئيسية فائدة واحدة كل يوم بالتناوب، ولا يظهر القسم إن تُرك فارغًا.
           <textarea name="fawaid" rows="8" placeholder="قال رسول الله ﷺ: «...»&#10;— رواه البخاري&#10;&#10;فائدة ثانية...">${esc(((h.fawaid || []).map((x) => x.text + (x.src ? "\n— " + x.src : ""))).join("\n\n"))}</textarea></label>
@@ -1579,6 +1582,7 @@
         state.settings.home = Object.assign({}, state.settings.home || {}, {
           libTitle: v.libTitle.trim(), libSlogan: v.libSlogan.trim().replace(/^«|»$/g, ""),
           spaceTitle: v.spaceTitle.trim(), spaceSlogan: v.spaceSlogan.trim().replace(/^«|»$/g, ""),
+          hijriOffset: Math.max(-2, Math.min(2, Number(v.hijriOffset) || 0)),
           fawaid: String(v.fawaid || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => {
             const ls = b.split("\n").map((x) => x.trim()).filter(Boolean);
             const si = ls.findIndex((x, i) => i > 0 && /^[—–-]/.test(x));
