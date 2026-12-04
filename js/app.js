@@ -222,8 +222,8 @@
      أبواب المساهمة ورقم التبرع تُدار من لوحة الإدارة (الصفحة الرئيسية ← ادعم المعهد) */
   const SUPPORT_DEFAULT = [
     { t: "كفالة التلميذ", a: "3 000", n: "أوقية قديمة شهريًا" },
-    { t: "كفالة القسم الأول", a: "60 000", n: "أوقية قديمة" },
-    { t: "كفالة القسم الثاني", a: "60 000", n: "أوقية قديمة" },
+    { t: "كفالة القسم الأول", a: "60 000", n: "أوقية قديمة شهريًا" },
+    { t: "كفالة القسم الثاني", a: "60 000", n: "أوقية قديمة شهريًا" },
     { t: "كفالة تسيير المعهد", a: "140 000", n: "أوقية قديمة" },
   ];
   function viewSupport() {
@@ -231,7 +231,8 @@
     const phone = String(h.supportPhone || "32203250").replace(/\D/g, "");
     const opts = Array.isArray(h.supportOpts) && h.supportOpts.length ? h.supportOpts : SUPPORT_DEFAULT;
     const pretty = phone.replace(/(\d{2})(?=\d)/g, "$1 ");
-    const wa = (msg) => `https://wa.me/222${phone}?text=${encodeURIComponent(msg)}`;
+    const waNum = String(h.supportWa || "49434669").replace(/\D/g, "");
+    const wa = (msg) => `https://wa.me/222${waNum}?text=${encodeURIComponent(msg)}`;
     return `
     ${pageHead("ادعم المعهد", "معًا نبني.. وبعطائكم نستمر", [["الرئيسية", "#/"], ["ادعم المعهد"]], ["ادعم معهد المحجة البيضاء لتحفيظ القرآن الكريم — «ما بين أيدينا يستحق أن يكبر!»", "#/support"])}
     <section class="wrap section narrow support">
