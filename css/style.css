@@ -1798,3 +1798,22 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 }
 /* التاريخ الهجري في البطاقة الكحلية */
 .hero .hijri { display: inline-block; margin: 0 0 10px; padding: 3px 14px; border-radius: 99px; background: rgba(255,255,255,.08); border: 1px solid rgba(201,164,106,.55); color: #f3d8dc; font-size: .9rem; font-weight: 700; }
+
+/* صفحة «ادعم المعهد» */
+.support .sup-lead { font-size: 1.05rem; text-align: center; color: var(--muted); margin-bottom: 14px; }
+.sup-num { text-align: center; background: linear-gradient(135deg, var(--navy), var(--deep)); color: #fff; border-radius: 22px; padding: 20px 16px; box-shadow: var(--soft, var(--shadow)); }
+.sup-num small { display: block; color: #f3d8dc; font-weight: 700; }
+.sup-num > b { display: block; font-size: 2.4rem; font-weight: 800; letter-spacing: 1px; margin: 4px 0 12px; }
+.sup-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sup-num .btn { background: var(--rose); color: var(--navy); }
+.sup-num .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+.sup-num .btn .ic { width: 18px; height: 18px; }
+.sup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sup-opt { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 16px 10px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--soft, var(--shadow)); color: var(--ink); text-decoration: none !important; }
+.sup-opt:hover { border-color: var(--gold); }
+.sup-opt span { font-weight: 800; }
+.sup-opt b { font-size: 1.7rem; font-weight: 800; color: #b25f6e; line-height: 1.3; }
+.sup-opt small { color: var(--muted); font-size: .8rem; }
+.sup-opt i { font-style: normal; margin-top: 8px; font-size: .82rem; font-weight: 800; color: var(--green-2); }
+.sup-report img { width: 100%; border-radius: 12px; display: block; }
+.sup-report figcaption { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 6px; }

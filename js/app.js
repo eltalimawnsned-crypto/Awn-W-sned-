@@ -203,6 +203,55 @@
           <a class="btn sm lib-go" href="#/noor">تصفّح المشروع ←</a>
         </div>
       </div>
+    </section>
+
+    <section class="wrap section" id="home-support">
+      <div class="lib-feature">
+        ${coverImg(MH.fromRoot(h.supportCover || "assets/library/institute.jpg"))}
+        <div class="lib-feature-body">
+          <span class="topic-ic" aria-hidden="true">${ic("heart")}</span>
+          <h2>ادعم المعهد</h2>
+          <p class="lib-slogan">«معًا نبني.. وبعطائكم نستمر»</p>
+          <a class="btn sm lib-go" href="#/support">ساهم الآن ←</a>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  /* ---------------- ادعم المعهد ----------------
+     أبواب المساهمة ورقم التبرع تُدار من لوحة الإدارة (الصفحة الرئيسية ← ادعم المعهد) */
+  const SUPPORT_DEFAULT = [
+    { t: "كفالة التلميذ", a: "3 000", n: "أوقية قديمة شهريًا" },
+    { t: "كفالة القسم الأول", a: "60 000", n: "أوقية قديمة" },
+    { t: "كفالة القسم الثاني", a: "60 000", n: "أوقية قديمة" },
+    { t: "كفالة تسيير المعهد", a: "140 000", n: "أوقية قديمة" },
+  ];
+  function viewSupport() {
+    const h = (state.settings && state.settings.home) || {};
+    const phone = String(h.supportPhone || "32203250").replace(/\D/g, "");
+    const opts = Array.isArray(h.supportOpts) && h.supportOpts.length ? h.supportOpts : SUPPORT_DEFAULT;
+    const pretty = phone.replace(/(\d{2})(?=\d)/g, "$1 ");
+    const wa = (msg) => `https://wa.me/222${phone}?text=${encodeURIComponent(msg)}`;
+    return `
+    ${pageHead("ادعم المعهد", "معًا نبني.. وبعطائكم نستمر", [["الرئيسية", "#/"], ["ادعم المعهد"]], ["ادعم معهد المحجة البيضاء لتحفيظ القرآن الكريم — «ما بين أيدينا يستحق أن يكبر!»", "#/support"])}
+    <section class="wrap section narrow support">
+      <p class="sup-lead">كل مساهمة، مهما كانت، تصنع فرقًا في استمرار رسالة المعهد التعليمية.</p>
+      <div class="sup-num">
+        <small>للتبرع عبر جميع التطبيقات البنكية</small>
+        <b dir="ltr">${esc(pretty)}</b>
+        <div class="sup-acts">
+          <button type="button" class="btn" data-copy-text="${esc(phone)}">نسخ الرقم</button>
+          <a class="btn ghost" href="${esc(wa("السلام عليكم، أرغب في دعم معهد المحجة البيضاء."))}" target="_blank" rel="noopener">${WA_IC} تواصل عبر واتساب</a>
+        </div>
+      </div>
+      <h2 class="sub-title mt">أبواب المساهمة</h2>
+      <div class="sup-grid">${opts.map((o) => `
+        <a class="sup-opt" href="${esc(wa(`السلام عليكم، أرغب في المساهمة في «${o.t}» (${o.a} ${o.n || ""}) لمعهد المحجة البيضاء.`))}" target="_blank" rel="noopener">
+          <span>${esc(o.t)}</span><b dir="ltr">${esc(o.a)}</b><small>${esc(o.n || "")}</small><i>ساهم ←</i>
+        </a>`).join("")}</div>
+      ${h.reportImg ? `<h2 class="sub-title mt">آخر تقرير مالي</h2>
+        <figure class="box sup-report"><button type="button" class="fig-btn" data-zoom aria-label="تكبير التقرير"><img src="${esc(MH.fromRoot(h.reportImg))}" alt="التقرير المالي"></button><figcaption>اضغط للتكبير</figcaption></figure>` : ""}
+      <p class="note mt">ⓘ تُسجَّل كل التبرعات وتصدر بها تقارير مالية شهرية. المعهد تابع لجمعية عون وسند الخيرية – موريتانيا.</p>
     </section>`;
   }
 
@@ -1540,6 +1589,7 @@
     else if (area === "courses") html = seg[1] ? viewCourseInfo(seg[1]) : viewStudentCourses();
     else if (area === "about") html = viewAbout();
     else if (area === "settings") html = viewSettings();
+    else if (area === "support") html = viewSupport();
     else if (area === "favorites") html = viewFavorites();
     else if (area === "search") html = viewSearch(params);
     else if (area === "series") html = viewSeries(seg[1]);
@@ -1562,7 +1612,7 @@
     $("#app").innerHTML = html;
     document.body.dataset.area = area;
     /* القائمة الثلاثية: الرئيسية (ومعها المكتبة وفضاء الطلاب) · الدورات المتاحة · حسابي */
-    const navArea = area === "courses" ? "courses" : area === "student" ? "student" : area === "favorites" ? "favorites" : ["about", "settings", "search"].includes(area) ? "" : "home";
+    const navArea = area === "courses" ? "courses" : area === "student" ? "student" : area === "favorites" ? "favorites" : ["about", "settings", "search", "support"].includes(area) ? "" : "home";
     $$(".main-nav a").forEach((a) => a.classList.toggle("on", a.dataset.area === navArea));
     $$(".bottom-nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab2 === navArea));
     $("#navToggle").setAttribute("aria-expanded", "false");
@@ -1671,6 +1721,13 @@
     if (!t) return;
     const d = t.dataset;
 
+    if (d.copyText !== undefined) {
+      const v = d.copyText;
+      (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())
+        .then(() => toast("تم نسخ الرقم"))
+        .catch(() => toast(v));
+      return;
+    }
     if (d.copyLink !== undefined) {
       const url = d.url || location.href;
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
