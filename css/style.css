@@ -1828,3 +1828,32 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 .sup-app-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, var(--navy), var(--deep)); color: #EADDEE; font-size: 1.3rem; font-weight: 800; }
 .sup-app b { font-size: .88rem; }
 .sup-app-img { width: 52px; height: 52px; border-radius: 14px; display: block; box-shadow: 0 2px 8px rgba(53,16,82,.15); background: #fff; }
+
+/* الرئيسية في الهاتف: بطاقة تعريف أخف وأصغر */
+@media (max-width: 860px) {
+  .app-ui .hero.hero-slim { padding: 16px 0 14px; }
+  .app-ui .hero-slim .hero-text { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+  .app-ui .hero-slim .hero-text > * { flex-basis: 100%; }
+  .app-ui .hero-slim .hero-text > .hero-logo, .app-ui .hero-slim .hero-text > .hijri { flex-basis: auto; }
+  .app-ui .hero-slim .hero-logo { width: 46px; height: 46px; margin: 0; border-width: 1.5px; }
+  .app-ui .hero-slim .hijri { margin: 0; font-size: .78rem; padding: 2px 10px; }
+  .app-ui .hero-slim h1 { font-size: 1.4rem; margin: 10px 0 4px; }
+  .app-ui .hero-slim .lead { font-size: .88rem; line-height: 1.75; margin-bottom: 6px; color: rgba(255,255,255,.8); }
+  .app-ui .hero-slim .slogan { font-size: 1.05rem; margin-bottom: 2px; }
+  .app-ui .hero-slim .ph-share-row { margin-top: 8px; gap: 6px; }
+  .app-ui .hero-slim .ph-share { font-size: .78rem; padding: 5px 12px; }
+  .app-ui .hero-slim .ph-share .ic { width: 15px; height: 15px; }
+  .app-ui .hero-slim .hadith { margin-top: 12px; font-size: .92rem; padding: 8px 12px; line-height: 1.8; }
+  .app-ui .hero-slim .hadith cite { font-size: .75rem; }
+  .app-ui .home-search { margin-top: 10px; }
+  .app-ui .home-search input { padding: 10px 14px; }
+  .app-ui .home-search .btn { padding: 8px 18px; }
+  .app-ui #home-library, .app-ui #home-space, .app-ui #home-noor, .app-ui #home-support { padding-top: 8px; }
+}
+@media (max-width: 860px) {
+  .app-ui .install-card { grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 8px; padding: 8px 10px; margin-top: 8px; border-radius: 14px; }
+  .app-ui .install-card img { width: 40px; height: 40px; border-radius: 10px; }
+  .app-ui .install-card > div > b { font-size: .9rem; }
+  .app-ui .install-card small { font-size: .74rem; line-height: 1.5; }
+  .app-ui .install-card .btn.sm { padding: 4px 12px; font-size: .8rem; }
+}
