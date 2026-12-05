@@ -1566,6 +1566,15 @@
     </div></section>`;
   }
 
+  /* عدّاد الزيارات: صفحة واحدة مرة في الجلسة، ولا يُحسب أعضاء الإدارة ولا النسخة المحلية */
+  function trackView(area, seg) {
+    if (!MH.cloud.logView || currentStaff() || /^(localhost|127\.)/.test(location.hostname)) return;
+    const path = (area === "lesson" || area === "student") ? seg.slice(0, 3).join("/") : seg.slice(0, 2).join("/") || "home";
+    const key = "mahajja-seen:" + path;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) { /* */ }
+    MH.cloud.logView(path || "home");
+  }
+
   function route() {
     const raw = location.hash.slice(1) || "/";
     const [path, qs] = raw.split("?");
@@ -1623,6 +1632,7 @@
     closeAuthModal();
     renderRegBar(area);
     renderStorageWarn();
+    trackView(area, seg);
     enhanceAudio($("#app"));
     enhanceQuiz();
     fillInstall();

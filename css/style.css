@@ -1817,3 +1817,8 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 .sup-opt i { font-style: normal; margin-top: 8px; font-size: .82rem; font-weight: 800; color: var(--green-2); }
 .sup-report img { width: 100%; border-radius: 12px; display: block; }
 .sup-report figcaption { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 6px; }
+/* إحصاءات الزيارات في لوحة الإدارة */
+.vbars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 120px; margin-top: 6px; direction: ltr; }
+.vbars > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.vbars span { width: 100%; min-height: 2px; background: var(--gold, #c9a46a); border-radius: 4px 4px 0 0; }
+.vbars small { font-size: .7rem; color: var(--muted); }

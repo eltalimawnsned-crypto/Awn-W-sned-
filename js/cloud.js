@@ -709,9 +709,23 @@
     ready.then(fn, fn);
   };
 
+  /* ---- عدّاد الزيارات (لا بيانات شخصية: الصفحة ومعرّف عشوائي للجهاز فقط) ---- */
+  function logView(path) {
+    if (!sb) return;
+    let v = null;
+    try { v = localStorage.getItem("mahajja-vid"); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("mahajja-vid", v); } } catch (e) { v = null; }
+    sb.from("page_views").insert({ path: String(path).slice(0, 80), visitor: v }).then(() => {}, () => {});
+  }
+  async function pageStats(days) {
+    if (!sb || !profile) return { error: "offline" };
+    const { data, error } = await sb.rpc("page_stats", { p_days: days || 30 });
+    if (error) return { error: errCode(error) };
+    return { data };
+  }
+
   Object.assign(MH, {
     save, logAction,
     allStudents: () => state.users,
-    cloud: { enabled: !!sb, studentCount: () => Math.max(studentCount, state.users.length), ready, whenReady, signIn, register, signOut, changeMyPassword, setPassword, createStaff, deleteUser, msg, profile: () => profile, uploadImage, uploadBook, deleteBook, submitStage, requestEnrollment, loadRequests, decideEnrollment, pendingCount, verifyCertificate, loadSubmissions, publishResults, allowRetake, refreshMyResults, fin, att, setDisabled, _merge3: merge3, submitQuiz, online: () => !!(sb && profile), isDisabled: (id) => disabledIds.has(id) },
+    cloud: { enabled: !!sb, studentCount: () => Math.max(studentCount, state.users.length), ready, whenReady, signIn, register, signOut, changeMyPassword, setPassword, createStaff, deleteUser, msg, profile: () => profile, uploadImage, uploadBook, deleteBook, submitStage, requestEnrollment, loadRequests, decideEnrollment, pendingCount, verifyCertificate, loadSubmissions, publishResults, allowRetake, refreshMyResults, logView, pageStats, fin, att, setDisabled, _merge3: merge3, submitQuiz, online: () => !!(sb && profile), isDisabled: (id) => disabledIds.has(id) },
   });
 })();

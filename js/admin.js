@@ -162,8 +162,42 @@
           <ul class="perm-list">${allowed.map((t) => `<li>✓ ${esc(t)}</li>`).join("")}</ul>
         </div>
       </div>
+      ${["owner", "supervisor"].includes(acc.role) ? `<div class="box mt" id="statsBox"><p class="muted">جارٍ تحميل إحصاءات الزيارات…</p></div>` : ""}
       ${rolesGuide(acc.role)}
       ${selfPwdForm()}`;
+  }
+  /* إحصاءات الزيارات (عدّاد بلا بيانات شخصية) */
+  function pathName(p) {
+    const [a, b, c] = String(p).split("/");
+    const it = (id) => state.library.find((x) => x.id === id);
+    const names = { home: "الرئيسية", library: "المكتبة العلمية", space: "فضاء الطلاب", courses: "الدورات المتاحة", student: "حسابي", about: "عن المنصة", verify: "التحقق من شهادة", support: "ادعم المعهد", favorites: "المفضّلة", search: "البحث", settings: "الإعدادات", noor: "نور بيت المسلم" };
+    if (a === "lesson") { const cc = course(b); const l = cc && cc.lessons.find((x) => x.id === c); return "حلقة: " + (l ? (l.topic || l.title) : b) + (cc ? " — " + cc.title : ""); }
+    if (a === "playlist") { const cc = course(b); return "قائمة تشغيل: " + (cc ? cc.title : b); }
+    if (a === "series") { const ss = seriesOf(b); return "سلسلة: " + (ss ? ss.name : b); }
+    if ((a === "library" || a === "space") && b === "item") return (a === "library" ? "كتاب: " : "مادة: ") + ((it(c) || {}).title || c);
+    if (a === "space" && b) { const t = MH.topicsAll().find((x) => x.id === b); return "قسم: " + (t ? t.name : b); }
+    if (a === "courses" && b) { const pg = MH.program(b); return "دورة: " + (pg ? pg.title : b); }
+    if (a === "student" && b) return "حسابي: " + b;
+    return names[a] || p;
+  }
+  async function fillStats() {
+    const box = $("#statsBox"); if (!box || !MH.cloud.pageStats) return;
+    const r = await MH.cloud.pageStats(30);
+    if (!$("#statsBox")) return;
+    if (r.error) { box.innerHTML = `<h3>${ic("chart")} الزيارات</h3><p class="muted small">لم يُفعَّل عدّاد الزيارات في الخادم بعد.</p>`; return; }
+    const d = r.data || {}, daily = d.daily || [], top = d.top || [];
+    const mx = Math.max(1, ...daily.map((x) => x.n));
+    const mt = Math.max(1, ...top.map((x) => x.n));
+    box.innerHTML = `<h3>${ic("chart")} الزيارات <small class="muted">(دون أي بيانات شخصية)</small></h3>
+      <div class="stats small">
+        <div><b>${arNum(d.today || 0)}</b><span>مشاهدات اليوم</span></div>
+        <div><b>${arNum(d.today_uniq || 0)}</b><span>زوار اليوم</span></div>
+        <div><b>${arNum(d.views || 0)}</b><span>مشاهدات ٣٠ يومًا</span></div>
+        <div><b>${arNum(d.uniq || 0)}</b><span>زوار ٣٠ يومًا</span></div>
+      </div>
+      ${daily.length ? `<h4 class="mt">آخر ١٤ يومًا</h4><div class="vbars">${daily.map((x) => `<div title="${esc(x.day)}: ${x.n}"><span style="height:${Math.round((x.n / mx) * 100)}%"></span><small>${arNum(Number(String(x.day).slice(8, 10)))}</small></div>`).join("")}</div>` : ""}
+      <h4 class="mt">الأكثر زيارة (٣٠ يومًا)</h4>
+      <ul class="hbars">${top.map((x) => `<li><span>${esc(pathName(x.path))}</span><div class="bar"><span style="width:${(x.n / mt) * 100}%"></span></div><b>${arNum(x.n)}</b></li>`).join("") || `<li class="muted">لا توجد زيارات بعد.</li>`}</ul>`;
   }
   const selfPwdForm = () => `
       <form class="box form mt narrow-form" id="selfPwd">
@@ -1030,7 +1064,7 @@
     const tab = TABS.find((t) => t[0] === tabId) || TABS[0];
     const views = { overview: admOverview, courses: admCourses, lessons: admLessons, people: admPeople, results: admResults, ann: admAnn, library: admLibrary, content: admContent, programs: admPrograms, requests: admRequests, topics: admTopics, home: admHome, certs: admCerts, plan: admPlan, attendance: admAttendance, finance: admFinance, staff: admStaff, audit: admAudit };
     const body = can(tab[3]) ? views[tab[0]]() : (logAction("محاولة فتح صفحة غير مصرّح بها: " + tab[1], acc), save(), viewForbidden(tab[1]));
-    setTimeout(() => { refreshPending(); syncCertRegistry(); if ($("#examBox")) fillExams(); }, 0);
+    setTimeout(() => { refreshPending(); syncCertRegistry(); if ($("#examBox")) fillExams(); if ($("#statsBox")) fillStats(); }, 0);
     $("#app").innerHTML = `
     <section class="admin">
       <aside class="adm-side">
