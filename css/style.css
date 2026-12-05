@@ -1857,3 +1857,20 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   .app-ui .install-card small { font-size: .74rem; line-height: 1.5; }
   .app-ui .install-card .btn.sm { padding: 4px 12px; font-size: .8rem; }
 }
+
+/* الرئيسية في الهاتف: بطاقة التعريف دون خلفية ملوّنة — نص على الخلفية العاجية */
+@media (max-width: 860px) {
+  .app-ui .hero.hero-slim { background: none; box-shadow: none; color: var(--ink); padding: 6px 0 0; margin-top: 4px; }
+  .app-ui .hero.hero-slim::after { display: none; }
+  .app-ui .hero-slim h1 { color: var(--navy); font-size: 1.3rem; margin: 8px 0 2px; }
+  .app-ui .hero-slim .lead { color: var(--muted); font-size: .85rem; line-height: 1.7; margin-bottom: 2px; }
+  .app-ui .hero-slim .slogan { color: var(--accent-ink); font-size: 1rem; }
+  .app-ui .hero-slim .hijri { background: var(--surface); color: var(--navy); border-color: var(--line); }
+  .app-ui .hero-slim .ph-share.ph-copy { background: var(--surface-2); color: var(--navy) !important; }
+  .app-ui .hero-slim .hadith { background: var(--surface); color: var(--ink); border-color: var(--sand); }
+  .app-ui .hero-slim .hadith cite { color: var(--muted); }
+}
+@media (max-width: 860px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-ui .hero-slim h1 { color: #fff; }
+}
+:root[data-theme="dark"] .app-ui .hero-slim h1 { color: #fff; }
