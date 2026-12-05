@@ -724,6 +724,7 @@
         <h3 class="mt">🤲 صفحة «ادعم المعهد»</h3>
         <label>رقم التبرع (يُعرض في الصفحة)<input name="supportPhone" dir="ltr" inputmode="tel" value="${esc(h.supportPhone || "32203250")}"></label>
         <label>رقم واتساب للتواصل مع المتبرعين<input name="supportWa" dir="ltr" inputmode="tel" value="${esc(h.supportWa || "49434669")}"></label>
+        <label>التطبيقات البنكية التي يُقبل عليها التحويل (افصل بينها بفاصلة)<input name="supportApps" value="${esc((Array.isArray(h.supportApps) && h.supportApps.length ? h.supportApps : ["بنكيلي", "مصرفي", "سداد", "بيم بنك", "كليك"]).join("، "))}"></label>
         <label>أبواب المساهمة — باب في كل سطر بالصيغة: العنوان | المبلغ | ملاحظة
           <textarea name="supportOpts" rows="5" dir="rtl">${esc((Array.isArray(h.supportOpts) && h.supportOpts.length ? h.supportOpts : [{ t: "كفالة التلميذ", a: "3 000", n: "أوقية قديمة شهريًا" }, { t: "كفالة القسم الأول", a: "60 000", n: "أوقية قديمة شهريًا" }, { t: "كفالة القسم الثاني", a: "60 000", n: "أوقية قديمة شهريًا" }, { t: "كفالة تسيير المعهد", a: "140 000", n: "أوقية قديمة" }]).map((o) => [o.t, o.a, o.n].filter(Boolean).join(" | ")).join("\n"))}</textarea></label>
         <h3 class="mt">📅 التاريخ الهجري</h3>
@@ -1645,6 +1646,7 @@
           spaceTitle: v.spaceTitle.trim(), spaceSlogan: v.spaceSlogan.trim().replace(/^«|»$/g, ""),
           supportPhone: String(v.supportPhone || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "").replace(/^(00)?222/, "") || "32203250",
           supportWa: String(v.supportWa || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "").replace(/^(00)?222/, "") || "49434669",
+          supportApps: String(v.supportApps || "").split(/[،,]/).map((x) => x.trim()).filter(Boolean).slice(0, 10),
           supportOpts: String(v.supportOpts || "").split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[0]).map(([t, a, n]) => ({ t, a: a || "", n: n || "" })).slice(0, 12),
           hijriOffset: Math.max(-2, Math.min(2, Number(v.hijriOffset) || 0)),
           fawaid: String(v.fawaid || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => {
