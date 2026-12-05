@@ -1937,3 +1937,18 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   .app-ui .home-grid .lib-feature .cover-img { width: 40px; height: 40px; border-radius: 10px; }
   .app-ui .home-grid .lib-feature h2 { font-size: .9rem; }
 }
+
+/* الهاتف: رؤوس الصفحات (الدورات وغيرها) دون خلفية ملوّنة، كالرئيسية */
+@media (max-width: 860px) {
+  .app-ui .page-head { background: none; box-shadow: none; color: var(--ink); padding: 8px 0 2px; margin-top: 4px; }
+  .app-ui .page-head::after { display: none; }
+  .app-ui .page-head h1 { color: var(--navy); font-size: 1.3rem; }
+  .app-ui .page-head p { color: var(--muted); font-size: .86rem; }
+  .app-ui .page-head .crumbs { color: var(--muted); }
+  .app-ui .page-head .crumbs a { background: var(--surface); border: 1px solid var(--line); color: var(--navy); }
+  .app-ui .page-head .ph-share.ph-copy, .app-ui .page-head .ph-fav { background: var(--surface-2); color: var(--navy) !important; }
+  .app-ui .page-head .ph-fav.on { background: #D6AD62; color: #240A38 !important; }
+  .app-ui .page-head .ph-share { font-size: .78rem; padding: 5px 12px; }
+}
+@media (max-width: 860px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .app-ui .page-head h1 { color: #fff; } }
+@media (max-width: 860px) { :root[data-theme="dark"] .app-ui .page-head h1 { color: #fff; } }
