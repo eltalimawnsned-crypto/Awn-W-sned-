@@ -279,7 +279,7 @@
     const qp = new URLSearchParams((location.hash.split("?")[1]) || "");
     const eS = seriesOf(qp.get("editS")), eC = course(qp.get("editC"));
     const S0 = eS || { name: "", cat: MH.topicsAll()[0].id, matn: "", author: "", desc: "", nazm: false };
-    const C0 = eC || { title: "", desc: "", series: (state.series[0] || {}).id, teacher: (state.teachers[0] || {}).id, level: "مبتدئ", color: "#4a4486" };
+    const C0 = eC || { title: "", desc: "", series: (state.series[0] || {}).id, teacher: (state.teachers[0] || {}).id, level: "مبتدئ", color: "#51236F" };
     return `
       <h1 class="adm-title">السلاسل وقوائم التشغيل</h1>
       <p class="muted small">القسم ← السلسلة ← قائمة التشغيل ← الدروس · ${arNum(state.series.length)} سلاسل · ${arNum(state.courses.length)} قوائم · ${arNum(state.courses.reduce((n, c) => n + c.lessons.length, 0))} درسًا</p>
@@ -311,7 +311,7 @@
             </div>
             <div class="row">
               <label>المستوى<select name="level">${["مبتدئ", "متوسط", "متقدم", "عام"].map((x) => `<option ${C0.level === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-              <label>اللون<input type="color" name="color" value="${esc(C0.color || "#4a4486")}"></label>
+              <label>اللون<input type="color" name="color" value="${esc(C0.color || "#51236F")}"></label>
             </div>
             <div class="actions"><button class="btn">${eC ? "حفظ التعديل" : "إضافة قائمة التشغيل"}</button>${eC ? `<a class="btn ghost" href="#/courses">إلغاء</a>` : ""}</div>
           </form>

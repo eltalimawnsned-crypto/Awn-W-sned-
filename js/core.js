@@ -77,7 +77,7 @@
   migrateTopics();
   state.settings = Object.assign({ regOpen: true, regNote: "إنشاء الحساب مجاني، والالتحاق بالدورات بعد موافقة الإدارة" }, state.settings || {});
   // ترحيل ألوان الدورات من الهوية القديمة إلى الجديدة
-  const OLD_COLORS = { "#1f6f5c": "#4a4486", "#9a7b2f": "#9c5161", "#2d5a8a": "#3b5a8f", "#7a3e3e": "#6a4a8a", "#c8615e": "#9c5161", "#8a3f4e": "#8a6a3e" };
+  const OLD_COLORS = { "#1f6f5c": "#51236F", "#9a7b2f": "#174B37", "#2d5a8a": "#3b5a8f", "#7a3e3e": "#6a4a8a", "#c8615e": "#174B37", "#8a3f4e": "#8a6a3e" };
   (state.courses || []).forEach((c) => { if (OLD_COLORS[c.color]) c.color = OLD_COLORS[c.color]; });
 
   // توحيد شكل الدروس (للبيانات المضافة قبل اعتماد بطاقة الدرس)
@@ -236,7 +236,7 @@
     const p = progressOf(u, c);
     const what = st.kind === "lesson" ? `${esc(st.lesson.title)}: ${esc(st.lesson.topic)}` : "الامتحان النهائي";
     return `
-      <a class="continue" href="${st.href}" style="--c:${esc(c.color || "#4a4486")}">
+      <a class="continue" href="${st.href}" style="--c:${esc(c.color || "#51236F")}">
         <span class="continue-icon" aria-hidden="true">${st.kind === "lesson" ? "▶" : "✎"}</span>
         <span class="continue-text">
           <small>تابع من حيث توقفت · ${esc(c.title)}</small>
@@ -273,7 +273,7 @@
       lessons: pls.flatMap((c) => c.lessons || []),
       quiz: Array.isArray(p.quiz) ? p.quiz : [],
       series: (pls[0] || {}).series || "",
-      color: p.color || (pls[0] || {}).color || "#4a4486",
+      color: p.color || (pls[0] || {}).color || "#51236F",
       level: p.level || (pls[0] || {}).level || "",
       teacher: p.teacher || (pls[0] || {}).teacher || "",
     });
