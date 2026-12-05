@@ -135,6 +135,7 @@
     const h = (state.settings && state.settings.home) || {};
     return `
     ${me() && currentCourse(me()) ? `<section class="wrap continue-top">${continueCard(me())}</section>` : lastSeenCard()}
+    <div class="home-orn" aria-hidden="true"></div>
     <section class="hero hero-slim">
       <div class="wrap hero-inner">
         <div class="hero-text">
@@ -169,6 +170,7 @@
     <section class="wrap" id="installSlot"></section>
     ${fawaidCard()}
 
+    <div class="home-grid">
     <section class="wrap section home-rows-first" id="home-library">
       <div class="lib-feature">
         ${coverImg(MH.fromRoot(h.libCover || "assets/library/hero.jpg"))}
@@ -215,7 +217,8 @@
           <a class="btn sm lib-go" href="#/support">ساهم الآن ←</a>
         </div>
       </div>
-    </section>`;
+    </section>
+    </div>`;
   }
 
   /* ---------------- ادعم المعهد ----------------
