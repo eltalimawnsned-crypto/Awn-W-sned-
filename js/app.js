@@ -226,11 +226,30 @@
     { t: "كفالة القسم الثاني", a: "60 000", n: "أوقية قديمة شهريًا" },
     { t: "كفالة تسيير المعهد", a: "140 000", n: "أوقية قديمة" },
   ];
+  /* روابط التطبيقات البنكية في متجر آبل (صفحة التطبيق فيها زر «فتح» إن كان مثبّتًا) */
+  const APP_LINKS = {
+    "بنكيلي": { ios: "https://apps.apple.com/app/id1460115201", q: "Bankily" },
+    "كليك": { ios: "https://apps.apple.com/app/id1673800108", q: "Click BNM" },
+    "غزة باي": { ios: "https://apps.apple.com/app/id6737061636", q: "GazaPay" },
+    "مصرفي": { q: "Masrvi" }, "سداد": { q: "Sedad" }, "بيم بنك": { q: "BimBank" },
+  };
+  function openPayApp(btn) {
+    const name = btn.dataset.payApp, num = btn.dataset.num;
+    const k = APP_LINKS[name] || {};
+    const done = () => toast(`تم نسخ الرقم ${num} — الصقه في خانة التحويل في تطبيق ${name}`);
+    (navigator.clipboard ? navigator.clipboard.writeText(num) : Promise.reject()).then(done, () => toast(`رقم التبرع: ${num} — افتح تطبيق ${name}`));
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const android = /android/i.test(navigator.userAgent);
+    let url = "";
+    if (ios && k.ios) url = k.ios;
+    else if (android && k.q) url = "https://play.google.com/store/search?q=" + encodeURIComponent(k.q) + "&c=apps";
+    if (url) setTimeout(() => { location.href = url; }, 900);
+  }
   function viewSupport() {
     const h = (state.settings && state.settings.home) || {};
     const phone = String(h.supportPhone || "32203250").replace(/\D/g, "");
     const opts = Array.isArray(h.supportOpts) && h.supportOpts.length ? h.supportOpts : SUPPORT_DEFAULT;
-    const apps = Array.isArray(h.supportApps) && h.supportApps.length ? h.supportApps : ["بنكيلي", "مصرفي", "سداد", "بيم بنك", "كليك"];
+    const apps = Array.isArray(h.supportApps) && h.supportApps.length ? h.supportApps : ["بنكيلي", "مصرفي", "سداد", "بيم بنك", "كليك", "غزة باي"];
     const pretty = phone.replace(/(\d{2})(?=\d)/g, "$1 ");
     const waNum = String(h.supportWa || "49434669").replace(/\D/g, "");
     const wa = (msg) => `https://wa.me/222${waNum}?text=${encodeURIComponent(msg)}`;
@@ -247,16 +266,9 @@
         </div>
       </div>
       <h2 class="sub-title mt">طريقة التبرع</h2>
-      <div class="box sup-how">
-        <div class="sup-apps">${apps.map((a) => `<span>${esc(a)}</span>`).join("")}</div>
-        <ol>
-          <li>افتح تطبيقك البنكي، واختر <b>التحويل</b>.</li>
-          <li>أدخل الرقم <b dir="ltr">${esc(pretty)}</b>.</li>
-          <li>اكتب المبلغ، وأكّد التحويل.</li>
-          <li>أرسل صورة الإيصال عبر واتساب، ليُسجَّل تبرعك ونشكرك عليه.</li>
-        </ol>
-        <a class="btn block wa-share" href="${esc(wa("السلام عليكم، هذا إيصال تبرعي لمعهد المحجة البيضاء."))}" target="_blank" rel="noopener">${WA_IC} إرسال الإيصال عبر واتساب</a>
-      </div>
+      <p class="muted small">اختر تطبيقك: يُنسخ رقم التبرع تلقائيًا، ثم يُفتح التطبيق لتلصقه في خانة التحويل.</p>
+      <div class="sup-apps">${apps.map((a) => { const k = APP_LINKS[a] || {}; return `<button type="button" class="sup-app" data-pay-app="${esc(a)}" data-ios="${esc(k.ios || "")}" data-num="${esc(phone)}"><span class="sup-app-ic">${esc(a.trim().charAt(0))}</span><b>${esc(a)}</b></button>`; }).join("")}</div>
+      <a class="btn block wa-share mt" href="${esc(wa("السلام عليكم، هذا إيصال تبرعي لمعهد المحجة البيضاء."))}" target="_blank" rel="noopener">${WA_IC} بعد التحويل: أرسل الإيصال عبر واتساب</a>
       <h2 class="sub-title mt">أبواب المساهمة</h2>
       <div class="sup-grid">${opts.map((o) => `
         <a class="sup-opt" href="${esc(wa(`السلام عليكم، أرغب في المساهمة في «${o.t}» (${o.a} ${o.n || ""}) لمعهد المحجة البيضاء.`))}" target="_blank" rel="noopener">
@@ -1746,6 +1758,7 @@
     if (!t) return;
     const d = t.dataset;
 
+    if (d.payApp) { openPayApp(t); return; }
     if (d.copyText !== undefined) {
       const v = d.copyText;
       (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())
