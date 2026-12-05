@@ -16,12 +16,12 @@
   --sand: #D6AD62;          /* الذهبي الرملي */
 
   /* رموز الواجهة (الوضع الفاتح) */
-  --paper: #FFF5E6;
-  --surface: #FFFDF9;
+  --paper: #FFFBF4;
+  --surface: #FFFFFF;
   --surface-2: #F4E8D5;
   --ink: #2A0E40;
   --muted: #6E5A78;
-  --line: #EADCC6;
+  --line: #EFE4D2;
   --green: var(--navy);     /* الترويسة والأشرطة */
   --green-2: #51236F;       /* اللون التفاعلي الأساسي (أزرار وروابط) */
   --on-primary: #ffffff;
@@ -1457,7 +1457,7 @@ a.course-band { color: #fff; text-decoration: none; }
    صفوف قوائم بأرقام مربعة، وشريط سفلي عائم — بألوان المحجة.
    ========================================================= */
 .app-ui {
-  --paper: #FFF5E6; --radius: 20px; --line: #EADCC6;
+  --paper: #FFFBF4; --radius: 20px; --line: #EFE4D2;
   --soft: 0 1px 2px rgba(53,16,82,.04), 0 8px 24px rgba(53,16,82,.07);
 }
 :root[data-theme="dark"] .app-ui { --paper: #1E0A2E; --line: #4A2A63; --soft: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(10,8,30,.35); }
