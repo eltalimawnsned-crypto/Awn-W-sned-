@@ -228,10 +228,12 @@
   ];
   /* روابط التطبيقات البنكية في متجر آبل (صفحة التطبيق فيها زر «فتح» إن كان مثبّتًا) */
   const APP_LINKS = {
-    "بنكيلي": { ios: "https://apps.apple.com/app/id1460115201", q: "Bankily" },
-    "كليك": { ios: "https://apps.apple.com/app/id1673800108", q: "Click BNM" },
-    "غزة باي": { ios: "https://apps.apple.com/app/id6737061636", q: "GazaPay" },
-    "مصرفي": { q: "Masrvi" }, "سداد": { q: "Sedad" }, "بيم بنك": { q: "BimBank" },
+    "بنكيلي": { ios: "https://apps.apple.com/app/id1460115201", q: "Bankily", img: "bankily" },
+    "مصرفي": { ios: "https://apps.apple.com/app/id1540766096", q: "Masrvi", img: "masrvi" },
+    "سداد": { ios: "https://apps.apple.com/app/id1613951511", q: "Sedad BMI", img: "sedad" },
+    "بيم بنك": { ios: "https://apps.apple.com/app/id6443923860", q: "bimbank Mobile", img: "bimbank" },
+    "كليك": { ios: "https://apps.apple.com/app/id1673800108", q: "Click By BNM", img: "click" },
+    "غزة باي": { ios: "https://apps.apple.com/app/id6737061636", q: "GazaPay", img: "gazapay" },
   };
   function openPayApp(btn) {
     const name = btn.dataset.payApp, num = btn.dataset.num;
@@ -267,7 +269,7 @@
       </div>
       <h2 class="sub-title mt">طريقة التبرع</h2>
       <p class="muted small">اختر تطبيقك: يُنسخ رقم التبرع تلقائيًا، ثم يُفتح التطبيق لتلصقه في خانة التحويل.</p>
-      <div class="sup-apps">${apps.map((a) => { const k = APP_LINKS[a] || {}; return `<button type="button" class="sup-app" data-pay-app="${esc(a)}" data-ios="${esc(k.ios || "")}" data-num="${esc(phone)}"><span class="sup-app-ic">${esc(a.trim().charAt(0))}</span><b>${esc(a)}</b></button>`; }).join("")}</div>
+      <div class="sup-apps">${apps.map((a) => { const k = APP_LINKS[a] || {}; return `<button type="button" class="sup-app" data-pay-app="${esc(a)}" data-ios="${esc(k.ios || "")}" data-num="${esc(phone)}">${k.img ? `<img class="sup-app-img" src="${MH.fromRoot("assets/pay/" + k.img + ".png")}" alt="" width="52" height="52" loading="lazy">` : `<span class="sup-app-ic">${esc(a.trim().charAt(0))}</span>`}<b>${esc(a)}</b></button>`; }).join("")}</div>
       <a class="btn block wa-share mt" href="${esc(wa("السلام عليكم، هذا إيصال تبرعي لمعهد المحجة البيضاء."))}" target="_blank" rel="noopener">${WA_IC} بعد التحويل: أرسل الإيصال عبر واتساب</a>
       <h2 class="sub-title mt">أبواب المساهمة</h2>
       <div class="sup-grid">${opts.map((o) => `
