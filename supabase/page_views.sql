@@ -14,7 +14,6 @@ create index if not exists page_views_day_idx on public.page_views (day);
 
 alter table public.page_views enable row level security;
 -- أي زائر يستطيع إضافة زيارة فقط؛ لا قراءة ولا تعديل ولا حذف
-drop policy if exists page_views_insert on public.page_views;
 create policy page_views_insert on public.page_views for insert to anon, authenticated with check (true);
 
 -- الإحصاءات (للمدير العام والمشرف فقط)
@@ -22,7 +21,7 @@ create or replace function public.page_stats(p_days int default 30)
 returns json language plpgsql security definer set search_path = public as $$
 declare ok boolean; d int := least(greatest(coalesce(p_days, 30), 1), 365);
 begin
-  select exists(select 1 from profiles where id = auth.uid() and kind = 'staff' and role in ('owner', 'supervisor')) into ok;
+  select exists(select 1 from profiles where id = auth.uid() and kind = 'staff' and role in ('owner', 'supervisor') and not coalesce(disabled, false)) into ok;
   if not ok then raise exception 'forbidden'; end if;
   return json_build_object(
     'today', (select count(*) from page_views where day = current_date),
