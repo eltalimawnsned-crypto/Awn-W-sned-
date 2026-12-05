@@ -1569,6 +1569,8 @@
   /* عدّاد الزيارات: صفحة واحدة مرة في الجلسة، ولا يُحسب أعضاء الإدارة ولا النسخة المحلية */
   function trackView(area, seg) {
     if (!MH.cloud.logView || currentStaff() || /^(localhost|127\.)/.test(location.hostname)) return;
+    /* لا تُحسب برامج الفهرسة والمعاينة الآلية (محركات البحث وأدوات الفحص) */
+    if (navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse|headless|facebookexternalhit|whatsapp|telegram/i.test(navigator.userAgent)) return;
     const path = (area === "lesson" || area === "student") ? seg.slice(0, 3).join("/") : seg.slice(0, 2).join("/") || "home";
     const key = "mahajja-seen:" + path;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) { /* */ }
