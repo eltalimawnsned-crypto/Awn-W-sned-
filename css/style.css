@@ -1880,15 +1880,60 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); opacity: .9; }
 @media (min-width: 861px) { .home-orn { display: none; } }
 
-/* الرئيسية في الهاتف: الأقسام الأربعة مربعات 2×2 */
+/* الرئيسية في الهاتف: الأقسام الأربعة صفوف مضغوطة */
 @media (max-width: 860px) {
-  .app-ui .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px 0; }
+  .app-ui .home-grid { padding: 8px 12px 0; display: grid; gap: 7px; }
   .app-ui .home-grid > section.wrap { padding: 0 !important; margin: 0; width: auto; }
-  .app-ui .home-grid .lib-feature { display: flex; flex-direction: column; align-items: stretch; padding: 8px; gap: 6px; height: 100%; text-align: center; }
-  .app-ui .home-grid .lib-feature .cover-img { width: 100%; height: 86px; border-radius: 14px; }
-  .app-ui .home-grid .lib-feature-body { display: block; padding: 0 2px 2px; }
-  .app-ui .home-grid .lib-feature h2 { font-size: .92rem; line-height: 1.4; }
-  .app-ui .home-grid .lib-feature .lib-slogan { font-size: .72rem; line-height: 1.5; margin-top: 2px; }
-  .app-ui .home-grid .lib-feature .btn.lib-go { position: absolute; inset: 0; width: auto; height: auto; border-radius: 20px; background: transparent; font-size: 0; }
-  .app-ui .home-grid .lib-feature .btn.lib-go::before { display: none; }
+  .app-ui .home-grid .lib-feature { grid-template-columns: 50px minmax(0, 1fr); padding: 7px 10px; gap: 0 10px; border-radius: 16px; }
+  .app-ui .home-grid .lib-feature .cover-img { width: 50px; height: 50px; border-radius: 12px; }
+  .app-ui .home-grid .lib-feature h2 { font-size: .95rem; line-height: 1.35; }
+  .app-ui .home-grid .lib-feature .lib-slogan { font-size: .74rem; line-height: 1.4; }
+  .app-ui .home-grid .lib-feature .btn.lib-go { width: 28px; height: 28px; }
+}
+/* الشريط السفلي: ملتصق بأسفل الشاشة بعرضها كاملًا، لا يطفو فوق المحتوى */
+@media (max-width: 860px) {
+  .app-ui .bottom-nav { inset: auto 0 0 0 !important; border-radius: 18px 18px 0 0 !important; border-width: 1px 0 0 !important;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) !important; box-shadow: 0 -4px 16px rgba(53,16,82,.08) !important; }
+  .app-ui .bottom-nav a { min-height: 52px !important; }
+  .app-ui .bottom-nav a svg { width: 36px !important; height: 30px !important; padding: 5px 8px !important; }
+  body.app-ui { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; }
+  .app-ui .admin-fab { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* تخفيف إضافي للرئيسية حتى تظهر في شاشة واحدة */
+  .app-ui .home-orn { height: 40px; background-size: 68px 40px; margin-top: 2px; }
+  .app-ui .hero-slim .hadith { margin-top: 8px; padding: 6px 10px; font-size: .85rem; line-height: 1.65; }
+  .app-ui .hero-slim .lead { font-size: .8rem; line-height: 1.6; }
+  .app-ui .hero-slim h1 { font-size: 1.2rem; margin: 6px 0 2px; }
+  .app-ui .home-search { margin-top: 8px; }
+  .app-ui .home-search input { padding: 8px 12px; }
+  .app-ui .home-search .btn { padding: 6px 16px; }
+  .app-ui #installSlot .install-card { margin-top: 6px; }
+}
+@media (max-width: 860px) {
+  .app-ui #installSlot .install-card { grid-template-columns: 30px minmax(0, 1fr) auto auto; padding: 5px 10px; gap: 8px; }
+  .app-ui #installSlot .install-card img { width: 30px; height: 30px; border-radius: 8px; }
+  .app-ui #installSlot .install-card small { display: none; }
+  .app-ui #installSlot .install-card > div > b { font-size: .85rem; }
+  .app-ui #installSlot .install-card .btn.sm { padding: 3px 12px; }
+  .app-ui .hero-slim .lead { font-size: .78rem; line-height: 1.55; margin-bottom: 0; }
+  .app-ui .hero-slim .slogan { font-size: .92rem; margin: 2px 0 0; }
+  .app-ui .hero-slim .ph-share-row { margin-top: 6px; }
+  .app-ui .hero-slim .ph-share { padding: 4px 10px; font-size: .74rem; }
+  .app-ui .hero-slim .hadith { font-size: .8rem; padding: 5px 10px; margin-top: 6px; }
+  .app-ui .hero-slim .hadith cite { display: none; }
+  .app-ui .hero-slim .hero-logo { width: 40px; height: 40px; }
+  .app-ui .hero.hero-slim { padding-top: 0; }
+  .app-ui .home-orn { height: 32px; background-size: 55px 32px; margin: 0 12px -2px; }
+  .app-ui .home-grid { gap: 6px; padding-top: 6px; }
+  .app-ui .home-grid .lib-feature { padding: 5px 10px; }
+  .app-ui .home-grid .lib-feature .cover-img { width: 44px; height: 44px; }
+}
+@media (max-width: 860px) {
+  .app-ui .hero-slim h1 { margin: 4px 0 0; font-size: 1.12rem; }
+  .app-ui .hero-slim .lead { line-height: 1.45; }
+  .app-ui .hero-slim .hadith { line-height: 1.5; }
+  .app-ui .home-search { margin-top: 6px; }
+  .app-ui .home-search input { padding: 6px 12px; }
+  .app-ui .home-grid .lib-feature { padding: 4px 10px; }
+  .app-ui .home-grid .lib-feature .cover-img { width: 40px; height: 40px; border-radius: 10px; }
+  .app-ui .home-grid .lib-feature h2 { font-size: .9rem; }
 }
