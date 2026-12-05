@@ -146,9 +146,11 @@
       <h1 class="adm-title">مرحبًا، ${esc(acc.name)}</h1>
       <p class="muted">دورك: <b>${ROLES[acc.role].label}</b> — ${esc(ROLES[acc.role].desc)}${acc.role === "teacher" ? " تظهر لك بيانات موادك فقط." : ""}</p>
       ${acc.role === "teacher" ? `<div class="my-subjects">${(acc.subjects || []).map((k) => { const c = MH.topicsAll().find((x) => x.id === k); return c ? `<span class="chip">${catIc(c.id)} ${esc(c.name)}</span>` : ""; }).join("") || `<span class="muted small">لم تُحدَّد لك مواد بعد؛ تواصل مع المدير العام.</span>`}</div>` : ""}
+      ${can("attendance:manage") ? `<div class="box" id="instBox"><p class="muted">جارٍ تحميل أعداد المعهد…</p></div>` : ""}
+      <h3 class="mt">الدورات عن بُعد</h3>
       <div class="stats small">
-        <div><b>${arNum(st.length)}</b><span>${acc.role === "teacher" ? "طلابي" : "الطلاب"}</span></div>
-        <div><b>${arNum(cs.length)}</b><span>${acc.role === "teacher" ? "دوراتي" : "قوائم التشغيل"}</span></div>
+        <div><b>${arNum(st.length)}</b><span>${acc.role === "teacher" ? "طلابي" : "طلاب الدورات"}</span></div>
+        <div><b>${arNum(cs.length)}</b><span>${acc.role === "teacher" ? "دوراتي" : "الدورات"}</span></div>
         <div><b>${arNum(enrolls)}</b><span>التسجيلات</span></div>
         <div><b>${arNum(passRate)}٪</b><span>نسبة النجاح</span></div>
       </div>
@@ -179,6 +181,24 @@
     if (a === "courses" && b) { const pg = MH.program(b); return "دورة: " + (pg ? pg.title : b); }
     if (a === "student" && b) return "حسابي: " + b;
     return names[a] || p;
+  }
+  /* أعداد المعهد الحضوري: الأقسام وأستاذاتها وطلابها */
+  async function fillInst() {
+    const box = $("#instBox"); if (!box || !MH.cloud.att) return;
+    const r = await MH.cloud.att.loadBase();
+    if (!$("#instBox")) return;
+    if (r.error) { box.remove(); return; }
+    const { groups, students, teachers } = r.data;
+    const act = students.filter((x) => x.active !== false);
+    const tName = (id) => (teachers.find((t) => t.id === id) || {}).name || "";
+    box.innerHTML = `<h3>${ic("users")} المعهد</h3>
+      <div class="stats small">
+        <div><b>${arNum(act.length)}</b><span>طلاب المعهد</span></div>
+        <div><b>${arNum(groups.length)}</b><span>الأقسام</span></div>
+        <div><b>${arNum(teachers.filter((t) => t.active !== false).length)}</b><span>الأستاذات</span></div>
+      </div>
+      <ul class="hbars mt">${groups.map((g) => { const n = act.filter((x) => x.group_id === g.id).length; return `<li><span>${esc(g.name)}${tName(g.teacher_id) ? ` <small class="muted">· ${esc(tName(g.teacher_id))}</small>` : ""}</span><div class="bar"><span style="width:${(n / Math.max(1, act.length)) * 100}%"></span></div><b>${arNum(n)}</b></li>`; }).join("")}</ul>
+      <a class="btn sm ghost mt" href="#/attendance">فتح الحضور والحفظ</a>`;
   }
   async function fillStats() {
     const box = $("#statsBox"); if (!box || !MH.cloud.pageStats) return;
@@ -1064,7 +1084,7 @@
     const tab = TABS.find((t) => t[0] === tabId) || TABS[0];
     const views = { overview: admOverview, courses: admCourses, lessons: admLessons, people: admPeople, results: admResults, ann: admAnn, library: admLibrary, content: admContent, programs: admPrograms, requests: admRequests, topics: admTopics, home: admHome, certs: admCerts, plan: admPlan, attendance: admAttendance, finance: admFinance, staff: admStaff, audit: admAudit };
     const body = can(tab[3]) ? views[tab[0]]() : (logAction("محاولة فتح صفحة غير مصرّح بها: " + tab[1], acc), save(), viewForbidden(tab[1]));
-    setTimeout(() => { refreshPending(); syncCertRegistry(); if ($("#examBox")) fillExams(); if ($("#statsBox")) fillStats(); }, 0);
+    setTimeout(() => { refreshPending(); syncCertRegistry(); if ($("#examBox")) fillExams(); if ($("#statsBox")) fillStats(); if ($("#instBox")) fillInst(); }, 0);
     $("#app").innerHTML = `
     <section class="admin">
       <aside class="adm-side">
