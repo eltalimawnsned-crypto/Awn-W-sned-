@@ -5,6 +5,7 @@
    ========================================================= */
 (function () {
   "use strict";
+  if (window.MH_FRAME_HOST) return; /* الحاسوب: المنصة تعمل داخل الإطار الأوسط */
   const {
     state, save, resetState, $, $$, esc, uid, today, fmtDate, arNum, paras, toast, EMBED_OK, confirmTap,
     ytId, videoBlock, course, teacher, seriesName, me, allStudents, progressOf, passed,
@@ -1818,7 +1819,7 @@
   document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-ver-tap]")) return;
     verTaps++; clearTimeout(verTimer); verTimer = setTimeout(() => { verTaps = 0; }, 2500);
-    if (verTaps >= 5) { verTaps = 0; location.href = "admin/#/overview"; }
+    if (verTaps >= 5) { verTaps = 0; try { window.top.location.href = new URL("admin/#/overview", location.href).href; } catch (e) { location.href = "admin/#/overview"; } }
   });
   document.addEventListener("click", async (e) => {
     if (e.target.classList && e.target.classList.contains("modal-back")) { state.pendingEnroll = null; save(); closeAuthModal(); return; }
