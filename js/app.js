@@ -116,6 +116,8 @@
   const libDocs = () => state.library.filter((i) => i.type === "book");
 
   /* بطاقة موضوع في فضاء الطلاب: صورة واسعة + العنوان + زر الدخول */
+  /* أيقونات مجموعات فضاء الطلاب */
+  const GROUP_ICON = { "g-quran": "quran", "g-iman": "sparkles", "g-sunnah": "hadith", "g-fiqh": "scale" };
   const topicCard = (t) => {
     const n = state.series.filter((s) => s.cat === t.id).length + state.library.filter((i) => isAV(i) && i.cat === t.id).length;
     return `
@@ -433,9 +435,11 @@
         <button class="btn">بحث</button>
       </form>
       ${spaceResults(q)}
-      ${groupsOf(topics()).map(({ g, items }) => `
-        <h2 class="sec-title group-title" id="grp-${esc(g.id)}">${esc(g.name)}</h2>
-        <div class="topic-grid mb">${items.map(topicCard).join("")}</div>`).join("")}
+      ${q ? "" : `<nav class="grp-nav" aria-label="أقسام فضاء الطلاب">${groupsOf(topics()).map(({ g }, i) => `
+        <a href="#/space?g=${esc(g.id)}" class="grp-dot g${i % 4}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><b>${esc(g.name)}</b></a>`).join("")}</nav>`}
+      ${groupsOf(topics()).map(({ g, items }, i) => `
+        <div class="grp-head g${i % 4}" id="grp-${esc(g.id)}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><span><h2>${esc(g.name)}</h2><small>${arNum(items.length)} أقسام</small></span></div>
+        <div class="topic-grid grp-grid g${i % 4} mb">${items.map(topicCard).join("")}</div>`).join("")}
       <p class="note mt">ⓘ الاختبارات والامتحانات والشهادات في قسم <a href="#/courses">الدورات المتاحة</a>.</p>
     </section>`;
   }

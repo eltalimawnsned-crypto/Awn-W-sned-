@@ -2241,3 +2241,39 @@ body.gated { padding-bottom: 0 !important; }
 :root[data-theme="dark"] .gate { background: var(--paper); }
 :root[data-theme="dark"] .gate h1 { color: var(--ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gate { background: var(--paper); } :root:not([data-theme="light"]) .gate h1 { color: var(--ink); } }
+
+/* =========================================================
+   فضاء الطلاب: أقسام في دوائر وبطاقات بأيقونات بارزة
+   ========================================================= */
+.g0 { --gc: #7656A0; --gt: #EFE6F6; }
+.g1 { --gc: #49316F; --gt: #E9E2F2; }
+.g2 { --gc: #B08A3E; --gt: #F6ECD8; }
+.g3 { --gc: #5B7F6E; --gt: #E3EEE8; }
+.grp-ic { display: inline-grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(145deg, var(--gc), color-mix(in srgb, var(--gc) 70%, #000)); box-shadow: 0 6px 14px color-mix(in srgb, var(--gc) 35%, transparent); flex: 0 0 auto; }
+.grp-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 6px; }
+.grp-dot { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--ink); text-decoration: none; padding: 10px 4px 8px; border-radius: 18px; background: var(--gt); border: 1px solid color-mix(in srgb, var(--gc) 18%, transparent); }
+.grp-dot:hover { text-decoration: none; transform: translateY(-1px); }
+.grp-dot .grp-ic { width: 52px; height: 52px; }
+.grp-dot .grp-ic .ic { width: 28px; height: 28px; }
+.grp-dot b { font-size: .76rem; font-weight: 600; line-height: 1.35; }
+.grp-head { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; padding: 10px 12px; border-radius: 18px; background: var(--gt); border-inline-start: 4px solid var(--gc); scroll-margin-top: 12px; }
+.grp-head .grp-ic { width: 44px; height: 44px; }
+.grp-head .grp-ic .ic { width: 24px; height: 24px; }
+.grp-head h2 { margin: 0; font-size: 1.12rem; color: var(--ink); }
+.grp-head small { color: var(--muted); font-size: .78rem; }
+/* بطاقات الأقسام: مربعات بأيقونة كبيرة */
+.app-ui .grp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.app-ui .grp-grid .topic-card { display: flex; flex-direction: column; align-items: flex-start; padding: 14px 12px 12px; min-height: 150px; gap: 0; position: relative; border-radius: 20px; background: var(--surface); }
+.app-ui .grp-grid .topic-card .cover-img { display: none; }
+.app-ui .grp-grid .topic-body { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.app-ui .grp-grid .topic-card .topic-ic { display: inline-grid !important; place-items: center; width: 54px; height: 54px; border-radius: 16px; margin-bottom: 6px; color: var(--gc); background: var(--gt); border: 1px solid color-mix(in srgb, var(--gc) 22%, transparent); position: static; }
+.app-ui .grp-grid .topic-card .topic-ic .ic { width: 30px; height: 30px; }
+.app-ui .grp-grid .topic-card b { font-size: .95rem; font-weight: 700; line-height: 1.4; color: var(--ink); }
+.app-ui .grp-grid .topic-card small { font-size: .74rem; color: var(--muted); line-height: 1.45; }
+.app-ui .grp-grid .topic-card .topic-go { display: none; }
+:root[data-theme="dark"] .g0, :root[data-theme="dark"] .g1, :root[data-theme="dark"] .g2, :root[data-theme="dark"] .g3 { --gt: #2E2B36; }
+:root[data-theme="dark"] .g1 { --gc: #7A62A0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .g0, :root:not([data-theme="light"]) .g1, :root:not([data-theme="light"]) .g2, :root:not([data-theme="light"]) .g3 { --gt: #2E2B36; }
+  :root:not([data-theme="light"]) .g1 { --gc: #7A62A0; }
+}
