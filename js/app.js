@@ -1662,6 +1662,7 @@
     renderStorageWarn();
     trackView(area, seg);
     enhanceAudio($("#app"));
+    markQuran($("#app"));
     enhanceQuiz();
     fillInstall();
     window.scrollTo(0, 0);
@@ -1671,6 +1672,18 @@
     else if (navStack[navStack.length - 1] !== cur) navStack.push(cur);
   }
   const navStack = [];
+  /* الآيات القرآنية بين القوسين ﴿ ﴾ تُعرض بالخط العثماني */
+  function markQuran(root) {
+    if (!root || !root.textContent.includes("﴿")) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.includes("﴿") && !n.parentElement.closest("script, style, textarea, input, .quran") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    list.forEach((n) => {
+      const parts = n.nodeValue.split(/(﴿[^﴾]*﴾)/g); if (parts.length < 2) return;
+      const f = document.createDocumentFragment();
+      parts.forEach((t) => { if (!t) return; if (/^﴿[^﴾]*﴾$/.test(t)) { const sp = document.createElement("span"); sp.className = "quran"; sp.textContent = t; f.appendChild(sp); } else f.appendChild(document.createTextNode(t)); });
+      n.parentNode.replaceChild(f, n);
+    });
+  }
 
   function closeUserMenu() {
     const m = $("#userMenu"), b = $("#userMenuBtn");

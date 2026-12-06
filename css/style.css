@@ -2201,3 +2201,24 @@ input, select, textarea { background: var(--field, var(--surface)); }
 .app-ui .home-grid .lib-feature .cover-img[src*="assets/illus/"] { object-fit: contain; background: #FFF9F5; padding: 2px; }
 :root[data-theme="dark"] .app-ui .home-grid .lib-feature .cover-img[src*="assets/illus/"] { background: #2E2B36; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .app-ui .home-grid .lib-feature .cover-img[src*="assets/illus/"] { background: #2E2B36; } }
+
+/* =========================================================
+   توزيع الخطوط
+   العناوين الرئيسية: Alexandria Bold · عناوين الأقسام: IBM Plex Sans Arabic Medium
+   النصوص والدروس: IBM Plex Sans Arabic Regular · الآيات: Amiri Quran
+   (أميري يبقى لخيار «نسخي» في الإعدادات، وللحديث والشعار والشهادات)
+   ========================================================= */
+:root {
+  --font: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
+  --font-head: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-quran: "Amiri Quran", "Amiri", serif;
+}
+body { font-weight: 400; }
+h1, .hero h1, .page-head h1, .app-ui .page-head h1, .adm-title, .adm-login-head h1, .noor-hero h1, .hero-slim h1, .app-ui .hero-slim h1 {
+  font-family: var(--font-head) !important; font-weight: 700;
+}
+h2, h3, h4, .sec-title, .sub-title, .lib-feature h2, .app-ui .lib-feature h2, .course-band h3, .modal h2, .reg-cta h2, .prose h2, .noor-strip b, .plan-theme b, .card-body h3 {
+  font-family: var(--font) !important; font-weight: 500;
+}
+.quran, .ayah { font-family: var(--font-quran) !important; font-weight: 400; font-size: 1.15em; line-height: 2.1; }
+.certificate h1, .certificate h2, .certificate h3 { font-family: var(--font-display) !important; }
