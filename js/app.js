@@ -751,7 +751,7 @@
       $(".site-header").insertAdjacentElement("afterend", bar);
     }
     bar.innerHTML = `<div class="wrap reg-bar-inner">
-      <span>🎓 <b>باب التسجيل مفتوح</b><small class="reg-note"> — ${esc(/مفتوح في جميع الدورات/.test(state.settings.regNote || "") ? "إنشاء الحساب مجاني، والالتحاق بالدورات بعد موافقة الإدارة" : state.settings.regNote || "")}</small></span>
+      <span><i class="reg-ic">${ic("pen")}</i><b>باب التسجيل مفتوح</b><small class="reg-note"> — ${esc(/مفتوح في جميع الدورات/.test(state.settings.regNote || "") ? "إنشاء الحساب مجاني، والالتحاق بالدورات بعد موافقة الإدارة" : state.settings.regNote || "")}</small></span>
       <button type="button" class="btn sm" data-signup>سجّل الآن</button>
       <button type="button" class="reg-bar-x" data-hide-regbar aria-label="إخفاء">✕</button></div>`;
   }
