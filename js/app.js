@@ -771,11 +771,13 @@
   }
 
   /* «المزيد»: كل ما ليس في الشريط السفلي، في مكان واحد داخل «حسابي» */
+  /* جهاز دخل منه عضو إدارة (علامة تضعها لوحة الإدارة، وتُزال عند الخروج): يظهر عليه سطر «لوحة الإدارة» */
+  const staffDevice = () => { try { return localStorage.getItem("mahajja-staff-dev") === "1"; } catch (e) { return false; } };
   const moreList = () => `
     <section class="wrap section narrow more-list">
       <h2 class="sub-title">المزيد</h2>
       <div class="set-group">
-        ${currentStaff() ? `<a class="set-row set-link" href="admin/#/overview"><span>🛡️ لوحة الإدارة<small>تظهر لأعضاء الإدارة فقط</small></span><i>‹</i></a>` : ""}
+        ${currentStaff() || staffDevice() ? `<a class="set-row set-link" href="admin/#/overview"><span>🛡️ لوحة الإدارة<small>تظهر لأعضاء الإدارة فقط</small></span><i>‹</i></a>` : ""}
         <a class="set-row set-link" href="#/settings"><span>⚙️ الإعدادات<small>الوضع الليلي، حجم الخط، سرعة الصوت</small></span><i>‹</i></a>
         <a class="set-row set-link" href="#/verify"><span>🏅 التحقق من شهادة</span><i>‹</i></a>
         <a class="set-row set-link" href="#/about"><span>ℹ️ عن المنصة</span><i>‹</i></a>

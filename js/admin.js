@@ -1082,6 +1082,7 @@
       return;
     }
     document.body.classList.remove("adm-out");
+    try { localStorage.setItem("mahajja-staff-dev", "1"); } catch (e) { /* */ }
     user.innerHTML = `<span class="adm-who"><b>${esc(acc.name)}</b><span class="tag role-tag role-${acc.role}">${ROLES[acc.role].label}</span></span>
       <a class="btn sm ghost-light adm-site-link" href="../#/" title="عرض الموقع العام" aria-label="عرض الموقع العام">${ic("grid")}<span>عرض الموقع</span></a>
       <button class="btn sm" id="staffLogout">خروج</button>`;
@@ -1110,6 +1111,7 @@
     const d = t.dataset;
     if (t.id === "staffLogout") {
       logAction("تسجيل الخروج");
+      try { localStorage.removeItem("mahajja-staff-dev"); } catch (e2) { /* */ }
       MH.cloud.signOut().then(() => { toast("تم تسجيل الخروج"); location.hash = ""; route(); });
     } else if (t.id === "themeToggle") {
       const cur = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
