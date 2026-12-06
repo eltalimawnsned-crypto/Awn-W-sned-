@@ -1504,9 +1504,9 @@
     document.documentElement.style.fontSize = nx === 100 ? "" : nx + "%";
     delete document.documentElement.dataset.font;
   }
-  const curTheme = () => lsGet("mahajja-theme") || "auto";
+  const curTheme = () => lsGet("mahajja-theme") || "light"; // الافتراضي: نهاري (خلفية فاتحة)
   function setTheme(v) {
-    if (v === "auto") { delete document.documentElement.dataset.theme; lsSet("mahajja-theme", ""); }
+    if (v === "auto") { delete document.documentElement.dataset.theme; lsSet("mahajja-theme", "auto"); }
     else { document.documentElement.dataset.theme = v; lsSet("mahajja-theme", v); }
   }
   function setReadFont(v) {

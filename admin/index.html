@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Cairo:wght@400;600;700&family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=__BUILD__">
   <script>
-    try { var t = localStorage.getItem("mahajja-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    try { var t = localStorage.getItem("mahajja-theme") || "light"; if (t !== "auto") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
 </head>
 <body class="adm-page adm-out">
