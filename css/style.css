@@ -2372,3 +2372,8 @@ body { background: var(--paper); }
 .app-ui .home-grid .lib-feature { position: relative; cursor: pointer; }
 .app-ui .home-grid .lib-feature .btn.lib-go { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; opacity: 0; z-index: 3; border-radius: inherit; font-size: 0; }
 .app-ui .home-grid .lib-feature .btn.lib-go::after { display: none; }
+/* الخلفية بيضاء ناصعة (الوضع النهاري) */
+:root:not([data-theme="dark"]) { --paper: #FFFFFF; }
+:root:not([data-theme="dark"]) .app-ui { --paper: #FFFFFF; }
+:root:not([data-theme="dark"]) body.app-ui { background: #FFFFFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="dark"]) { --paper: #1B1A20; } :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui { --paper: #1B1A20; } :root:not([data-theme="light"]):not([data-theme="dark"]) body.app-ui { background: var(--paper); } }
