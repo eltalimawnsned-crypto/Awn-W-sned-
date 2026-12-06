@@ -2057,3 +2057,71 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .app-ui .hero.hero-slim, :root:not([data-theme="light"]) .app-ui .page-head { background: #2E1446; border-color: #4E2D68; } }
 @media (max-width: 860px) { .app-ui .hero.hero-slim { padding: 6px 0 8px; } .app-ui .home-grid { gap: 5px; } }
 @media (max-width: 860px) { .app-ui .home-orn { height: 26px; background-size: 45px 26px; } .app-ui .hero-slim .ph-share-row { margin-top: 4px; } }
+
+/* ===== الوضع الليلي: ألوان هادئة مريحة للعين (فحمي دافئ، وخزامي وذهبي خافتان) ===== */
+:root[data-theme="dark"] { --navy: #5A4570; --deep: #2B2433; --rose: #CDB6D6; --sand: #CDAF78;
+  --paper: #1B1A20; --surface: #24222B; --surface-2: #2E2B36; --ink: #ECE6DF; --muted: #B4ABBC; --line: #3A3644;
+  --green: #2B2433; --green-2: #C9B3D6; --on-primary: #1B1A20; --gold: #CDAF78; --gold-2: #E6D6EA; --accent-ink: #9FCDB7; --ok: #8FC9A9;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; }
+:root[data-theme="dark"] .app-ui { --paper: #1B1A20; --line: #3A3644; --soft: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.22); }
+:root[data-theme="dark"] body { background: #1B1A20; }
+:root[data-theme="dark"] .app-ui .hero.hero-slim, :root[data-theme="dark"] .app-ui .page-head { background: #24222B; border-color: #3A3644; border-bottom-color: #8C7650; }
+:root[data-theme="dark"] .app-ui .hero-slim h1, :root[data-theme="dark"] .app-ui .page-head h1, :root[data-theme="dark"] .sec-title, :root[data-theme="dark"] .sub-title, :root[data-theme="dark"] .app-ui .lib-feature h2, :root[data-theme="dark"] .app-ui .topic-body b,
+:root[data-theme="dark"] .noor-t b, :root[data-theme="dark"] .sup-opt span, :root[data-theme="dark"] .set-row, :root[data-theme="dark"] .app-ui .page-head .crumbs a, :root[data-theme="dark"] .app-ui .hero-slim .ph-share.ph-copy, :root[data-theme="dark"] .app-ui .page-head .ph-share.ph-copy, :root[data-theme="dark"] .app-ui .page-head .ph-fav { color: #ECE6DF !important; }
+:root[data-theme="dark"] .app-ui .hero-slim .hijri { background: #3A3144; color: #ECE6DF; border-color: #4A4055; }
+:root[data-theme="dark"] .app-ui .hero-slim .hadith, :root[data-theme="dark"] .app-ui .page-head .crumbs a { background: #2E2B36 !important; color: #ECE6DF; }
+:root[data-theme="dark"] .sup-num { background: linear-gradient(135deg, #3A2F47, #2B2433); }
+:root[data-theme="dark"] .sup-opt b { color: #9FCDB7; }
+:root[data-theme="dark"] .btn { background: #5A4570; color: #F3ECE4; }
+:root[data-theme="dark"] .btn.ghost { background: transparent; color: #C9B3D6; border-color: #5A4570; }
+:root[data-theme="dark"] .app-ui .bottom-nav { background: #24222B; border-color: #3A3644; }
+:root[data-theme="dark"] .app-ui .bottom-nav a { color: #B4ABBC !important; }
+:root[data-theme="dark"] .app-ui .bottom-nav a svg { background: #2E2B36 !important; color: #CDB6D6 !important; }
+:root[data-theme="dark"] .app-ui .bottom-nav a.on { color: #ECE6DF !important; }
+:root[data-theme="dark"] .app-ui .bottom-nav a.on svg { background: #5A4570 !important; color: #F3ECE4 !important; }
+:root[data-theme="dark"] .noor-ic, :root[data-theme="dark"] .app-tile-ic { background: #2E2B36; color: #CDB6D6; }
+:root[data-theme="dark"] .app-ui .site-footer { background: #24222B; }
+:root[data-theme="dark"] .install-card, :root[data-theme="dark"] .set-group, :root[data-theme="dark"] .noor-row, :root[data-theme="dark"] .sup-app, :root[data-theme="dark"] .sup-opt { background: #24222B; }
+:root[data-theme="dark"] .seg button.on { background: #5A4570; color: #F3ECE4; }
+
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) { --navy: #5A4570; --deep: #2B2433; --rose: #CDB6D6; --sand: #CDAF78;
+  --paper: #1B1A20; --surface: #24222B; --surface-2: #2E2B36; --ink: #ECE6DF; --muted: #B4ABBC; --line: #3A3644;
+  --green: #2B2433; --green-2: #C9B3D6; --on-primary: #1B1A20; --gold: #CDAF78; --gold-2: #E6D6EA; --accent-ink: #9FCDB7; --ok: #8FC9A9;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; }
+:root:not([data-theme="light"]) .app-ui { --paper: #1B1A20; --line: #3A3644; --soft: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.22); }
+:root:not([data-theme="light"]) body { background: #1B1A20; }
+:root:not([data-theme="light"]) .app-ui .hero.hero-slim, :root:not([data-theme="light"]) .app-ui .page-head { background: #24222B; border-color: #3A3644; border-bottom-color: #8C7650; }
+:root:not([data-theme="light"]) .app-ui .hero-slim h1, :root:not([data-theme="light"]) .app-ui .page-head h1, :root:not([data-theme="light"]) .sec-title, :root:not([data-theme="light"]) .sub-title, :root:not([data-theme="light"]) .app-ui .lib-feature h2, :root:not([data-theme="light"]) .app-ui .topic-body b,
+:root:not([data-theme="light"]) .noor-t b, :root:not([data-theme="light"]) .sup-opt span, :root:not([data-theme="light"]) .set-row, :root:not([data-theme="light"]) .app-ui .page-head .crumbs a, :root:not([data-theme="light"]) .app-ui .hero-slim .ph-share.ph-copy, :root:not([data-theme="light"]) .app-ui .page-head .ph-share.ph-copy, :root:not([data-theme="light"]) .app-ui .page-head .ph-fav { color: #ECE6DF !important; }
+:root:not([data-theme="light"]) .app-ui .hero-slim .hijri { background: #3A3144; color: #ECE6DF; border-color: #4A4055; }
+:root:not([data-theme="light"]) .app-ui .hero-slim .hadith, :root:not([data-theme="light"]) .app-ui .page-head .crumbs a { background: #2E2B36 !important; color: #ECE6DF; }
+:root:not([data-theme="light"]) .sup-num { background: linear-gradient(135deg, #3A2F47, #2B2433); }
+:root:not([data-theme="light"]) .sup-opt b { color: #9FCDB7; }
+:root:not([data-theme="light"]) .btn { background: #5A4570; color: #F3ECE4; }
+:root:not([data-theme="light"]) .btn.ghost { background: transparent; color: #C9B3D6; border-color: #5A4570; }
+:root:not([data-theme="light"]) .app-ui .bottom-nav { background: #24222B; border-color: #3A3644; }
+:root:not([data-theme="light"]) .app-ui .bottom-nav a { color: #B4ABBC !important; }
+:root:not([data-theme="light"]) .app-ui .bottom-nav a svg { background: #2E2B36 !important; color: #CDB6D6 !important; }
+:root:not([data-theme="light"]) .app-ui .bottom-nav a.on { color: #ECE6DF !important; }
+:root:not([data-theme="light"]) .app-ui .bottom-nav a.on svg { background: #5A4570 !important; color: #F3ECE4 !important; }
+:root:not([data-theme="light"]) .noor-ic, :root:not([data-theme="light"]) .app-tile-ic { background: #2E2B36; color: #CDB6D6; }
+:root:not([data-theme="light"]) .app-ui .site-footer { background: #24222B; }
+:root:not([data-theme="light"]) .install-card, :root:not([data-theme="light"]) .set-group, :root:not([data-theme="light"]) .noor-row, :root:not([data-theme="light"]) .sup-app, :root:not([data-theme="light"]) .sup-opt { background: #24222B; }
+:root:not([data-theme="light"]) .seg button.on { background: #5A4570; color: #F3ECE4; }
+}
+
+/* الإعدادات و«المزيد»: أصغر في الهاتف */
+@media (max-width: 860px) {
+  .app-ui .settings .sub-title, .app-ui .more-list .sub-title { font-size: .98rem; margin: 12px 0 6px; }
+  .app-ui .set-group { border-radius: 16px; }
+  .app-ui .set-row { padding: 8px 12px; min-height: 44px; font-size: .86rem; }
+  .app-ui .set-row small { font-size: .7rem; }
+  .app-ui .seg button { padding: 4px 9px; font-size: .76rem; }
+  .app-ui .stepper-ctl button { width: 30px; height: 30px; font-size: 1.05rem; }
+  .app-ui .stepper-ctl b { min-width: 44px; font-size: .9rem; }
+  .app-ui .set-preview { padding: 8px 12px 10px; font-size: .82rem; }
+  .app-ui .settings > p.small { font-size: .7rem; }
+  .app-ui .more-list.section { padding-top: 6px; }
+  .app-ui .logout-block { padding: 7px 12px; font-size: .86rem; }
+}

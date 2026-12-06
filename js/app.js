@@ -775,6 +775,7 @@
     <section class="wrap section narrow more-list">
       <h2 class="sub-title">المزيد</h2>
       <div class="set-group">
+        ${currentStaff() ? `<a class="set-row set-link" href="admin/#/overview"><span>🛡️ لوحة الإدارة<small>تظهر لأعضاء الإدارة فقط</small></span><i>‹</i></a>` : ""}
         <a class="set-row set-link" href="#/settings"><span>⚙️ الإعدادات<small>الوضع الليلي، حجم الخط، سرعة الصوت</small></span><i>‹</i></a>
         <a class="set-row set-link" href="#/verify"><span>🏅 التحقق من شهادة</span><i>‹</i></a>
         <a class="set-row set-link" href="#/about"><span>ℹ️ عن المنصة</span><i>‹</i></a>
