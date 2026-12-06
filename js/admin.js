@@ -315,7 +315,7 @@
             </div>
             <div class="row">
               <label>المستوى<select name="level">${["مبتدئ", "متوسط", "متقدم", "عام"].map((x) => `<option ${C0.level === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-              <label>اللون<input type="color" name="color" value="${esc(C0.color || "#7656A0")}"></label>
+              <label>اللون<input type="color" name="color" value="${esc(C0.color || "#3B3668")}"></label>
             </div>
             <div class="actions"><button class="btn">${eC ? "حفظ التعديل" : "إضافة قائمة التشغيل"}</button>${eC ? `<a class="btn ghost" href="#/courses">إلغاء</a>` : ""}</div>
           </form>

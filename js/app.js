@@ -83,7 +83,7 @@
     const t = teacher(c.teacher);
     return `
     <article class="card course-card">
-      <a class="course-band" href="#/courses/${esc(c.id)}" style="--c:${esc(c.color || "#7656A0")}">
+      <a class="course-band" href="#/courses/${esc(c.id)}" style="--c:${esc(c.color || "#3B3668")}">
         ${coverImg(courseCover(c))}
         <small>${esc(catOf(c.topic).name)}</small>
         <h3>${esc(c.title)}</h3>

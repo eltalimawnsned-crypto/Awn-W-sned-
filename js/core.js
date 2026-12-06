@@ -236,7 +236,7 @@
     const p = progressOf(u, c);
     const what = st.kind === "lesson" ? `${esc(st.lesson.title)}: ${esc(st.lesson.topic)}` : "الامتحان النهائي";
     return `
-      <a class="continue" href="${st.href}" style="--c:${esc(c.color || "#7656A0")}">
+      <a class="continue" href="${st.href}" style="--c:${esc(c.color || "#3B3668")}">
         <span class="continue-icon" aria-hidden="true">${st.kind === "lesson" ? "▶" : "✎"}</span>
         <span class="continue-text">
           <small>تابع من حيث توقفت · ${esc(c.title)}</small>
@@ -273,7 +273,7 @@
       lessons: pls.flatMap((c) => c.lessons || []),
       quiz: Array.isArray(p.quiz) ? p.quiz : [],
       series: (pls[0] || {}).series || "",
-      color: p.color || (pls[0] || {}).color || "#7656A0",
+      color: p.color || (pls[0] || {}).color || "#3B3668",
       level: p.level || (pls[0] || {}).level || "",
       teacher: p.teacher || (pls[0] || {}).teacher || "",
     });
