@@ -6,7 +6,7 @@
    • لا يتدخل في: لوحة الإدارة، وطلبات Supabase (البيانات والحسابات)،
      وتشغيل الصوت (طلبات Range)، وأي طلب غير GET.
    ========================================================= */
-const CACHE = "mahajja-v26";
+const CACHE = "mahajja-v27";
 const SHELL = [
   "./", "index.html", "css/style.css", "js/data.js", "js/core.js", "js/cloud.js", "js/app.js",
   "assets/logo-mahajja.png", "assets/logo-mark.png", "assets/logo.png", "assets/icons/icon-192.png",
@@ -37,7 +37,8 @@ self.addEventListener("fetch", (e) => {
 async function networkFirst(req, fallback) {
   const cache = await caches.open(CACHE);
   try {
-    const res = await fetch(req);
+    /* تجاوز ذاكرة المتصفح المؤقتة (10 دقائق في GitHub Pages) حتى يظهر كل تحديث فورًا */
+    const res = await fetch(req.mode === "navigate" ? new Request(req.url, { cache: "no-cache", credentials: "same-origin" }) : new Request(req, { cache: "no-cache" }));
     if (res && res.ok) cache.put(req, res.clone());
     return res;
   } catch (err) {

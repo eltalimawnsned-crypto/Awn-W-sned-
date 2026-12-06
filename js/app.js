@@ -2076,7 +2076,7 @@
   window.addEventListener("hashchange", route);
   /* تثبيت المنصة كتطبيق (PWA): عامل الخدمة، وزر التثبيت */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
   }
   window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); installEvt = ev; fillInstall(); });
   window.addEventListener("appinstalled", () => { installEvt = null; lsSet("mahajja-install-x", "1"); fillInstall(); toast("تم تثبيت المنصة على جهازك"); });
