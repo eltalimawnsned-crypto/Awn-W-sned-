@@ -693,8 +693,8 @@
     const me = MH.currentStaff();
     w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title>
       <style>body{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;color:#2A0E40;margin:24px}header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #D6AD62;padding-bottom:10px;margin-bottom:14px}
-      header img{height:60px}h1{font-size:18px;margin:0}h2{font-size:15px;margin:2px 0 0;color:#51236F;font-weight:600}
-      table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #d9d3e6;padding:5px 6px;text-align:right;vertical-align:top}th{background:#351052;color:#fff}
+      header img{height:60px}h1{font-size:18px;margin:0}h2{font-size:15px;margin:2px 0 0;color:#7656A0;font-weight:600}
+      table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #d9d3e6;padding:5px 6px;text-align:right;vertical-align:top}th{background:#49316F;color:#fff}
       tr:nth-child(even) td{background:#FFF5E6}.stats{font-weight:700}.leg,footer{font-size:11px;color:#6E5A78;margin-top:10px}@page{size:A4 landscape;margin:12mm}</style></head><body>
       <header><img src="${location.origin + location.pathname.replace(/admin\/.*$/, "")}assets/logo-mahajja.png" alt=""><div><h1>معهد المحجة البيضاء — جمعية عون وسند الخيرية</h1><h2>${esc(title)}</h2><div>${esc(gTitle)}</div></div></header>
       ${body}<footer>أُعدّ التقرير بواسطة: ${esc(me ? me.name : "")} — ${esc(new Date().toLocaleString("ar"))}</footer>

@@ -315,7 +315,7 @@
             </div>
             <div class="row">
               <label>المستوى<select name="level">${["مبتدئ", "متوسط", "متقدم", "عام"].map((x) => `<option ${C0.level === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-              <label>اللون<input type="color" name="color" value="${esc(C0.color || "#51236F")}"></label>
+              <label>اللون<input type="color" name="color" value="${esc(C0.color || "#7656A0")}"></label>
             </div>
             <div class="actions"><button class="btn">${eC ? "حفظ التعديل" : "إضافة قائمة التشغيل"}</button>${eC ? `<a class="btn ghost" href="#/courses">إلغاء</a>` : ""}</div>
           </form>
@@ -747,10 +747,10 @@
         <div class="actions"><button class="btn">حفظ</button><a class="btn ghost" href="../#/" target="_blank" rel="noopener">معاينة الرئيسية</a></div>
       </form>
       <div class="box mt"><h3>${ic("grid")} صور البطاقات في الرئيسية</h3>
-        <div class="cover-grid">${coverTile("home:libCover", "المكتبة العلمية", "الرئيسية", MH.fromRoot(h.libCover || "assets/library/hero.jpg"), !!h.libCover, "استعادة الصورة الافتراضية")}
-        ${coverTile("home:spaceCover", "فضاء الطلاب", "الرئيسية", MH.fromRoot(h.spaceCover || "assets/library/students.jpg"), !!h.spaceCover, "استعادة الصورة الافتراضية")}
-        ${coverTile("home:noorCover", "نور بيت المسلم", "الرئيسية وصفحة المشروع", MH.fromRoot(h.noorCover || "assets/library/family.jpg"), !!h.noorCover, "استعادة الصورة الافتراضية")}
-        ${coverTile("home:supportCover", "ادعم المعهد", "الرئيسية", MH.fromRoot(h.supportCover || "assets/library/institute.jpg"), !!h.supportCover, "استعادة الصورة الافتراضية")}
+        <div class="cover-grid">${coverTile("home:libCover", "المكتبة العلمية", "الرئيسية", MH.fromRoot(h.libCover || "assets/illus/library.png"), !!h.libCover, "استعادة الصورة الافتراضية")}
+        ${coverTile("home:spaceCover", "فضاء الطلاب", "الرئيسية", MH.fromRoot(h.spaceCover || "assets/illus/space.png"), !!h.spaceCover, "استعادة الصورة الافتراضية")}
+        ${coverTile("home:noorCover", "نور بيت المسلم", "الرئيسية وصفحة المشروع", MH.fromRoot(h.noorCover || "assets/illus/noor.png"), !!h.noorCover, "استعادة الصورة الافتراضية")}
+        ${coverTile("home:supportCover", "ادعم المعهد", "الرئيسية", MH.fromRoot(h.supportCover || "assets/illus/support.png"), !!h.supportCover, "استعادة الصورة الافتراضية")}
         ${coverTile("home:reportImg", "آخر تقرير مالي", "صفحة «ادعم المعهد» — يظهر إذا رُفع", h.reportImg ? MH.fromRoot(h.reportImg) : "", !!h.reportImg, "إزالة التقرير")}</div>
       </div>`;
   }

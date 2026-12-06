@@ -83,7 +83,7 @@
     const t = teacher(c.teacher);
     return `
     <article class="card course-card">
-      <a class="course-band" href="#/courses/${esc(c.id)}" style="--c:${esc(c.color || "#51236F")}">
+      <a class="course-band" href="#/courses/${esc(c.id)}" style="--c:${esc(c.color || "#7656A0")}">
         ${coverImg(courseCover(c))}
         <small>${esc(catOf(c.topic).name)}</small>
         <h3>${esc(c.title)}</h3>
@@ -173,7 +173,7 @@
     <div class="home-grid">
     <section class="wrap section home-rows-first" id="home-library">
       <div class="lib-feature">
-        ${coverImg(MH.fromRoot(h.libCover || "assets/library/hero.jpg"))}
+        ${coverImg(MH.fromRoot(h.libCover || "assets/illus/library.png"))}
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("library")}</span>
           <h2>${esc(h.libTitle || "المكتبة العلمية المفتوحة")}</h2>
@@ -185,7 +185,7 @@
 
     <section class="wrap section" id="home-space">
       <div class="lib-feature space-feature">
-        ${coverImg(MH.fromRoot(h.spaceCover || "assets/library/students.jpg"))}
+        ${coverImg(MH.fromRoot(h.spaceCover || "assets/illus/space.png"))}
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("cap")}</span>
           <h2>${esc(h.spaceTitle || "فضاء الطلاب")}</h2>
@@ -197,7 +197,7 @@
 
     <section class="wrap section" id="home-noor">
       <div class="lib-feature noor-feature">
-        ${coverImg(MH.fromRoot(h.noorCover || noor().cover || "assets/library/family.jpg"))}
+        ${coverImg(MH.fromRoot(h.noorCover || "assets/illus/noor.png"))}
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("home")}</span>
           <h2>${esc(noor().title)}</h2>
@@ -209,7 +209,7 @@
 
     <section class="wrap section" id="home-support">
       <div class="lib-feature">
-        ${coverImg(MH.fromRoot(h.supportCover || "assets/library/institute.jpg"))}
+        ${coverImg(MH.fromRoot(h.supportCover || "assets/illus/support.png"))}
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("heart")}</span>
           <h2>ادعم المعهد</h2>
