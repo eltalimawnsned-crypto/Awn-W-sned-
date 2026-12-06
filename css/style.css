@@ -2368,3 +2368,5 @@ body { background: var(--paper); }
 .app-ui .hero-slim .slogan { color: #1A1A1A !important; }
 .app-ui input::placeholder, .app-ui textarea::placeholder, .hero-search input::placeholder { color: #4A4E5C !important; opacity: 1; }
 .app-ui .home-grid .lib-feature .lib-slogan { color: #33364A !important; font-size: .74rem !important; font-weight: 600; }
+/* وصف المنصة في الرئيسية: أوضح */
+.app-ui .hero-slim .lead { color: #2A2D3A !important; font-weight: 500; }
