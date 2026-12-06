@@ -81,7 +81,7 @@
           <h1>دخول إدارة المعهد</h1>
           <p class="muted">هذه المساحة مخصصة لفريق المعهد فقط:</p>
           <div class="role-legend">
-            <span class="tag role-tag role-owner">المدير العام</span><span class="tag role-tag role-supervisor">المشرف</span><span class="tag role-tag role-teacher">المعلم</span><span class="tag role-tag role-treasurer">أمين المال</span>
+            <span class="tag role-tag role-owner">المدير العام</span><span class="tag role-tag role-treasurer">أمين المال</span>
           </div>
           <p class="muted small">أما <span class="tag role-tag role-student">الطالب</span> فيدخل من «فضاء الطلاب» في <a href="../#/student">الموقع العام</a>.</p>
         </div>
@@ -988,12 +988,13 @@
     const me = currentStaff();
     const params = new URLSearchParams((location.hash.split("?")[1]) || "");
     const ed = state.staff.find((s) => s.id === params.get("edit"));
-    const S0 = ed || { name: "", email: "", role: "supervisor", perms: ["content"], teacherId: "" };
-    const roleOpts = ["owner", "supervisor", "teacher", "treasurer"].map((r) => `<option value="${r}" ${S0.role === r ? "selected" : ""}>${ROLES[r].label}</option>`).join("");
+    const S0 = ed || { name: "", email: "", role: "owner", perms: [], teacherId: "" };
+    /* الأدوار المعتمدة: المدير العام وأمين المال؛ أعمال المتابعة اليومية يتولاها الروبوت (يبقى دور الحساب القديم إن وُجد) */
+    const roleOpts = ["owner", "treasurer", ...(["supervisor", "teacher"].includes(S0.role) ? [S0.role] : [])].map((r) => `<option value="${r}" ${S0.role === r ? "selected" : ""}>${ROLES[r].label}</option>`).join("");
     return `
       <h1 class="adm-title">الحسابات والصلاحيات</h1>
-      <div class="grid four roles-grid">
-        ${Object.entries(ROLES).map(([k, r]) => `<div class="box role-card r-${k}"><b>${r.label}</b><p class="muted small">${esc(r.desc)}</p></div>`).join("")}
+      <div class="grid two roles-grid">
+        ${Object.entries(ROLES).filter(([k]) => ["owner", "treasurer"].includes(k)).map(([k, r]) => `<div class="box role-card r-${k}"><b>${r.label}</b><p class="muted small">${esc(r.desc)}</p></div>`).join("")}
       </div>
       <div class="box">
         <h3>الحسابات الإدارية</h3>
