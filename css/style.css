@@ -2368,3 +2368,7 @@ body { background: var(--paper); }
 .app-ui .home-grid .lib-feature .lib-slogan { color: #33364A !important; font-size: .74rem !important; font-weight: 600; }
 /* وصف المنصة في الرئيسية: أوضح */
 .app-ui .hero-slim .lead { color: #2A2D3A !important; font-weight: 500; }
+/* الرئيسية: الرابط يغطي المربع كاملًا (إصلاح عدم الاستجابة للّمس) */
+.app-ui .home-grid .lib-feature { position: relative; cursor: pointer; }
+.app-ui .home-grid .lib-feature .btn.lib-go { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; opacity: 0; z-index: 3; border-radius: inherit; font-size: 0; }
+.app-ui .home-grid .lib-feature .btn.lib-go::after { display: none; }

@@ -1802,6 +1802,13 @@
     e.preventDefault();
     if (navStack.length > 1) history.back(); else location.hash = b.dataset.back || "#/";
   });
+  /* مربعات الرئيسية: اللمس في أي مكان من المربع يفتح القسم */
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest(".home-grid .lib-feature");
+    if (!card || e.target.closest("a[href]:not(.lib-go)")) return;
+    const go = card.querySelector("a.lib-go");
+    if (go) { e.preventDefault(); location.hash = go.getAttribute("href"); }
+  });
   /* «الدخول كزائر»: يتصفّح المنصة دون حساب، ويبقى التسجيل متاحًا من شريط «سجّل الآن» */
   document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-guest]")) return;
