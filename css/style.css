@@ -2377,3 +2377,10 @@ body { background: var(--paper); }
 :root:not([data-theme="dark"]) .app-ui { --paper: #FFFFFF; }
 :root:not([data-theme="dark"]) body.app-ui { background: #FFFFFF; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="dark"]) { --paper: #1B1A20; } :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui { --paper: #1B1A20; } :root:not([data-theme="light"]):not([data-theme="dark"]) body.app-ui { background: var(--paper); } }
+/* واجهة الدخول والتسجيل: نصوص أوضح */
+:root:not([data-theme="dark"]) .gate-slogan { color: #1A1A1A; font-size: 1rem; }
+:root:not([data-theme="dark"]) .auth .form label { color: #1F1D33; font-weight: 600; }
+:root:not([data-theme="dark"]) .auth small.muted, :root:not([data-theme="dark"]) .auth .muted, :root:not([data-theme="dark"]) .gate .muted { color: #3A3D4D !important; opacity: 1 !important; }
+:root:not([data-theme="dark"]) .auth .tabs button { color: #2A2D3A; }
+:root:not([data-theme="dark"]) .gate-links a { color: #29254A; font-weight: 700; }
+.gate-guest { color: #29254A !important; border-color: #29254A !important; font-weight: 700; }
