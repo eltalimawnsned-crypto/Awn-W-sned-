@@ -2362,3 +2362,9 @@ body { background: var(--paper); }
 /* أيقونة باب التسجيل: دائرة كحلية صغيرة بقلم وردي */
 .reg-ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: var(--rose); margin-inline-end: 7px; vertical-align: middle; font-style: normal; }
 .reg-ic .ic { width: 14px; height: 14px; }
+/* الأسود بدل الأخضر، وتوضيح النصوص الباهتة */
+.ph-share:not(.ph-copy):not(.ph-fav), .share-row .wa-share { background: #1A1A1A !important; border-color: #1A1A1A !important; color: #fff !important; }
+.ph-share:not(.ph-copy):not(.ph-fav):hover, .share-row .wa-share:hover { background: #000 !important; }
+.app-ui .hero-slim .slogan { color: #1A1A1A !important; }
+.app-ui input::placeholder, .app-ui textarea::placeholder, .hero-search input::placeholder { color: #4A4E5C !important; opacity: 1; }
+.app-ui .home-grid .lib-feature .lib-slogan { color: #33364A !important; font-size: .74rem !important; font-weight: 600; }
