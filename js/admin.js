@@ -200,7 +200,7 @@
       return `<li class="ov-grp"><div><b>${esc(g.name)}</b>${tName(g.teacher_id) ? `<small class="muted"> · ${esc(tName(g.teacher_id))}</small>` : ""}<small class="muted"> · ${arNum(n)} طالبًا</small></div>
         ${ids.size ? `<span class="tag ok">✓ حاضر ${arNum(pres)}${abs ? ` · غائب ${arNum(abs)}` : ""}</span>` : `<span class="tag warn">لم يُسجَّل بعد</span>`}</li>`;
     };
-    box.innerHTML = `<h3>${ic("users")} حضور اليوم <small class="muted">· ${arNum(act.length)} طالبًا في ${arNum(groups.length)} أقسام</small></h3>
+    box.innerHTML = `<h3>${ic("users")} حضور اليوم ${esc(d.toLocaleDateString("ar-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</h3><p class="muted small">${arNum(act.length)} طالبًا في ${arNum(groups.length)} أقسام</p>
       <ul class="ov-grps">${groups.map(row).join("")}</ul>
       <a class="btn sm ghost mt" href="#/attendance">فتح الحضور والحفظ</a>`;
   }
