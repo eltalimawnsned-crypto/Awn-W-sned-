@@ -151,8 +151,6 @@
         <div class="hero-art" aria-hidden="true">
           <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--sand)"/><stop offset="1" stop-color="var(--rose)"/></linearGradient></defs>
             <g fill="none" stroke="url(#g)" stroke-width="1.6">
-              <rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)"/>
-              <rect x="40" y="40" width="120" height="120"/>
               <circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="34"/>
             </g>
             <clipPath id="heroLogo"><circle cx="100" cy="100" r="33"/></clipPath>
