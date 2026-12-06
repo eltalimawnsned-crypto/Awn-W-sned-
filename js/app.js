@@ -40,8 +40,8 @@
   /* ---------------- القوالب المشتركة ---------------- */
   /* زر «مشاركة» أعلى الصفحة (واتساب). share: عنوان الرسالة، أو [العنوان، الرابط المختصر #/…] */
   const headShare = (share, fav) => {
-    if (!share) return "";
     const favHtml = fav ? favBtn(fav) : "";
+    if (!share) return favHtml ? `<div class="ph-share-row">${favHtml}</div>` : "";
     const [t, h] = Array.isArray(share) ? share : [share, null];
     const url = h ? location.href.split("#")[0] + h : location.href;
     return `<div class="ph-share-row"><a class="ph-share" href="https://wa.me/?text=${encodeURIComponent(t + "\n" + url)}" target="_blank" rel="noopener">${WA_IC} مشاركة عبر واتساب</a>
@@ -50,7 +50,7 @@
   const pageHead = (title, sub, crumbs = [], share, fav) => `
     <section class="page-head">
       <div class="wrap">
-        ${crumbs.length ? `<nav class="crumbs">${crumbs.map(([t, h]) => (h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join("<i>‹</i>")}</nav>` : ""}
+        ${crumbs.length ? `<nav class="crumbs"><button type="button" class="ph-back" data-back="${esc((crumbs.filter(([, h]) => h).pop() || [, "#/"])[1])}" aria-label="رجوع">→ رجوع</button>${crumbs.map(([t, h]) => (h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join("<i>‹</i>")}</nav>` : ""}
         <h1>${esc(title)}</h1>
         ${sub ? `<p>${esc(sub)}</p>` : ""}
         ${headShare(share, fav)}
@@ -916,7 +916,7 @@
         : `${js === "rejected" ? `<div class="pending">لم يُقبل طلبك السابق. يمكنك إعادة الطلب أو التواصل مع إدارة المعهد.</div>` : ""}
            <button class="btn block" data-enroll="${esc(c.id)}">${u ? (js === "rejected" ? "إعادة طلب الالتحاق" : "طلب الالتحاق بالدورة") : "سجّل الدخول لطلب الالتحاق"}</button>`;
     return `
-    ${pageHead(c.title, c.desc, [["الرئيسية", "#/"], ["الدورات المتاحة", "#/courses"], [c.title]], "دورة «" + c.title + "» — منصة المحجة البيضاء", { k: "course:" + c.id, href: "#/courses/" + c.id, title: c.title, sub: "دورة", kind: "course" })}
+    ${pageHead(c.title, c.desc, [["الرئيسية", "#/"], ["الدورات المتاحة", "#/courses"], [c.title]], null, { k: "course:" + c.id, href: "#/courses/" + c.id, title: c.title, sub: "دورة", kind: "course" })}
     <section class="wrap section detail">
       <div class="detail-main">
         ${(c.goals || []).length ? `<div class="box"><h3>${ic("check")} أهداف الدورة</h3><ul class="goals">${c.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
@@ -1663,7 +1663,12 @@
     enhanceQuiz();
     fillInstall();
     window.scrollTo(0, 0);
+    /* سجلّ تنقّل داخل التطبيق لزر «رجوع» */
+    const cur = location.hash || "#/";
+    if (navStack.length > 1 && navStack[navStack.length - 2] === cur) navStack.pop();
+    else if (navStack[navStack.length - 1] !== cur) navStack.push(cur);
   }
+  const navStack = [];
 
   function closeUserMenu() {
     const m = $("#userMenu"), b = $("#userMenuBtn");
@@ -1749,6 +1754,13 @@
   }
 
 
+  /* زر «رجوع»: للصفحة السابقة داخل التطبيق، وإلا للصفحة الأم */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-back]");
+    if (!b) return;
+    e.preventDefault();
+    if (navStack.length > 1) history.back(); else location.hash = b.dataset.back || "#/";
+  });
   let verTaps = 0, verTimer = 0;
   document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-ver-tap]")) return;

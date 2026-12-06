@@ -2136,3 +2136,9 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   .app-ui .set-row { padding: 7px 12px; min-height: 40px; }
   .app-ui .settings .sub-title, .app-ui .more-list .sub-title { font-size: .92rem; }
 }
+
+/* زر «رجوع» في رأس الصفحات */
+.crumbs .ph-back { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--navy); padding: 1px 10px; border-radius: 99px; margin-inline-end: 4px; }
+.crumbs .ph-back + a, .crumbs .ph-back + span { margin-inline-start: 0; }
+:root[data-theme="dark"] .crumbs .ph-back { background: #2E2B36; color: #ECE6DF; border-color: #3A3644; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .crumbs .ph-back { background: #2E2B36; color: #ECE6DF; border-color: #3A3644; } }
