@@ -2384,3 +2384,11 @@ body { background: var(--paper); }
 :root:not([data-theme="dark"]) .auth .tabs button { color: #2A2D3A; }
 :root:not([data-theme="dark"]) .gate-links a { color: #29254A; font-weight: 700; }
 .gate-guest { color: #29254A !important; border-color: #29254A !important; font-weight: 700; }
+/* نصوص ثانوية واضحة جدًّا في كل الصفحات (الوضع النهاري) */
+:root:not([data-theme="dark"]) { --muted: #2E3140; }
+:root:not([data-theme="dark"]) .app-ui .page-head p { color: #1A1A1A !important; font-weight: 500; }
+:root:not([data-theme="dark"]) .app-ui .crumbs, :root:not([data-theme="dark"]) .app-ui .crumbs span { color: #1A1A1A !important; opacity: 1 !important; }
+:root:not([data-theme="dark"]) .app-ui .crumbs a { color: #29254A !important; }
+:root:not([data-theme="dark"]) .app-ui .empty { color: #1A1A1A !important; font-weight: 500; border-color: #C9CEDA; }
+:root:not([data-theme="dark"]) .app-ui .muted { opacity: 1 !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="dark"]) { --muted: #B4ABBC; } :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .page-head p, :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .crumbs, :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .crumbs span, :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .empty { color: var(--ink) !important; } :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .crumbs a { color: var(--rose) !important; } }
