@@ -140,32 +140,27 @@
       <h1 class="adm-title">مرحبًا، ${esc(acc.name)}</h1>
       <p class="muted">دورك: <b>${ROLES[acc.role].label}</b> — ${esc(ROLES[acc.role].desc)}</p>
       <a class="btn mt" href="#/finance">${ic("coins")} فتح المالية</a>
-      ${rolesGuide(acc.role)}
       ${selfPwdForm()}`;
     return `
       <h1 class="adm-title">مرحبًا، ${esc(acc.name)}</h1>
-      <p class="muted">دورك: <b>${ROLES[acc.role].label}</b> — ${esc(ROLES[acc.role].desc)}${acc.role === "teacher" ? " تظهر لك بيانات موادك فقط." : ""}</p>
+      ${acc.role === "owner" ? "" : `<p class="muted">دورك: <b>${ROLES[acc.role].label}</b> — ${esc(ROLES[acc.role].desc)}${acc.role === "teacher" ? " تظهر لك بيانات موادك فقط." : ""}</p>`}
+      ${can("requests:manage") ? `<a class="box ov-req" id="ovReq" href="#/requests" ${pendingN ? "" : "hidden"}>📥 <b>${arNum(pendingN)}</b> طلبات التحاق تنتظر موافقتك ←</a>` : ""}
       ${acc.role === "teacher" ? `<div class="my-subjects">${(acc.subjects || []).map((k) => { const c = MH.topicsAll().find((x) => x.id === k); return c ? `<span class="chip">${catIc(c.id)} ${esc(c.name)}</span>` : ""; }).join("") || `<span class="muted small">لم تُحدَّد لك مواد بعد؛ تواصل مع المدير العام.</span>`}</div>` : ""}
       ${can("attendance:manage") ? `<div class="box" id="instBox"><p class="muted">جارٍ تحميل أعداد المعهد…</p></div>` : ""}
-      <h3 class="mt">الدورات عن بُعد</h3>
+      ${["owner", "supervisor"].includes(acc.role) ? `<div class="box mt" id="statsBox"><p class="muted">جارٍ تحميل إحصاءات الزيارات…</p></div>` : ""}
+      ${cs.length || acc.role === "teacher" ? `<h3 class="mt">الدورات عن بُعد</h3>
       <div class="stats small">
         <div><b>${arNum(st.length)}</b><span>${acc.role === "teacher" ? "طلابي" : "طلاب الدورات"}</span></div>
         <div><b>${arNum(cs.length)}</b><span>${acc.role === "teacher" ? "دوراتي" : "الدورات"}</span></div>
         <div><b>${arNum(enrolls)}</b><span>التسجيلات</span></div>
         <div><b>${arNum(passRate)}٪</b><span>نسبة النجاح</span></div>
       </div>
-      <div class="grid two mt">
-        <div class="box">
+      ${cs.length ? `<div class="box mt">
           <h3>التسجيل حسب الدورة</h3>
-          <ul class="hbars">${perCourse.map(({ c, n }) => `<li><span>${esc(c.title)}</span><div class="bar"><span style="width:${(n / max) * 100}%"></span></div><b>${arNum(n)}</b></li>`).join("") || `<li class="muted">لا توجد دورات.</li>`}</ul>
-        </div>
-        <div class="box">
-          <h3>صلاحياتك <span class="tag role-tag role-${acc.role}">${ROLES[acc.role].label}</span></h3>
-          <ul class="perm-list">${allowed.map((t) => `<li>✓ ${esc(t)}</li>`).join("")}</ul>
-        </div>
-      </div>
-      ${["owner", "supervisor"].includes(acc.role) ? `<div class="box mt" id="statsBox"><p class="muted">جارٍ تحميل إحصاءات الزيارات…</p></div>` : ""}
-      ${rolesGuide(acc.role)}
+          <ul class="hbars">${perCourse.map(({ c, n }) => `<li><span>${esc(c.title)}</span><div class="bar"><span style="width:${(n / max) * 100}%"></span></div><b>${arNum(n)}</b></li>`).join("")}</ul>
+        </div>` : ""}` : ""}
+      ${acc.role === "owner" ? "" : `<details class="box mt ov-fold"><summary>صلاحياتك <span class="tag role-tag role-${acc.role}">${ROLES[acc.role].label}</span></summary>
+          <ul class="perm-list">${allowed.map((t) => `<li>✓ ${esc(t)}</li>`).join("")}</ul></details>`}
       ${selfPwdForm()}`;
   }
   /* إحصاءات الزيارات (عدّاد بلا بيانات شخصية) */
@@ -191,13 +186,22 @@
     const { groups, students, teachers } = r.data;
     const act = students.filter((x) => x.active !== false);
     const tName = (id) => (teachers.find((t) => t.id === id) || {}).name || "";
-    box.innerHTML = `<h3>${ic("users")} المعهد</h3>
-      <div class="stats small">
-        <div><b>${arNum(act.length)}</b><span>طلاب المعهد</span></div>
-        <div><b>${arNum(groups.length)}</b><span>الأقسام</span></div>
-        <div><b>${arNum(teachers.filter((t) => t.active !== false).length)}</b><span>الأستاذات</span></div>
-      </div>
-      <ul class="hbars mt">${groups.map((g) => { const n = act.filter((x) => x.group_id === g.id).length; return `<li><span>${esc(g.name)}${tName(g.teacher_id) ? ` <small class="muted">· ${esc(tName(g.teacher_id))}</small>` : ""}</span><div class="bar"><span style="width:${(n / Math.max(1, act.length)) * 100}%"></span></div><b>${arNum(n)}</b></li>`; }).join("")}</ul>
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const rr = await MH.cloud.att.loadRecords(day, day);
+    if (!$("#instBox")) return;
+    const recs = rr.error ? [] : rr.data.filter((x) => x.status);
+    const grpOf = new Map(act.map((x) => [x.id, x.group_id]));
+    const row = (g) => {
+      const n = act.filter((x) => x.group_id === g.id).length;
+      const mine = recs.filter((x) => grpOf.get(x.student_id) === g.id);
+      const ids = new Set(mine.map((x) => x.student_id));
+      const pres = new Set(mine.filter((x) => x.status === "present" || x.status === "late").map((x) => x.student_id)).size;
+      const abs = new Set(mine.filter((x) => x.status === "absent").map((x) => x.student_id)).size;
+      return `<li class="ov-grp"><div><b>${esc(g.name)}</b>${tName(g.teacher_id) ? `<small class="muted"> · ${esc(tName(g.teacher_id))}</small>` : ""}<small class="muted"> · ${arNum(n)} طالبًا</small></div>
+        ${ids.size ? `<span class="tag ok">✓ حاضر ${arNum(pres)}${abs ? ` · غائب ${arNum(abs)}` : ""}</span>` : `<span class="tag warn">لم يُسجَّل بعد</span>`}</li>`;
+    };
+    box.innerHTML = `<h3>${ic("users")} حضور اليوم <small class="muted">· ${arNum(act.length)} طالبًا في ${arNum(groups.length)} أقسام</small></h3>
+      <ul class="ov-grps">${groups.map(row).join("")}</ul>
       <a class="btn sm ghost mt" href="#/attendance">فتح الحضور والحفظ</a>`;
   }
   async function fillStats() {
@@ -220,15 +224,15 @@
       <ul class="hbars">${top.map((x) => `<li><span>${esc(pathName(x.path))}</span><div class="bar"><span style="width:${(x.n / mt) * 100}%"></span></div><b>${arNum(x.n)}</b></li>`).join("") || `<li class="muted">لا توجد زيارات بعد.</li>`}</ul>`;
   }
   const selfPwdForm = () => `
-      <form class="box form mt narrow-form" id="selfPwd">
-        <h3>حسابي: تغيير كلمة المرور</h3>
+      <details class="box mt ov-fold"><summary>🔑 تغيير كلمة المرور</summary>
+      <form class="form narrow-form" id="selfPwd">
         <label>كلمة المرور الحالية<input type="password" name="current" required autocomplete="current-password" dir="ltr"></label>
         <div class="row">
           <label>كلمة المرور الجديدة<input type="password" name="next" required minlength="8" autocomplete="new-password" dir="ltr"></label>
           <label>تأكيدها<input type="password" name="confirm" required minlength="8" autocomplete="new-password" dir="ltr"></label>
         </div>
         <button class="btn">تغيير كلمة المرور</button>
-      </form>`;
+      </form></details>`;
 
   /* ---- كشف التكرار: مقارنة الأسماء بعد توحيد الكتابة العربية ---- */
   const norm = (t) => String(t || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
@@ -800,6 +804,7 @@
     paintPending();
   }
   function paintPending() {
+    const o = $("#ovReq"); if (o) { o.hidden = !pendingN; const n = o.querySelector("b"); if (n) n.textContent = arNum(pendingN); }
     const b = $("#reqBadge"); if (!b) return;
     b.hidden = !pendingN; b.textContent = arNum(pendingN);
     b.title = pendingN ? `${arNum(pendingN)} طلبات جديدة` : "";
@@ -1093,6 +1098,8 @@
       </aside>
       <div class="adm-main">${(() => { const vis = visibleIn(groupOf(tab[0])); return vis.length > 1 ? `<nav class="adm-subtabs" aria-label="${esc(groupOf(tab[0])[1])}">${vis.map((id) => `<a href="#/${id}" class="${tab[0] === id ? "on" : ""}">${SUB_LABEL[id] || tabById(id)[1]}${id === "requests" && pendingN ? ` <span class="nav-badge">${arNum(pendingN)}</span>` : ""}</a>`).join("")}</nav>` : ""; })()}${body}</div>
     </section>`;
+    const onNav = $(".adm-side nav a.on"), nav = onNav && onNav.parentElement;
+    if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = onNav.offsetLeft - (nav.clientWidth - onNav.offsetWidth) / 2;
     window.scrollTo(0, 0);
   }
 
