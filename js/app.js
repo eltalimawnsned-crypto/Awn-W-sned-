@@ -772,7 +772,7 @@
 
   /* «المزيد»: كل ما ليس في الشريط السفلي، في مكان واحد داخل «حسابي» */
   /* جهاز دخل منه عضو إدارة (علامة تضعها لوحة الإدارة، وتُزال عند الخروج): يظهر عليه سطر «لوحة الإدارة» */
-  const staffDevice = () => { try { return localStorage.getItem("mahajja-staff-dev") === "1"; } catch (e) { return false; } };
+  const staffDevice = () => { try { return localStorage.getItem("mahajja-staff-dev") === "1" || !!localStorage.getItem("mahajja-auth-admin"); } catch (e) { return false; } };
   const moreList = () => `
     <section class="wrap section narrow more-list">
       <h2 class="sub-title">المزيد</h2>
