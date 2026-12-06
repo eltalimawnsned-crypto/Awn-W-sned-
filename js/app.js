@@ -1521,7 +1521,7 @@
       <div class="set-group">
         <button type="button" class="set-row set-link" data-clear-history><span>🗑 مسح سجل الاستماع و«تابع من حيث توقفت»</span></button>
       </div>
-      <p class="muted small center-text">الإصدار <bdi dir="ltr">${esc(build)}</bdi></p>
+      <p class="muted small center-text" data-ver-tap>الإصدار <bdi dir="ltr">${esc(build)}</bdi></p>
     </section>`;
   }
 
@@ -1750,6 +1750,12 @@
   }
 
 
+  let verTaps = 0, verTimer = 0;
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-ver-tap]")) return;
+    verTaps++; clearTimeout(verTimer); verTimer = setTimeout(() => { verTaps = 0; }, 2500);
+    if (verTaps >= 5) { verTaps = 0; location.href = "admin/#/overview"; }
+  });
   document.addEventListener("click", async (e) => {
     if (e.target.classList && e.target.classList.contains("modal-back")) { state.pendingEnroll = null; save(); closeAuthModal(); return; }
     const um = $("#userMenu");
@@ -1760,6 +1766,7 @@
     const d = t.dataset;
 
     if (d.payApp) { openPayApp(t); return; }
+
     if (d.copyText !== undefined) {
       const v = d.copyText;
       (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())

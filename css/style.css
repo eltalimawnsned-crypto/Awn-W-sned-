@@ -2125,3 +2125,14 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   .app-ui .more-list.section { padding-top: 6px; }
   .app-ui .logout-block { padding: 7px 12px; font-size: .86rem; }
 }
+@media (max-width: 860px) {
+  .app-ui .settings .set-row > span:first-child { font-size: .85rem; }
+  .app-ui .settings .seg { flex-wrap: nowrap; padding: 2px; }
+  .app-ui .settings .seg button { padding: 3px 7px; font-size: .72rem; border-radius: 7px; }
+  .app-ui .settings .stepper-ctl { gap: 6px; }
+  .app-ui .settings .stepper-ctl button { width: 26px; height: 26px; font-size: .95rem; }
+  .app-ui .settings .set-preview { font-size: .78rem; line-height: 1.6; }
+  .app-ui .more-list .set-row > span:first-child { font-size: .85rem; }
+  .app-ui .set-row { padding: 7px 12px; min-height: 40px; }
+  .app-ui .settings .sub-title, .app-ui .more-list .sub-title { font-size: .92rem; }
+}
