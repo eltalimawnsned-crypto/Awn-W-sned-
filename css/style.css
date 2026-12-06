@@ -2042,3 +2042,18 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   body.app-ui[data-area="favorites"] .sub-title { font-size: .98rem; margin: 10px 0 6px; }
   body.app-ui[data-area="favorites"] .empty { padding: 18px 12px; font-size: .85rem; }
 }
+
+/* الهاتف: رأس الصفحة بطاقة موف فاتح صريحة (لون مقصود لا أثر) */
+@media (max-width: 860px) {
+  .app-ui .hero.hero-slim, .app-ui .page-head {
+    background: #F3E6F1; border: 1px solid #E3CCE0; border-bottom: 3px solid var(--sand);
+    border-radius: 20px; width: calc(100% - 20px); margin: 8px auto 0; padding: 10px 0 10px;
+    box-shadow: 0 4px 14px rgba(53,16,82,.06);
+  }
+  .app-ui .hero-slim .hadith { background: #fff; }
+  .app-ui .page-head .crumbs a { background: #fff; }
+}
+:root[data-theme="dark"] .app-ui .hero.hero-slim, :root[data-theme="dark"] .app-ui .page-head { background: #2E1446; border-color: #4E2D68; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .app-ui .hero.hero-slim, :root:not([data-theme="light"]) .app-ui .page-head { background: #2E1446; border-color: #4E2D68; } }
+@media (max-width: 860px) { .app-ui .hero.hero-slim { padding: 6px 0 8px; } .app-ui .home-grid { gap: 5px; } }
+@media (max-width: 860px) { .app-ui .home-orn { height: 26px; background-size: 45px 26px; } .app-ui .hero-slim .ph-share-row { margin-top: 4px; } }
