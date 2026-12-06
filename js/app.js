@@ -259,7 +259,7 @@
     const waNum = String(h.supportWa || "49434669").replace(/\D/g, "");
     const wa = (msg) => `https://wa.me/222${waNum}?text=${encodeURIComponent(msg)}`;
     return `
-    ${pageHead("ادعم المعهد", "معًا نبني.. وبعطائكم نستمر", [["الرئيسية", "#/"], ["ادعم المعهد"]], ["ادعم معهد المحجة البيضاء لتحفيظ القرآن الكريم — «ما بين أيدينا يستحق أن يكبر!»", "#/support"])}
+    ${pageHead("ادعم المعهد", "معًا نبني.. وبعطائكم نستمر", [["الرئيسية", "#/"], ["ادعم المعهد"]])}
     <section class="wrap section narrow support">
       <p class="sup-lead">كل مساهمة، مهما كانت، تصنع فرقًا في استمرار رسالة المعهد التعليمية.</p>
       <div class="sup-num">
