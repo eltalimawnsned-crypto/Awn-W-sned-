@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>/* هاتف في وضع «عرض سطح المكتب»: نُعيد عرض واجهة الهاتف نفسها */
+  (function(){try{var m=Math.min(screen.width,screen.height),c=matchMedia("(pointer:coarse)").matches;
+  if(c&&m<600&&window.innerWidth>860){document.querySelector('meta[name=viewport]').setAttribute("content","width=420, viewport-fit=cover");}}catch(e){}})();</script>
   <!-- المنصة غير معلنة بعد: لا تفهرسها محركات البحث (يُحذف هذا السطر يوم الإطلاق) -->
   <meta name="robots" content="noindex, nofollow">
   <title>منصة المحجة البيضاء التعليمية</title>
