@@ -10,7 +10,7 @@
     ytId, videoBlock, course, teacher, seriesName, me, allStudents, progressOf, passed,
     seriesOf, catOf, topics, topicsAll, libCats, groupsOf, subsOf, subName, inSpace, fmtSize, downloadUrl, pad2, verseCount, versesWord, lessonName, NOTE_SECTIONS, hasNotes,
     nextStep, currentCourse, continueCard, playlistsOf, lessonsIn, program, programs, programsWithPlaylist, stageOf, stageKey, unitDone, canRetake,
-    isEmail, normPhone, isPhone, findStudent, contactOf, hashPassword, verifyPassword, currentStaff, ROLES,
+    isEmail, phoneMail, realEmail, normPhone, isPhone, findStudent, contactOf, hashPassword, verifyPassword, currentStaff, ROLES,
     ic, CAT_ICON, catCover, seriesCover, courseCover, coverImg,
   } = MH;
   const catIc = (id) => ic(CAT_ICON[id] || "book");
@@ -20,7 +20,7 @@
   /* يُحفظ الاسم ووسيلة الدخول فقط (لا كلمة مرور)، فيعود الطالب بكلمة مروره */
   const getLast = () => { try { const o = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); return o && o.id && o.contact ? o : null; } catch (e) { return null; } };
   const isLast = (u) => { const l = getLast(); return !!(l && u && l.id === u.id); };
-  const setLast = (u) => { try { localStorage.setItem(LAST_KEY, JSON.stringify({ id: u.id, name: u.name, contact: u.email || u.phone })); } catch (e) { /* */ } };
+  const setLast = (u) => { try { localStorage.setItem(LAST_KEY, JSON.stringify({ id: u.id, name: u.name, contact: u.phone || realEmail(u.email) || u.email })); } catch (e) { /* */ } };
   const forgetLast = () => { try { localStorage.removeItem(LAST_KEY); } catch (e) { /* */ } };
   /* حقل كلمة مرور مع زر إظهار/إخفاء */
   const pwInput = (name, auto, extra = "") => `<span class="pw-field"><input type="password" name="${name}" required autocomplete="${auto}" ${extra}><button type="button" class="pw-toggle" data-pw-toggle aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور"></button></span>`;
@@ -682,7 +682,7 @@
           <button class="btn block">دخول</button>
           ${forgotHelp}
           <button type="button" class="link small center-text" data-forget-last>لستَ ${esc(last.name.split(" ")[0])}؟ ادخل بحساب آخر</button>` : `
-          <label>رقم الهاتف أو البريد<input name="contact" required autocomplete="username" dir="ltr" placeholder="22 33 44 55"></label>
+          <label>رقم الهاتف<input name="contact" required autocomplete="username" dir="ltr" placeholder="22 33 44 55"></label>
           <label>كلمة المرور${pwInput("password", "current-password")}</label>
           <label class="check remember"><input type="checkbox" name="remember" checked> تذكّرني على هذا الجهاز <small class="muted">(لا تفعّله على جهاز مشترك)</small></label>
           <button class="btn block">دخول</button>
@@ -692,11 +692,10 @@
           ${open ? `
           <label>الاسم الكامل<input name="name" required minlength="3" autocomplete="name"></label>
           <label>رقم الهاتف<input type="tel" name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="22 33 44 55"></label>
-          <label>البريد الإلكتروني<input type="email" name="email" required autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
           <label>كلمة المرور <small class="muted">(6 أحرف أو أرقام على الأقل)</small>${pwInput("password", "new-password", 'minlength="6"')}</label>
 <label class="check remember"><input type="checkbox" name="remember" checked> تذكّرني على هذا الجهاز <small class="muted">(لا تفعّله على جهاز مشترك)</small></label>
           <button class="btn block">أنشئ حسابي وابدأ ←</button>
-          <p class="muted small center-text">مجاني بالكامل · تدخل لاحقًا بالرقم أو بالبريد</p> ` : `
+          <p class="muted small center-text">مجاني بالكامل · تدخل لاحقًا برقم هاتفك</p> ` : `
           <div class="empty small">التسجيل مغلق حاليًا، وسيُعلَن عن موعد فتحه.<br>يمكنك تصفّح المكتبة والدروس بحرية، ومن لديه حساب يستطيع الدخول.</div>`}
         </form>`;
   };
@@ -740,7 +739,7 @@
     let bar = $("#regBar");
     let hidden = false;
     try { hidden = sessionStorage.getItem("mahajja-regbar") === "x"; } catch (e) { /* */ }
-    const show = regOpen() && !me() && !hidden && area !== "student";
+    const show = regOpen() && !me() && !hidden && area !== "student" && !document.body.classList.contains("gated");
     if (!show) { if (bar) bar.remove(); return; }
     if (!bar) {
       bar = document.createElement("div");
@@ -753,10 +752,26 @@
       <button type="button" class="reg-bar-x" data-hide-regbar aria-label="إخفاء">✕</button></div>`;
   }
 
+  let gateNext = "";
+  function viewGate() {
+    const build = (document.querySelector('meta[name="build"]') || {}).content;
+    return `
+    <section class="gate">
+      <div class="gate-card">
+        <img class="gate-logo" src="assets/logo-mahajja.png" alt="شعار معهد المحجة البيضاء" width="88" height="88">
+        <h1>${esc(SITE.name)}</h1>
+        <p class="gate-slogan">«${esc(SITE.slogan)}»</p>
+        <div class="auth">${authForms(regOpen())}</div>
+        <p class="muted small center-text gate-links"><a href="#/support">🤲 ادعم المعهد</a> · <a href="#/verify">التحقق من شهادة</a></p>
+        <p class="muted small center-text" data-ver-tap>الإصدار <bdi dir="ltr">${esc(build && build !== "__BUILD__" ? build : "محلي")}</bdi></p>
+      </div>
+    </section>`;
+  }
+
   function viewAuth() {
     const pending = state.pendingEnroll && program(state.pendingEnroll);
     return `
-    ${pageHead("حسابي", regOpen() ? "إنشاء الحساب مجاني: الاسم ورقم الهاتف والبريد وكلمة مرور. ثم تطلب الالتحاق بالدورة، وتبدأ بعد موافقة الإدارة." : "حساب واحد يحفظ تقدّمك في الدروس ونتائج اختباراتك وشهاداتك.", [["الرئيسية", "#/"], ["حسابي"]])}
+    ${pageHead("حسابي", regOpen() ? "إنشاء الحساب مجاني: الاسم ورقم الهاتف وكلمة مرور. ثم تطلب الالتحاق بالدورة، وتبدأ بعد موافقة الإدارة." : "حساب واحد يحفظ تقدّمك في الدروس ونتائج اختباراتك وشهاداتك.", [["الرئيسية", "#/"], ["حسابي"]])}
     <section class="wrap section">
       <div class="auth">
         ${pending ? `<div class="pending">📌 بعد الدخول يُرسل طلب التحاقك بدورة «${esc(pending.title)}» إلى الإدارة.</div>` : ""}
@@ -805,10 +820,10 @@
         <label>الاسم الكامل<input name="name" required minlength="3" value="${esc(u.name)}" autocomplete="name"></label>
         <div class="row">
           <label>رقم الهاتف<input type="tel" name="phone" required inputmode="tel" dir="ltr" value="${esc(u.phone || "")}" autocomplete="tel"></label>
-          <label>البريد الإلكتروني<input type="email" name="email" required dir="ltr" value="${esc(u.email || "")}" autocomplete="email"></label>
+          <label>البريد الإلكتروني <small class="muted">(اختياري)</small><input type="email" name="email" dir="ltr" value="${esc(realEmail(u.email))}" autocomplete="email"></label>
         </div>
         <button class="btn">حفظ البيانات</button>
-        <p class="muted small">تدخل إلى حسابك بالرقم أو بالبريد. عضو منذ ${fmtDate(u.joined)}.</p>
+        <p class="muted small">تدخل إلى حسابك برقم هاتفك. عضو منذ ${fmtDate(u.joined)}.</p>
       </form>
       <form class="box form" data-form="changePw">
         <h3>تغيير كلمة المرور</h3>
@@ -1618,7 +1633,12 @@
     if (area === "student" && seg[1] === "courses" && redirect("#/courses")) return;
     if (area === "account" && redirect("#/student")) return;
 
-    if (area === "home") html = viewHome();
+    /* واجهة الدخول أولًا: من لم يدخل حسابه يرى الدخول/إنشاء الحساب قبل التطبيق
+       (تبقى مفتوحة: ادعم المعهد، والتحقق من الشهادات، ولأعضاء الإدارة) */
+    const gated = !me() && !currentStaff() && !staffDevice() && !["support", "verify"].includes(area) && !(area === "student" && !seg[1]);
+    document.body.classList.toggle("gated", gated);
+    if (gated) { gateNext = location.hash && location.hash !== "#/" ? location.hash : ""; html = viewGate(); }
+    else if (area === "home") html = viewHome();
     else if (area === "library") html = seg[1] === "item" ? viewLibraryItem(seg[2]) : viewLibrary(params);
     else if (area === "space") html = !seg[1] ? viewSpace(params) : seg[1] === "item" ? viewLibraryItem(seg[2]) : viewTopic(seg[1], params);
     else if (area === "verify") html = viewVerify(params);
@@ -1745,6 +1765,7 @@
     save();
     toast("أهلًا بك، " + u.name);
     if (wasModal) { closeAuthModal(); go("#/courses"); return; }
+    if (document.body.classList.contains("gated")) { const n = gateNext; gateNext = ""; go(n || "#/"); return; }
     go("#/student");
   }
 
@@ -1978,8 +1999,8 @@
         const u = me(); if (!u) break;
         const phone = (v.phone || "").trim(), email = (v.email || "").trim();
         if (!isPhone(phone)) { toast("اكتب رقم هاتف صحيحًا (8 أرقام على الأقل)", "warn"); break; }
-        if (!isEmail(email)) { toast("اكتب بريدًا إلكترونيًا صحيحًا", "warn"); break; }
-        u.name = v.name.trim(); u.phone = normPhone(phone); u.email = email.toLowerCase();
+        if (email && !isEmail(email)) { toast("اكتب بريدًا إلكترونيًا صحيحًا، أو اترك الخانة فارغة", "warn"); break; }
+        u.name = v.name.trim(); u.phone = normPhone(phone); if (email) u.email = email.toLowerCase();
         save(); toast("تم حفظ بياناتك"); route();
         break;
       }
@@ -1994,11 +2015,10 @@
       }
       case "register": {
         if (!regOpen()) { toast("التسجيل مغلق حاليًا", "warn"); break; }
-        const phone = (v.phone || "").trim(), email = (v.email || "").trim();
+        const phone = (v.phone || "").trim();
         if (!isPhone(phone)) { toast("اكتب رقم هاتف صحيحًا (8 أرقام على الأقل)", "warn"); break; }
-        if (!isEmail(email)) { toast("اكتب بريدًا إلكترونيًا صحيحًا، مثل name@example.com", "warn"); break; }
         const btn = f.querySelector("button.btn"); if (btn) btn.disabled = true;
-        const r = await MH.cloud.register({ name: v.name.trim(), phone: normPhone(phone), email: email.toLowerCase(), password: v.password });
+        const r = await MH.cloud.register({ name: v.name.trim(), phone: normPhone(phone), email: phoneMail(normPhone(phone)), password: v.password });
         if (btn) btn.disabled = false;
         if (r.error) { toast(MH.cloud.msg(r.error), "warn"); break; }
         login(me(), !!v.remember);

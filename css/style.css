@@ -2222,3 +2222,22 @@ h2, h3, h4, .sec-title, .sub-title, .lib-feature h2, .app-ui .lib-feature h2, .c
 }
 .quran, .ayah { font-family: var(--font-quran) !important; font-weight: 400; font-size: 1.15em; line-height: 2.1; }
 .certificate h1, .certificate h2, .certificate h3 { font-family: var(--font-display) !important; }
+
+/* =========================================================
+   واجهة الدخول الأولى (قبل التطبيق)
+   ========================================================= */
+body.gated .site-header, body.gated .bottom-nav, body.gated .site-footer, body.gated #regBar, body.gated .admin-fab, body.gated #storageWarn { display: none !important; }
+body.gated { padding-bottom: 0 !important; }
+.gate { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(600px 300px at 50% -60px, #E9DDF0 0%, transparent 70%), var(--paper); }
+.gate-card { width: 100%; max-width: 420px; text-align: center; }
+.gate-logo { width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 6px 20px rgba(73,49,111,.22); border: 3px solid #fff; }
+.gate h1 { font-size: 1.35rem; margin: 12px 0 2px; color: var(--navy); }
+.gate-slogan { color: var(--muted); margin: 0 0 14px; font-size: .92rem; }
+.gate .auth { text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: var(--soft, var(--shadow)); }
+.gate .auth .form { gap: 8px; }
+.gate-links { margin: 14px 0 4px; }
+.gate-links a { color: var(--green-2); font-weight: 600; }
+:root[data-theme="dark"] .gate { background: var(--paper); }
+:root[data-theme="dark"] .gate h1 { color: var(--ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gate { background: var(--paper); } :root:not([data-theme="light"]) .gate h1 { color: var(--ink); } }

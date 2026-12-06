@@ -338,7 +338,11 @@
     const ph = normPhone(c);
     return ph ? state.users.find((u) => u.phone && u.phone === ph) || null : null;
   };
-  const contactOf = (u) => [u.phone ? "+222 " + u.phone : "", u.email || ""].filter(Boolean).join(" · ") || "—";
+  /* حساب بلا بريد: يُولَّد له بريد داخلي من رقم هاتفه (لا يُرسَل إليه شيء، ولا يظهر للطالب) */
+  const PHONE_MAIL = "@hatif.mahajja.invalid";
+  const phoneMail = (phone) => "t" + String(phone || "").replace(/\D/g, "") + PHONE_MAIL;
+  const realEmail = (e) => (e && !String(e).endsWith(PHONE_MAIL) ? e : "");
+  const contactOf = (u) => [u.phone ? "+222 " + u.phone : "", realEmail(u.email)].filter(Boolean).join(" · ") || "—";
 
   /* ---- أيقونات خطية موحّدة (SVG) — بديل الرموز التعبيرية في الواجهة ---- */
   const ICONS = {
@@ -571,7 +575,7 @@
     programsAll, programRaw, program, programs, programView, migratePrograms, programsWithPlaylist, stageOf, stageKey, unitDone, canRetake,
     ROLES, PERMS, SESSION_HOURS, MAX_FAILS, LOCK_MINUTES, hashPassword, verifyPassword,
     currentStaff, can, ownsCourse, ownsProgram, scopedCourses, logAction,
-    isEmail, normPhone, isPhone, findStudent, contactOf, storageOK,
+    isEmail, phoneMail, realEmail, normPhone, isPhone, findStudent, contactOf, storageOK,
     pct, gradeTxt, gradeFull,
     ic, ICONS, CAT_ICON, catCover, seriesCover, courseCover, coverImg, fromRoot,
     certCode, certSeal, certOpen,
