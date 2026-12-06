@@ -2319,3 +2319,5 @@ h2, h3, h4, .sec-title, .sub-title, .lib-feature h2, .app-ui .lib-feature h2, .c
 .ph-share:not(.ph-copy):not(.ph-fav), .share-row .wa-share { background: #556B2F !important; border-color: #556B2F !important; color: #fff !important; }
 .ph-share:not(.ph-copy):not(.ph-fav):hover, .share-row .wa-share:hover { background: #4B6043 !important; filter: none; }
 .ph-share:not(.ph-copy):not(.ph-fav) .ic, .share-row .wa-share .ic { color: #fff; }
+.gate-guest { margin-top: 12px; background: transparent; border: 1.5px solid var(--green-2); color: var(--green-2); font-weight: 700; border-radius: 14px; padding: 10px; }
+.gate-guest:hover { background: var(--gt, #EFE6F6); }

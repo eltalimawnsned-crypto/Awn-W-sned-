@@ -766,6 +766,7 @@
         <h1>${esc(SITE.name)}</h1>
         <p class="gate-slogan">«${esc(SITE.slogan)}»</p>
         <div class="auth">${authForms(regOpen())}</div>
+        <button type="button" class="btn ghost block gate-guest" data-guest>الدخول كزائر</button>
         <p class="muted small center-text gate-links"><a href="#/support">🤲 ادعم المعهد</a> · <a href="#/verify">التحقق من شهادة</a></p>
         <p class="muted small center-text" data-ver-tap>الإصدار <bdi dir="ltr">${esc(build && build !== "__BUILD__" ? build : "محلي")}</bdi></p>
       </div>
@@ -1639,7 +1640,7 @@
 
     /* واجهة الدخول أولًا: من لم يدخل حسابه يرى الدخول/إنشاء الحساب قبل التطبيق
        (تبقى مفتوحة: ادعم المعهد، والتحقق من الشهادات، ولأعضاء الإدارة) */
-    const gated = !me() && !currentStaff() && !staffDevice() && !["support", "verify"].includes(area) && !(area === "student" && !seg[1]);
+    const gated = !me() && !currentStaff() && !staffDevice() && lsGet("mahajja-guest") !== "1" && !["support", "verify"].includes(area) && !(area === "student" && !seg[1]);
     document.body.classList.toggle("gated", gated);
     if (gated) { gateNext = location.hash && location.hash !== "#/" ? location.hash : ""; html = viewGate(); }
     else if (area === "home") html = viewHome();
@@ -1800,6 +1801,13 @@
     if (!b) return;
     e.preventDefault();
     if (navStack.length > 1) history.back(); else location.hash = b.dataset.back || "#/";
+  });
+  /* «الدخول كزائر»: يتصفّح المنصة دون حساب، ويبقى التسجيل متاحًا من شريط «سجّل الآن» */
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-guest]")) return;
+    lsSet("mahajja-guest", "1");
+    const n = gateNext; gateNext = "";
+    if (n && n !== location.hash) location.hash = n; else route();
   });
   let verTaps = 0, verTimer = 0;
   document.addEventListener("click", (e) => {
