@@ -263,7 +263,7 @@
     <section class="wrap section narrow support">
       <p class="sup-lead">كل مساهمة، مهما كانت، تصنع فرقًا في استمرار رسالة المعهد التعليمية.</p>
       <div class="sup-num">
-        <small>للتبرع عبر جميع التطبيقات البنكية</small>
+        <small>للتبرع بأي مبلغ عبر جميع التطبيقات البنكية</small>
         <b dir="ltr">${esc(pretty)}</b>
         <div class="sup-acts">
           <button type="button" class="btn" data-copy-text="${esc(phone)}">نسخ الرقم</button>
@@ -274,10 +274,10 @@
       <p class="muted small">اختر تطبيقك: يُنسخ رقم التبرع تلقائيًا، ثم يُفتح التطبيق لتلصقه في خانة التحويل.</p>
       <div class="sup-apps">${apps.map((a) => { const k = APP_LINKS[a] || {}; return `<button type="button" class="sup-app" data-pay-app="${esc(a)}" data-ios="${esc(k.ios || "")}" data-num="${esc(phone)}">${k.img ? `<img class="sup-app-img" src="${MH.fromRoot("assets/pay/" + k.img + ".png")}" alt="" width="52" height="52" loading="lazy">` : `<span class="sup-app-ic">${esc(a.trim().charAt(0))}</span>`}<b>${esc(a)}</b></button>`; }).join("")}</div>
       <a class="btn block wa-share mt" href="${esc(wa("السلام عليكم، هذا إيصال تبرعي لمعهد المحجة البيضاء."))}" target="_blank" rel="noopener">${WA_IC} بعد التحويل: أرسل الإيصال عبر واتساب</a>
-      <h2 class="sub-title mt">أبواب المساهمة</h2>
+      <h2 class="sub-title mt">أو اكفل بابًا من أبواب المعهد</h2>
       <div class="sup-grid">${opts.map((o) => `
         <a class="sup-opt" href="${esc(wa(`السلام عليكم، أرغب في المساهمة في «${o.t}» (${o.a} ${o.n || ""}) لمعهد المحجة البيضاء.`))}" target="_blank" rel="noopener">
-          <span>${esc(o.t)}</span><b dir="ltr">${esc(o.a)}</b><small>${esc(o.n || "")}</small><i>ساهم ←</i>
+          <span>${esc(o.t)}</span><b dir="ltr">${esc(o.a)}</b><small>${esc(o.n || "")}</small><i>اكفل عبر واتساب</i>
         </a>`).join("")}</div>
       ${h.reportImg ? `<h2 class="sub-title mt">آخر تقرير مالي</h2>
         <figure class="box sup-report"><button type="button" class="fig-btn" data-zoom aria-label="تكبير التقرير"><img src="${esc(MH.fromRoot(h.reportImg))}" alt="التقرير المالي"></button><figcaption>اضغط للتكبير</figcaption></figure>` : ""}

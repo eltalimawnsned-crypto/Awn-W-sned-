@@ -2031,3 +2031,14 @@ html[data-read="naskh"] .fawaid p, html[data-read="naskh"] .set-preview { font-f
   /* ادعم المعهد: الرقم أصغر */
   .app-ui .sup-num > b { font-size: 1.45rem; }
 }
+@media (max-width: 860px) {
+  /* المفضّلة: صفوف أصغر */
+  .app-ui .fav-list { gap: 6px; }
+  .app-ui .fav-list a { padding: 7px 10px; padding-inline-end: 44px !important; border-radius: 14px; }
+  .app-ui .fav-list .num-pill { width: 32px; min-width: 32px; height: 32px; font-size: .85rem; }
+  .app-ui .fav-list b { font-size: .88rem; }
+  .app-ui .fav-list small { font-size: .72rem; }
+  .app-ui .fav-rm { width: 26px; height: 26px; font-size: .75rem; }
+  body.app-ui[data-area="favorites"] .sub-title { font-size: .98rem; margin: 10px 0 6px; }
+  body.app-ui[data-area="favorites"] .empty { padding: 18px 12px; font-size: .85rem; }
+}
