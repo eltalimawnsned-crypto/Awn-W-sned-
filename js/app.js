@@ -289,28 +289,22 @@
   const noor = () => state.noor || DEFAULT_NOOR;
   function viewNoor() {
     const n = noor();
-    const h = (state.settings && state.settings.home) || {};
+    const axes = n.axes.filter((a) => !a.hidden);
     return `
-    <section class="noor-hero">
-      ${coverImg(MH.fromRoot(h.noorCover || n.cover || "assets/library/family.jpg"))}
-      <div class="wrap noor-hero-body">
-        <nav class="crumbs"><a href="#/">الرئيسية</a><i>‹</i><span>${esc(n.title)}</span></nav>
-        <span class="eyebrow">مشروع تربوي من منصة المحجة البيضاء</span>
-        <h1>${esc(n.title)}</h1>
-        <p class="slogan">«${esc(n.slogan)}»</p>
-      </div>
-    </section>
-    <section class="wrap section">
-      <div class="box noor-mission"><h2 class="sec-title">رسالة المشروع</h2><p>${esc(n.mission)}</p></div>
+    ${pageHead(n.title, "«" + n.slogan + "»", [["الرئيسية", "#/"], [n.title]], n.title + " — «" + n.slogan + "»")}
+    <section class="wrap section narrow">
+      <p class="noor-msg">${esc(n.mission)}</p>
       <h2 class="sec-title mt">محاور المشروع</h2>
-      <p class="muted">تُضاف دروس المحاور ومقالاتها قريبًا بإذن الله.</p>
-      <div class="noor-axes">${n.axes.filter((a) => !a.hidden).map((a, i) => `
-        <article class="noor-axis">
-          <header><span class="noor-num">${arNum(i + 1)}</span><span class="topic-ic" aria-hidden="true">${ic(a.icon || "book")}</span><h3>${esc(a.name)}</h3></header>
+      <div class="noor-rows">${axes.map((a, i) => `
+        <details class="noor-row">
+          <summary><span class="noor-ic" aria-hidden="true">${ic(a.icon || "book")}</span>
+            <span class="noor-t"><b>${esc(a.name)}</b><small>${arNum((a.topics || []).length)} موضوعات · تُضاف دروسها قريبًا</small></span>
+            <i class="noor-chev" aria-hidden="true"></i></summary>
           <ul>${(a.topics || []).map((t) => `<li>${esc(typeof t === "string" ? t : t.name)}</li>`).join("")}</ul>
-        </article>`).join("")}</div>
+        </details>`).join("")}</div>
     </section>`;
   }
+
 
   const annItem = (a) => `
     <article class="ann ${a.pinned ? "pinned" : ""}">
