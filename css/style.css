@@ -2277,3 +2277,19 @@ body.gated { padding-bottom: 0 !important; }
   :root:not([data-theme="light"]) .g0, :root:not([data-theme="light"]) .g1, :root:not([data-theme="light"]) .g2, :root:not([data-theme="light"]) .g3 { --gt: #2E2B36; }
   :root:not([data-theme="light"]) .g1 { --gc: #7A62A0; }
 }
+
+/* بطاقات الرئيسية الأربع بلون الزخارف */
+.app-ui .home-grid .lib-feature { background: #D9B5E5; border-color: #CBA2DA; }
+.app-ui .home-grid .lib-feature h2 { color: #2E1F45; }
+.app-ui .home-grid .lib-feature .lib-slogan { color: #4A3560; }
+.app-ui .home-grid .lib-feature .btn.lib-go { background: rgba(255,255,255,.6); color: #49316F; }
+:root[data-theme="dark"] .app-ui .home-grid .lib-feature { background: var(--surface); border-color: var(--line); }
+:root[data-theme="dark"] .app-ui .home-grid .lib-feature h2 { color: var(--ink); }
+:root[data-theme="dark"] .app-ui .home-grid .lib-feature .lib-slogan { color: var(--muted); }
+:root[data-theme="dark"] .app-ui .home-grid .lib-feature .btn.lib-go { background: var(--surface-2); color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-ui .home-grid .lib-feature { background: var(--surface); border-color: var(--line); }
+  :root:not([data-theme="light"]) .app-ui .home-grid .lib-feature h2 { color: var(--ink); }
+  :root:not([data-theme="light"]) .app-ui .home-grid .lib-feature .lib-slogan { color: var(--muted); }
+  :root:not([data-theme="light"]) .app-ui .home-grid .lib-feature .btn.lib-go { background: var(--surface-2); color: var(--ink); }
+}

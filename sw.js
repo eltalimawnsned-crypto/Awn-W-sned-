@@ -6,7 +6,7 @@
    • لا يتدخل في: لوحة الإدارة، وطلبات Supabase (البيانات والحسابات)،
      وتشغيل الصوت (طلبات Range)، وأي طلب غير GET.
    ========================================================= */
-const CACHE = "mahajja-v7";
+const CACHE = "mahajja-v8";
 const SHELL = [
   "./", "index.html", "css/style.css", "js/data.js", "js/core.js", "js/cloud.js", "js/app.js",
   "assets/logo-mahajja.png", "assets/logo-mark.png", "assets/logo.png", "assets/icons/icon-192.png",
