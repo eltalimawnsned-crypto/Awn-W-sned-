@@ -126,19 +126,10 @@
       </span>
     </a>`;
   const topicCount = (id) => state.series.filter((s) => s.cat === id).length + state.library.filter((i) => isAV(i) && i.cat === id).length;
+  /* «الأدعية والأذكار» مكانها «نور بيت المسلم» (حصن المسلم) فقط، فلا تُعرض في فضاء الطلاب */
+  const spaceTopics = () => topics().filter((t) => t.id !== "adhkar");
   const topicCard = (t) => {
     const n = topicCount(t.id);
-    /* «الأدعية والأذكار» بلا محتوى: تفتح الأذكار (حصن المسلم) مباشرة بدل قسم فارغ مكرر */
-    if (t.id === "adhkar" && !n) return `
-    <a class="topic-card" href="#/adhkar">
-      ${coverImg(catCover(t.id))}
-      <span class="topic-body">
-        <span class="topic-ic" aria-hidden="true">${catIc(t.id)}</span>
-        <b>${esc(t.name)}</b>
-        <small>من كتاب حصن المسلم · مع عدّاد لكل ذكر</small>
-        <span class="topic-go">تصفّح ←</span>
-      </span>
-    </a>`;
     return `
     <a class="topic-card" href="#/space/${esc(t.id)}">
       ${coverImg(catCover(t.id))}
@@ -454,10 +445,10 @@
         <button class="btn">بحث</button>
       </form>
       ${spaceResults(q)}
-      ${q ? "" : `<nav class="grp-nav" aria-label="أقسام فضاء الطلاب">${groupsOf(topics()).map(({ g }, i) => `
+      ${q ? "" : `<nav class="grp-nav" aria-label="أقسام فضاء الطلاب">${groupsOf(spaceTopics()).map(({ g }, i) => `
         <a href="#/space?g=${esc(g.id)}" class="grp-dot g${i % 4}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><b>${esc(g.name)}</b></a>`).join("")}</nav>`}
-      ${groupsOf(topics()).map(({ g, items }, i) => `
-        <div class="grp-head g${i % 4}" id="grp-${esc(g.id)}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><span><h2>${esc(g.name)}</h2><small>${arNum(items.length + (g.id === "g-quran" ? 1 : 0))} أقسام</small></span></div>
+      ${groupsOf(spaceTopics()).map(({ g, items }, i) => `
+        <div class="grp-head g${i % 4}" id="grp-${esc(g.id)}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><span><h2>${esc(g.name)}</h2><small>${((n) => n === 1 ? "قسم واحد" : n === 2 ? "قسمان" : arNum(n) + " أقسام")(items.length + (g.id === "g-quran" ? 1 : 0))}</small></span></div>
         <div class="topic-grid grp-grid g${i % 4} mb">${g.id === "g-quran" ? mushafCard() : ""}${items.map(topicCard).join("")}</div>`).join("")}
       <p class="note mt">ⓘ الاختبارات والامتحانات والشهادات في قسم <a href="#/courses">الدورات المتاحة</a>.</p>
     </section>`;
@@ -1657,7 +1648,7 @@
     if (area === "library" && !seg[1] && params.get("cat") && params.get("cat") !== "general" && topicsAll().some((t) => t.id === params.get("cat")) && !libDocs().some((i) => i.cat === params.get("cat")) && redirect("#/space/" + params.get("cat"))) return;
     if (area === "student" && seg[1] === "courses" && redirect("#/courses")) return;
     if (area === "account" && redirect("#/student")) return;
-    if (area === "space" && seg[1] === "adhkar" && !params.get("sub") && !topicCount("adhkar") && redirect("#/adhkar")) return;
+    if (area === "space" && seg[1] === "adhkar" && redirect("#/adhkar")) return;
 
     /* واجهة الدخول أولًا: من لم يدخل حسابه يرى الدخول/إنشاء الحساب قبل التطبيق
        (تبقى مفتوحة: ادعم المعهد، والتحقق من الشهادات، ولأعضاء الإدارة) */
