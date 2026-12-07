@@ -630,10 +630,10 @@
     const best = qzBest();
     const n = (id) => d.q.filter((x) => id === "all" || x[0] === id).length;
     /* بطاقات ملوّنة بالباستيل كالمرجع: كل قسم بلون وأيقونة خاصة به */
-    const tile = (id, name, em, extra) => `<a class="qz-tile qz-t-${id}" href="#/quiz/${id}"><span class="qz-em" aria-hidden="true">${em}</span><b>${esc(name)}</b><small>${ar(n(id))} سؤالًا${best[id] != null ? " · أفضل " + ar(best[id]) + "٪" : ""}</small></a>`;
+    const tile = (id, name, em, extra) => `<a class="qz-tile qz-t-${id}" href="#/quiz/${id}"><span class="qz-em" aria-hidden="true">${em}</span><b>${esc(name)}</b>${best[id] != null ? "<small>أفضل " + ar(best[id]) + "٪</small>" : ""}</a>`;
     const EM = { quran: "📖", sharia: "⚖️", sira: "🌙", akhlaq: "🤝", makkah: "🕋", madinah: "🕌" };
     box.innerHTML = `<div class="qz-grid">${d.cats.map((c) => tile(c.id, c.name, EM[c.id] || "📚")).join("")}</div>
-      <a class="qz-tile qz-t-all qz-wide" href="#/quiz/all"><span class="qz-em" aria-hidden="true">✨</span><span><b>أسئلة منوّعة من كل الأقسام</b><small>${ar(n("all"))} سؤالًا</small></span></a>`;
+      <a class="qz-tile qz-t-all qz-wide" href="#/quiz/all"><span class="qz-em" aria-hidden="true">✨</span><span><b>أسئلة منوّعة من كل الأقسام</b></span></a>`;
   }
   function quizPlay(h, cat) {
     return `
@@ -656,13 +656,13 @@
     let qs, i, right;
     const $ = (id) => document.getElementById(id);
     const start = () => { qs = shuffle(pool); i = 0; right = 0; show(); }; // الجولة تشمل كل أسئلة القسم دون تحديد عددها
-    const bar = () => { $("qzProg").style.width = (100 * i / qs.length) + "%"; $("qzScore").textContent = ar(right) + " / " + ar(qs.length); };
+    const bar = () => { $("qzProg").style.width = (100 * i / qs.length) + "%"; $("qzScore").textContent = ""; };
     function show() {
       bar();
       const q = qs[i];
       const opts = shuffle(q[2].map((t, k) => [t, k === 0]));
       box.innerHTML = `
-        <p class="qz-n">السؤال ${ar(i + 1)} من ${ar(qs.length)}</p>
+        <p class="qz-n">السؤال ${ar(i + 1)}</p>
         <h2 class="qz-q">${esc(q[1])}</h2>
         <div class="qz-opts">${opts.map((o, k) => `<button type="button" class="qz-opt" data-ok="${o[1] ? 1 : 0}"><span class="qz-l">${"أبجد"[k]}</span><span>${esc(o[0])}</span></button>`).join("")}</div>
         <div class="qz-exp" id="qzExp" hidden></div>`;
@@ -678,7 +678,6 @@
         ex.innerHTML = `<b class="${ok ? "ok" : "bad"}">${ok ? "✓ إجابة صحيحة، بارك الله فيكم" : "✗ الإجابة الصحيحة: " + esc(q[2][0])}</b><p>${esc(q[3])}</p>
           <button type="button" class="btn qz-next" id="qzNext">${i + 1 < qs.length ? "السؤال التالي ‹" : "عرض النتيجة"}</button>`;
         ex.hidden = false;
-        $("qzScore").textContent = ar(right) + " / " + ar(qs.length);
         $("qzNext").addEventListener("click", () => { i++; if (i < qs.length) show(); else end(); window.scrollTo({ top: 0, behavior: "smooth" }); });
         setTimeout(() => ex.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
       }));
@@ -690,7 +689,7 @@
       if (rec) { best[cat] = pct; ls.set("mahajja-quiz-best", JSON.stringify(best)); }
       const msg = pct >= 90 ? "ممتاز! زادكم الله علمًا" : pct >= 70 ? "أحسنتم، بارك الله فيكم" : pct >= 50 ? "جيد، ومع المراجعة تزدادون" : "لا بأس، أعيدوا المحاولة لتتعلموا أكثر";
       box.innerHTML = `<div class="qz-end">
-        <div class="qz-ring"><b>${ar(right)}</b><small>من ${ar(qs.length)}</small></div>
+        <div class="qz-ring"><b>${ar(pct)}٪</b></div>
         <h2>${msg}</h2>
         <p>${rec && pct >= 50 ? "🎉 هذه أفضل نتيجة لكم في هذا القسم" : rec ? "نتيجتكم: " + ar(pct) + "٪" : "أفضل نتيجة سابقة لكم: " + ar(best[cat]) + "٪"}</p>
         <div class="qz-acts"><button type="button" class="btn" id="qzAgain">جولة جديدة</button><a class="btn ghost" href="#/quiz">اختيار قسم آخر</a></div>
