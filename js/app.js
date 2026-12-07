@@ -301,6 +301,7 @@
       <div class="mx-entry two">
         <a class="mx-card" href="#/adhkar"><span class="mx-card-ic">${ic("hadith")}</span><span><b>الأذكار</b><small>من كتاب حصن المسلم</small></span></a>
         <a class="mx-card rose" href="#/tasbih"><span class="mx-card-ic">${ic("sparkles")}</span><span><b>المسبحة</b><small>عدّاد حرّ بلا ذكر محدد</small></span></a>
+        <a class="mx-card qz-card" href="#/quiz"><span class="mx-card-ic">${ic("quiz")}</span><span><b>الأسئلة الدينية والتوعوية</b><small>القرآن · العلوم الشرعية · السيرة · الأخلاق · مكة والمدينة</small></span></a>
       </div>
       <h2 class="sec-title mt">محاور المشروع</h2>
       <div class="noor-rows">${axes.map((a, i) => `
@@ -1656,7 +1657,7 @@
     else if (area === "verify") html = viewVerify(params);
     else if (area === "plan") html = viewNotFound(); // المخطط السنوي قيد النقاش: يُعرض في لوحة الإدارة فقط
     else if (area === "noor") html = viewNoor();
-    else if (["mushaf", "adhkar", "tasbih"].includes(area)) html = window.MHX ? MHX.view(area, seg, params, mxHelpers()) : viewNotFound();
+    else if (["mushaf", "adhkar", "tasbih", "quiz"].includes(area)) html = window.MHX ? MHX.view(area, seg, params, mxHelpers()) : viewNotFound();
     else if (area === "courses") html = seg[1] ? viewCourseInfo(seg[1]) : viewStudentCourses();
     else if (area === "about") html = viewAbout();
     else if (area === "settings") html = viewSettings();
@@ -1696,7 +1697,7 @@
     trackView(area, seg);
     enhanceAudio($("#app"));
     markQuran($("#app"));
-    if (window.MHX && ["mushaf", "adhkar", "tasbih"].includes(area)) MHX.mount(area, seg, params, mxHelpers());
+    if (window.MHX && ["mushaf", "adhkar", "tasbih", "quiz"].includes(area)) MHX.mount(area, seg, params, mxHelpers());
     if (window.MHX && MHX.tilawat && $("#tlwBox")) MHX.tilawat($("#tlwBox"));
     enhanceQuiz();
     fillInstall();

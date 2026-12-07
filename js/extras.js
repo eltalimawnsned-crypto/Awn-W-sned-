@@ -1,4 +1,4 @@
-/* المصحف الشريف (ورش · قالون · حفص) · الأذكار من حصن المسلم · المسبحة
+/* المصحف الشريف (ورش · قالون · حفص) · الأذكار من حصن المسلم · المسبحة · الأسئلة الدينية
    النصوص تُحمَّل كما هي من ملفات المصادر (assets/quran · assets/adhkar) دون أي تعديل. */
 (function () {
   "use strict";
@@ -539,14 +539,24 @@
     el = document.getElementById("mxPlayer");
     const au = document.getElementById("mpAudio");
     document.getElementById("mpClose").addEventListener("click", () => { au.pause(); el.hidden = true; document.body.classList.remove("has-player"); });
-    au.addEventListener("ended", () => { if (PL && PL.s < 114) playSurah(PL.r, PL.ri, PL.s + 1); });
+    /* عند انتهاء السورة يتوقف الصوت ولا ينتقل إلى ما بعدها */
+    au.addEventListener("ended", () => { PL = null; markPlaying(); });
     au.addEventListener("error", () => { document.getElementById("mpErr").hidden = false; });
     au.addEventListener("playing", () => { document.getElementById("mpErr").hidden = true; markPlaying(); });
+    au.addEventListener("pause", markPlaying);
     return el;
   }
-  const markPlaying = () => document.querySelectorAll("[data-tl-s]").forEach((b) => b.classList.toggle("on", !!PL && +b.dataset.tlS === PL.s && b.dataset.tlR === PL.r));
+  const markPlaying = () => { const au = document.getElementById("mpAudio"); document.querySelectorAll("[data-tl-s]").forEach((b) => { const on = !!PL && +b.dataset.tlS === PL.s && b.dataset.tlR === PL.r; b.classList.toggle("on", on); const ico = b.querySelector(".tl-play svg"); if (ico) ico.innerHTML = on && au && !au.paused ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5.5v13l11-6.5z"/>'; }); };
+  /* تُحفظ البيانات بعد أول تحميل ليبدأ التشغيل مباشرة مع الضغطة (آيفون يمنع التشغيل بعد انتظار) */
+  const PC = {};
   async function playSurah(r, ri, s) {
-    const [rc, d] = await Promise.all([reciters(), quran(r)]);
+    const au0 = document.getElementById("mpAudio");
+    if (PL && au0 && PL.r === r && PL.ri === ri && PL.s === s) { // ضغطة على السورة الجارية: إيقاف مؤقت/استئناف
+      if (au0.paused) au0.play().catch(() => {}); else au0.pause();
+      return;
+    }
+    if (!PC.rc || !PC[r]) { const [a, b] = await Promise.all([reciters(), quran(r)]); PC.rc = a; PC[r] = b; }
+    const rc = PC.rc, d = PC[r];
     const rec = rc[r][ri] || rc[r][0];
     PL = { r, ri, s };
     const el = playerEl(), au = document.getElementById("mpAudio");
@@ -564,7 +574,7 @@
     box.innerHTML = loading;
     let rc, d;
     const r = riwaya();
-    try { [rc, d] = await Promise.all([reciters(), quran(r)]); } catch (e) { box.innerHTML = failed; return; }
+    try { [rc, d] = await Promise.all([reciters(), quran(r)]); PC.rc = rc; PC[r] = d; } catch (e) { box.innerHTML = failed; return; }
     let ri = Math.min(+ls.get(recKey(r), 0) || 0, rc[r].length - 1);
     box.innerHTML = `<div class="mx tlw">
       <div class="mx-seg" role="radiogroup" aria-label="اختيار الرواية">${Object.keys(RW).map((k) => `<button type="button" role="radio" aria-checked="${k === r}" class="${k === r ? "on" : ""}" data-tl-rw="${k}"><b>${RW_SHORT[k]}</b><small>${RW[k].replace(RW_SHORT[k] + " ", "")}</small></button>`).join("")}</div>
@@ -586,6 +596,7 @@
     const b = document.getElementById("mxListen");
     if (!b || b.dataset.bound) return;
     b.dataset.bound = "1";
+    const r0 = riwaya(); Promise.all([reciters(), quran(r0)]).then(([a, q]) => { PC.rc = a; PC[r0] = q; }).catch(() => {});
     b.addEventListener("click", async () => {
       const r = riwaya();
       let s = 1;
@@ -598,6 +609,95 @@
     });
   }
 
+
+  /* ================= الأسئلة الدينية والتوعوية ================= */
+  /* في الملف: الخيار الأول هو الصحيح دائمًا، وتُخلط الخيارات عند العرض */
+  const quizData = () => load("assets/quiz/questions.json");
+  const QN = 10; // عدد أسئلة الجولة
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const qzBest = () => ls.json("mahajja-quiz-best", {});
+  function quizIndex(h) {
+    return `
+    ${h.pageHead("الأسئلة الدينية والتوعوية", "اختبروا معلوماتكم: اختاروا الإجابة، وسيظهر لكم الصواب مع توضيح مختصر.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["الأسئلة الدينية"]])}
+    <section class="wrap section narrow mx qz">
+      <div id="qzBox">${loading}</div>
+    </section>`;
+  }
+  async function mountQuizIndex(h) {
+    const box = document.getElementById("qzBox");
+    let d;
+    try { d = await quizData(); } catch (e) { box.innerHTML = failed; return; }
+    if (!document.body.contains(box)) return;
+    const best = qzBest();
+    const n = (id) => d.q.filter((x) => id === "all" || x[0] === id).length;
+    const card = (id, name, icon, cls) => `<a class="qz-cat${cls ? " " + cls : ""}" href="#/quiz/${id}"><span class="mx-card-ic">${h.ic(icon) || ""}</span><span><b>${esc(name)}</b><small>${ar(n(id))} سؤالًا${best[id] != null ? " · أفضل نتيجة " + ar(best[id]) + "٪" : ""}</small></span><i>‹</i></a>`;
+    box.innerHTML = card("all", "أسئلة منوّعة من كل الأقسام", "sparkles", "all") + d.cats.map((c) => card(c.id, c.name, c.icon)).join("");
+  }
+  function quizPlay(h, cat) {
+    return `
+    <section class="wrap section narrow mx qz">
+      <div class="mx-bar">${back("#/quiz", "الأسئلة الدينية")}<b class="mx-bar-t" id="qzTitle">…</b><span class="qz-score" id="qzScore"></span></div>
+      <div class="qz-prog"><i id="qzProg"></i></div>
+      <div id="qzBox">${loading}</div>
+    </section>`;
+  }
+  async function mountQuizPlay(h, cat) {
+    const box = document.getElementById("qzBox");
+    let d;
+    try { d = await quizData(); } catch (e) { box.innerHTML = failed; return; }
+    if (!document.body.contains(box)) return;
+    const c = d.cats.find((x) => x.id === cat);
+    const pool = d.q.filter((x) => cat === "all" || x[0] === cat);
+    if (!pool.length) { box.innerHTML = failed; return; }
+    document.getElementById("qzTitle").textContent = c ? c.name : "أسئلة منوّعة";
+    document.title = (c ? c.name : "أسئلة منوّعة") + " — الأسئلة الدينية";
+    let qs, i, right;
+    const $ = (id) => document.getElementById(id);
+    const start = () => { qs = shuffle(pool).slice(0, QN); i = 0; right = 0; show(); };
+    const bar = () => { $("qzProg").style.width = (100 * i / qs.length) + "%"; $("qzScore").textContent = ar(right) + " / " + ar(qs.length); };
+    function show() {
+      bar();
+      const q = qs[i];
+      const opts = shuffle(q[2].map((t, k) => [t, k === 0]));
+      box.innerHTML = `
+        <p class="qz-n">السؤال ${ar(i + 1)} من ${ar(qs.length)}</p>
+        <h2 class="qz-q">${esc(q[1])}</h2>
+        <div class="qz-opts">${opts.map((o, k) => `<button type="button" class="qz-opt" data-ok="${o[1] ? 1 : 0}"><span class="qz-l">${"أبجد"[k]}</span><span>${esc(o[0])}</span></button>`).join("")}</div>
+        <div class="qz-exp" id="qzExp" hidden></div>`;
+      box.querySelectorAll(".qz-opt").forEach((b) => b.addEventListener("click", () => {
+        if (box.querySelector(".qz-opts.done")) return;
+        const ok = b.dataset.ok === "1";
+        if (ok) right++;
+        box.querySelector(".qz-opts").classList.add("done");
+        box.querySelectorAll(".qz-opt").forEach((x) => { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("ok"); });
+        if (!ok) b.classList.add("bad");
+        if (navigator.vibrate) navigator.vibrate(ok ? 15 : [30, 60, 30]);
+        const ex = $("qzExp");
+        ex.innerHTML = `<b class="${ok ? "ok" : "bad"}">${ok ? "✓ إجابة صحيحة، بارك الله فيكم" : "✗ الإجابة الصحيحة: " + esc(q[2][0])}</b><p>${esc(q[3])}</p>
+          <button type="button" class="btn qz-next" id="qzNext">${i + 1 < qs.length ? "السؤال التالي ‹" : "عرض النتيجة"}</button>`;
+        ex.hidden = false;
+        $("qzScore").textContent = ar(right) + " / " + ar(qs.length);
+        $("qzNext").addEventListener("click", () => { i++; if (i < qs.length) show(); else end(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+        setTimeout(() => ex.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+      }));
+    }
+    function end() {
+      bar();
+      const pct = Math.round(100 * right / qs.length);
+      const best = qzBest(); const rec = best[cat] == null || pct > best[cat];
+      if (rec) { best[cat] = pct; ls.set("mahajja-quiz-best", JSON.stringify(best)); }
+      const msg = pct >= 90 ? "ممتاز! زادكم الله علمًا" : pct >= 70 ? "أحسنتم، بارك الله فيكم" : pct >= 50 ? "جيد، ومع المراجعة تزدادون" : "لا بأس، أعيدوا المحاولة لتتعلموا أكثر";
+      box.innerHTML = `<div class="qz-end">
+        <div class="qz-ring"><b>${ar(right)}</b><small>من ${ar(qs.length)}</small></div>
+        <h2>${msg}</h2>
+        <p>${rec && pct >= 50 ? "🎉 هذه أفضل نتيجة لكم في هذا القسم" : rec ? "نتيجتكم: " + ar(pct) + "٪" : "أفضل نتيجة سابقة لكم: " + ar(best[cat]) + "٪"}</p>
+        <div class="qz-acts"><button type="button" class="btn" id="qzAgain">جولة جديدة</button><a class="btn ghost" href="#/quiz">اختيار قسم آخر</a></div>
+      </div>`;
+      $("qzAgain").addEventListener("click", start);
+    }
+    start();
+  }
+
   /* ================= الربط مع التطبيق ================= */
   window.MHX = {
     tilawat,
@@ -605,6 +705,7 @@
       if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, ["j", "h", "p"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]));
       if (area === "adhkar") return !seg[1] ? adhkarIndex(h) : adhkarCat(h, Number(seg[1]));
       if (area === "tasbih") return tasbih(h, seg[1] === "adhkar");
+      if (area === "quiz") return !seg[1] ? quizIndex(h) : quizPlay(h, seg[1]);
       return null;
     },
     mount(area, seg, params, h) {
@@ -615,6 +716,7 @@
       }
       if (area === "adhkar") return !seg[1] ? mountAdhkarIndex(h) : mountAdhkarCat(h, Number(seg[1]));
       if (area === "tasbih") return mountTasbih(seg[1] === "adhkar");
+      if (area === "quiz") return !seg[1] ? mountQuizIndex(h) : mountQuizPlay(h, seg[1]);
     },
   };
 })();

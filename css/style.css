@@ -2678,3 +2678,61 @@ body.has-player .app-main, body.has-player #app { padding-bottom: 120px; }
 :root[data-theme="dark"] .mx-player { background: var(--surface); border-color: var(--line); }
 :root[data-theme="dark"] .mp-t b, :root[data-theme="dark"] .mp-t small, :root[data-theme="dark"] .tl-lbl { color: var(--ink); }
 :root[data-theme="dark"] .tl-play, :root[data-theme="dark"] .mp-x { background: var(--surface-2); color: var(--ink); }
+
+/* ===== الأسئلة الدينية والتوعوية ===== */
+.mx-entry.two .qz-card { grid-column: 1 / -1; }
+.mx-card.qz-card .mx-card-ic { background: #2F6B5E; }
+.qz-cat { display: flex; align-items: center; gap: 12px; padding: 13px 14px; margin-bottom: 10px; border-radius: 16px; background: #fff; border: 1.5px solid #E3E1EC; color: var(--navy); text-decoration: none; }
+.qz-cat b { display: block; font-size: 1.02rem; color: var(--navy); }
+.qz-cat small { display: block; font-size: .82rem; color: #3A3D4D; margin-top: 2px; }
+.qz-cat:hover, .qz-cat:hover b, .qz-cat:hover small { text-decoration: none; }
+.qz-cat i { margin-inline-start: auto; font-style: normal; font-size: 1.5rem; color: var(--navy); }
+.qz-cat.all { background: linear-gradient(135deg, #29254A, #3B3566); border: 0; }
+.qz-cat.all b, .qz-cat.all small, .qz-cat.all i { color: #fff; }
+.qz-cat.all .mx-card-ic { background: rgba(255,255,255,.16); }
+.qz-score { font-weight: 700; color: var(--navy); font-size: .95rem; white-space: nowrap; }
+.qz-prog { height: 6px; border-radius: 6px; background: #EEEDF5; overflow: hidden; margin: 4px 0 16px; }
+.qz-prog i { display: block; height: 100%; width: 0; background: #2F6B5E; border-radius: 6px; transition: width .3s; }
+.qz-n { margin: 0 0 6px; font-size: .85rem; color: #3A3D4D; font-weight: 600; }
+.qz-q { margin: 0 0 16px; font-size: 1.25rem; line-height: 1.8; color: #14121F; }
+.qz-opts { display: grid; gap: 10px; }
+.qz-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 13px 14px; border-radius: 14px; border: 1.5px solid #E3E1EC; background: #fff; font: inherit; font-size: 1.02rem; color: #14121F; cursor: pointer; line-height: 1.6; -webkit-tap-highlight-color: transparent; }
+.qz-opt:active { transform: scale(.99); }
+.qz-l { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #EEEDF5; color: var(--navy); font-weight: 700; }
+.qz-opt.ok { border-color: #2F8A5B; background: #E9F6EF; }
+.qz-opt.ok .qz-l { background: #2F8A5B; color: #fff; }
+.qz-opt.bad { border-color: #B3404A; background: #FBECEE; }
+.qz-opt.bad .qz-l { background: #B3404A; color: #fff; }
+.qz-opts.done .qz-opt:not(.ok):not(.bad) { opacity: .6; }
+.qz-opt:disabled { cursor: default; color: #14121F; }
+.qz-exp { margin-top: 14px; padding: 14px; border-radius: 14px; background: #F4F6F9; border-inline-start: 4px solid #2F6B5E; }
+.qz-exp b { display: block; margin-bottom: 4px; }
+.qz-exp b.ok { color: #23704A; }
+.qz-exp b.bad { color: #9E3540; }
+.qz-exp p { margin: 0 0 12px; line-height: 1.9; color: #14121F; }
+.qz-next { width: 100%; }
+.qz-end { text-align: center; padding: 10px 0; }
+.qz-ring { width: 140px; height: 140px; margin: 6px auto 14px; border-radius: 50%; border: 9px solid #2F6B5E; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.qz-ring b { font-size: 2.6rem; line-height: 1; color: var(--navy); }
+.qz-ring small { color: #3A3D4D; font-weight: 600; }
+.qz-end h2 { margin: 0 0 6px; color: var(--navy); }
+.qz-end p { color: #3A3D4D; margin: 0 0 16px; }
+.qz-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+:root[data-theme="dark"] .qz-cat:not(.all), :root[data-theme="dark"] .qz-opt { background: var(--surface); border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .qz-cat:not(.all) b, :root[data-theme="dark"] .qz-cat:not(.all) i, :root[data-theme="dark"] .qz-q, :root[data-theme="dark"] .qz-score, :root[data-theme="dark"] .qz-exp p, :root[data-theme="dark"] .qz-ring b, :root[data-theme="dark"] .qz-end h2, :root[data-theme="dark"] .qz-opt:disabled { color: var(--ink); }
+:root[data-theme="dark"] .qz-cat small, :root[data-theme="dark"] .qz-n, :root[data-theme="dark"] .qz-end p, :root[data-theme="dark"] .qz-ring small { color: var(--muted); }
+:root[data-theme="dark"] .qz-exp, :root[data-theme="dark"] .qz-prog, :root[data-theme="dark"] .qz-l { background: var(--surface-2); color: var(--ink); }
+:root[data-theme="dark"] .qz-opt.ok { background: rgba(47,138,91,.18); border-color: #3FA672; }
+:root[data-theme="dark"] .qz-opt.bad { background: rgba(179,64,74,.18); border-color: #C95660; }
+:root[data-theme="dark"] .qz-exp b.ok { color: #6FCB98; }
+:root[data-theme="dark"] .qz-exp b.bad { color: #E58891; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-cat:not(.all), :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-opt { background: var(--surface); border-color: var(--line); color: var(--ink); }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-cat:not(.all) b, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-cat:not(.all) i, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-q, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-score, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-exp p, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-ring b, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-end h2, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-opt:disabled { color: var(--ink); }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-cat small, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-n, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-end p, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-ring small { color: var(--muted); }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-exp, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-prog, :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-l { background: var(--surface-2); color: var(--ink); }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-opt.ok { background: rgba(47,138,91,.18); border-color: #3FA672; }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-opt.bad { background: rgba(179,64,74,.18); border-color: #C95660; }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-exp b.ok { color: #6FCB98; }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-exp b.bad { color: #E58891; }
+}
