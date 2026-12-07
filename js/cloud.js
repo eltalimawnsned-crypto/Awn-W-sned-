@@ -706,7 +706,7 @@
   const whenReady = (fn) => {
     const app = document.getElementById("app");
     if (app && !app.innerHTML.trim()) app.innerHTML = '<div class="wrap" style="padding:60px 16px;text-align:center"><p class="muted">جارٍ التحميل…</p></div>';
-    const done = () => { const s = document.getElementById("splash"); if (s) { s.className = "gone"; setTimeout(() => s.remove(), 500); } };
+    const done = () => { const wait = Math.max(0, 1600 - (Date.now() - (window.MH_SPLASH_T || 0))); setTimeout(() => { const s = document.getElementById("splash"); if (s) { s.className = "gone"; setTimeout(() => s.remove(), 600); } }, wait); };
     ready.then(() => { fn(); done(); }, () => { fn(); done(); });
   };
 
