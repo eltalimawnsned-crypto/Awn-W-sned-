@@ -184,7 +184,7 @@
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("library")}</span>
           <h2>${esc(h.libTitle || "مكتبة الطالب")}</h2>
-          <p class="lib-slogan">«${esc(h.libSlogan || "ادخل واحصل على كتابك")}»</p>
+          <p class="lib-slogan">«${esc(h.libSlogan || "مفتاحُك إلى الكتب والمتون المعتمدة")}»</p>
           <a class="btn sm lib-go" href="#/library">استكشف المكتبة ←</a>
         </div>
       </div>
@@ -196,7 +196,7 @@
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("cap")}</span>
           <h2>${esc(h.spaceTitle || "مجالس العلم")}</h2>
-          <p class="lib-slogan">«${esc(h.spaceSlogan || "دروس وسلاسل علمية مفتوحة للجميع")}»</p>
+          <p class="lib-slogan">«${esc(h.spaceSlogan || "مجالسٌ تُحيي طلب العلم وتُقرّبُه")}»</p>
           <a class="btn sm lib-go" href="#/space">تصفّح فضاء الطلاب ←</a>
         </div>
       </div>
