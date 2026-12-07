@@ -2613,3 +2613,17 @@ body.app-ui[data-area="home"] .site-footer .foot-bottom { margin-top: 8px !impor
 .app-ui .topic-card.mushaf-tc b { color: #fff !important; }
 .app-ui .topic-card.mushaf-tc small { color: #F3E3E5 !important; }
 .app-ui .topic-card.mushaf-tc .topic-ic { background: rgba(255,255,255,.16) !important; color: #fff !important; }
+/* ألوان التجويد */
+.mx-tj { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #D9D7E4; background: #fff; border-radius: 10px; height: 38px; padding: 0 8px; font: inherit; font-size: .85rem; font-weight: 700; color: var(--navy); cursor: pointer; white-space: nowrap; }
+.mx-tj svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.mx-tj.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.mx-legend { margin: 6px 0 4px; padding: 8px 10px; background: #F4F6F9; border-radius: 12px; }
+.mx-legend[hidden] { display: none; }
+.mx-lg-chips { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.mx-lg-chips span { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 600; color: #14121F; }
+.mx-lg-chips i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.mx-legend small { display: block; margin-top: 6px; font-size: .74rem; color: #3A3D4D; line-height: 1.6; }
+:root[data-theme="dark"] .mx-tj { background: var(--surface); border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .mx-legend { background: var(--surface-2); }
+:root[data-theme="dark"] .mx-lg-chips span, :root[data-theme="dark"] .mx-legend small { color: var(--ink); }
+@media (max-width: 380px) { .mx-tj span { display: none; } }

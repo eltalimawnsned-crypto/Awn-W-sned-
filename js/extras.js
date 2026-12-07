@@ -75,9 +75,11 @@
       <div class="mx-bar">
         ${back("#/mushaf", "الفهرس")}
         <b class="mx-bar-t" id="mxTitle">${kind === "j" ? "الجزء " + ar(n) : kind === "h" ? "الحزب " + ar(n) : "…"}</b>
+        <button type="button" class="mx-tj${ls.get("mahajja-tajweed", "") === "1" ? " on" : ""}" id="mxTj" aria-pressed="${ls.get("mahajja-tajweed", "") === "1"}" title="ألوان التجويد"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="2.2" fill="#D9453E" stroke="none"/><circle cx="14" cy="7" r="2.2" fill="#3FA866" stroke="none"/><circle cx="17" cy="12.5" r="2.2" fill="#3B85C2" stroke="none"/><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.7-.9 1.4-1.8-.4-1.1.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/></svg><span>تجويد</span></button>
         <span class="mx-size"><button type="button" data-mx-size="-1" aria-label="تصغير الخط" title="تصغير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h7M6 8.5 9.5 12 6 15.5M22 12h-7M18 8.5 14.5 12 18 15.5"/></svg></button><button type="button" data-mx-size="1" aria-label="تكبير الخط" title="تكبير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 12H2M5.5 8.5 2 12l3.5 3.5M14.5 12H22M18.5 8.5 22 12l-3.5 3.5"/></svg></button></span>
       </div>
       <div class="mx-rwline">رواية ${RW[r]} · <a href="#/mushaf">تغيير الرواية</a></div>
+      <div class="mx-legend" id="mxLegend" hidden></div>
       <div class="mx-page" id="mxPage">${loading}</div>
       <nav class="mx-pn" id="mxPN"></nav>
     </section>`;
@@ -102,12 +104,14 @@
     const D = defs.querySelector("defs");
     const have = new Set();
     const words = new Map();
-    const word = (txt) => {
-      let out = words.get(txt);
+    const word = (txt, colors) => {
+      const key = colors ? txt + "|" + colors.join(",") : txt;
+      let out = words.get(key);
       if (out) return out;
       const b = new hb.Buffer();
       b.addText(txt);
       b.guessSegmentProperties();
+      if (colors && b.setClusterLevel) b.setClusterLevel(hb.ClusterLevel.CHARACTERS);
       hb.shape(font, b);
       const inf = b.getGlyphInfos(), pos = b.getGlyphPositions();
       let x = 0, uses = "", add = "";
@@ -115,34 +119,95 @@
         const g = inf[i].codepoint, p = pos[i];
         const id = "q" + r + g;
         if (!have.has(id)) { have.add(id); const path = font.glyphToPath(g); if (path) add += `<path id="${id}" d="${path}"/>`; }
-        if (have.has(id)) uses += `<use href="#${id}" x="${x + p.xOffset}" y="${p.yOffset}"/>`;
+        const col = colors && colors[inf[i].cluster];
+        if (have.has(id)) uses += `<use href="#${id}" x="${x + p.xOffset}" y="${p.yOffset}"${col ? ` fill="${col}"` : ""}/>`;
         x += p.xAdvance;
       }
       if (b.destroy) b.destroy();
       if (add) D.insertAdjacentHTML("beforeend", add);
       out = `<svg class="qw" viewBox="0 ${-asc} ${x} ${asc - desc}" style="width:${(x / upem).toFixed(3)}em;height:${H.toFixed(3)}em" aria-hidden="true"><g transform="scale(1,-1)">${uses}</g></svg>`;
-      words.set(txt, out);
+      words.set(key, out);
       return out;
     };
-    const line = (txt) => txt.split(/[ \u00a0]+/).filter(Boolean).map(word).join(" ");
+    /* colorOf(رقم الكلمة، موضعها في الآية، نصها) ← مصفوفة ألوان لكل حرف أو null */
+    const line = (txt, colorOf) => {
+      const out = []; const re = /[^ \u00a0]+/g; let m, wi = 0;
+      while ((m = re.exec(txt))) out.push(word(m[0], colorOf ? colorOf(wi++, m.index, m[0]) : null));
+      return out.join(" ");
+    };
     return { line };
   })().catch((e) => { delete shapers[r]; throw e; }));
   let SH = null; // المُشكِّل الجاهز للرواية الحالية (أو null فيُعرض النص بالخط مباشرة)
-  const qtxt = (t) => (SH ? SH.line(t) : esc(t));
+  /* ألوان التجويد: حفص (كل الأحكام) · ورش وقالون (علامات مصحف المجمع الملوّنة) */
+  let TJ = null;
+  const tjLegend = () => (TJ = TJ || {}, TJ.legend || (TJ.legend = load("assets/quran/tajweed/legend.json")));
+  async function loadTajweed(r, surahs) {
+    const legend = await tjLegend();
+    const col = {}; legend[r].forEach((x, i) => { col[r === "hafs" ? i : x[0]] = x[2]; });
+    if (r === "hafs") {
+      const per = {};
+      await Promise.all(surahs.map(async (s) => { per[s] = await load("assets/quran/tajweed/hafs/" + String(s).padStart(3, "0") + ".json"); }));
+      return { r, legend: legend[r], col, per };
+    }
+    return { r, legend: legend[r], col, rules: await load("assets/quran/tajweed/" + r + ".json") };
+  }
+  let TJA = null; // بيانات التجويد المحمّلة للعرض الحالي
+  const isLetter = (c) => /\p{Lo}/u.test(c);
+  const colorFn = (s, a) => {
+    if (!TJA) return null;
+    if (TJA.r === "hafs") {
+      const fl = TJA.per[s] && TJA.per[s][a - 1];
+      if (!fl || !fl.length) return null;
+      return (wi, off, w) => {
+        let c = null;
+        for (let k = 0; k < fl.length; k += 3) {
+          const st = fl[k], en = fl[k + 1];
+          if (en <= off || st >= off + w.length) continue;
+          c = c || new Array(w.length).fill(0);
+          for (let i = Math.max(st, off); i < Math.min(en, off + w.length); i++) c[i - off] = TJA.col[fl[k + 2]];
+        }
+        return c;
+      };
+    }
+    const ay = TJA.rules[s] && TJA.rules[s][a];
+    if (!ay) return null;
+    return (wi, off, w) => {
+      const rs = ay[wi]; if (!rs) return null;
+      const c = new Array(w.length).fill(0); let li = -1;
+      for (let i = 0; i < w.length; i++) {
+        if (isLetter(w[i])) li++;
+        for (const [code, f, l] of rs) if (f < 0 || (li >= f && li <= l)) c[i] = TJA.col[code];
+      }
+      return c;
+    };
+  };
+  const qtxt = (t, s, a) => (SH ? SH.line(t, s ? colorFn(s, a) : null) : esc(t));
 
   const surahHead = (d, si, r) => {
     const name = d.s[si - 1][0];
     const bas = si !== 9 && !(r === "hafs" && si === 1);
     return `<header class="mx-sh"><span>سورة ${esc(name)}</span></header>${bas ? `<p class="mx-bas" aria-label="${esc(d.b)}">${qtxt(d.b)}</p>` : ""}`;
   };
-  const ayat = (d, si, from, to) => d.s[si - 1][1].slice(from - 1, to).map((t, k) => `<span class="mx-a" id="a${si}-${from + k}" data-s="${si}" data-a="${from + k}" aria-label="${esc(t)}">${qtxt(t)}</span> `).join("");
+  const ayat = (d, si, from, to) => d.s[si - 1][1].slice(from - 1, to).map((t, k) => `<span class="mx-a" id="a${si}-${from + k}" data-s="${si}" data-a="${from + k}" aria-label="${esc(t)}">${qtxt(t, si, from + k)}</span> `).join("");
   async function mountMushafRead(h, kind, n, params) {
     const r = riwaya();
     const page = document.getElementById("mxPage");
     let d;
     try { d = await quran(r); } catch (e) { page.innerHTML = failed; return; }
     try { SH = await shaper(r); } catch (e) { SH = null; }
+    /* السور المعروضة (لتحميل بيانات التجويد) */
+    const Lh = kind === "h" ? d.h || [] : d.j;
+    const range = kind === "s" ? [n] : (() => { const st = Lh[n - 1], en = Lh[n] || [114, 1]; const out = []; if (st) for (let x = st[0]; x <= en[0] && x <= 114; x++) out.push(x); return out; })();
+    TJA = null;
+    const tjOn = ls.get("mahajja-tajweed", "") === "1" && !!SH;
+    if (tjOn) { try { TJA = await loadTajweed(r, range); } catch (e) { TJA = null; } }
     if (!document.body.contains(page)) return;
+    const lg = document.getElementById("mxLegend");
+    if (lg) {
+      lg.hidden = !TJA;
+      if (TJA) lg.innerHTML = `<div class="mx-lg-chips">${TJA.legend.filter((x, i, arr) => arr.findIndex((y) => y[2] === x[2]) === i || r !== "hafs").map((x) => `<span><i style="background:${x[2]}"></i>${esc(r === "hafs" ? hafsName(x, TJA.legend) : x[1])}</span>`).join("")}</div>
+        <small>${r === "hafs" ? "تلوين آلي مساعد على التعلّم لأحكام رواية حفص، وليس بديلًا عن التلقّي من المعلّم." : "الألوان من علامات مصحف مجمع الملك فهد لرواية " + RW_SHORT[r] + "، وتبيّن مواضع الخلاف مع رواية حفص وأحكامًا خاصة بالرواية."}</small>`;
+    }
     page.classList.toggle("hbr", !!SH);
     const pn = document.getElementById("mxPN");
     let html = "";
@@ -170,7 +235,8 @@
     applySize();
     /* الانتقال إلى آخر آية مقروءة */
     const ta = params && Number(params.get("a"));
-    if (ta > 1) { const el = page.querySelector(`[data-a="${ta}"]`); if (el) setTimeout(() => { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); }, 60); }
+    const ts = params && Number(params.get("s"));
+    if (ta > 1) { const el = page.querySelector(ts ? `[data-s="${ts}"][data-a="${ta}"]` : `[data-a="${ta}"]`); if (el) setTimeout(() => { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); }, 60); }
     /* حفظ موضع القراءة */
     if ("IntersectionObserver" in window) {
       let t;
@@ -184,7 +250,23 @@
       page.querySelectorAll(".mx-a").forEach((el) => io.observe(el));
     }
     if (kind === "s" && !(ta > 1)) ls.set("mahajja-mushaf-last", JSON.stringify({ r, s: n, a: 1 }));
+    /* زر ألوان التجويد: إعادة الرسم في المكان نفسه */
+    const tb = document.getElementById("mxTj");
+    if (tb && !tb.dataset.bound) {
+      tb.dataset.bound = "1";
+      tb.addEventListener("click", () => {
+        const on = ls.get("mahajja-tajweed", "") !== "1";
+        ls.set("mahajja-tajweed", on ? "1" : "0");
+        tb.classList.toggle("on", on); tb.setAttribute("aria-pressed", on);
+        const vis = [...page.querySelectorAll(".mx-a")].find((el) => el.getBoundingClientRect().bottom > 120);
+        page.innerHTML = loading;
+        mountMushafRead(h, kind, n, new URLSearchParams(vis ? "s=" + vis.dataset.s + "&a=" + vis.dataset.a : ""));
+      });
+    }
   }
+  /* أسماء مجمّعة لألوان حفص (اللون الواحد قد يجمع أكثر من حكم) */
+  const HAFS_GROUP = { "#B4B4B4": "ما لا يُلفظ وإدغام بلا غنّة", "#45BC73": "غنّة (إدغام بغنّة وإخفاء)", "#B98C2F": "مدّ طبيعي (حركتان)" };
+  const hafsName = (x) => HAFS_GROUP[x[2]] || x[1];
   const SIZES = [1.35, 1.55, 1.8, 2.05, 2.35, 2.7];
   function applySize() {
     const i = Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 3)));
