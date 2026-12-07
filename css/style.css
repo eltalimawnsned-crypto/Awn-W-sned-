@@ -2454,3 +2454,6 @@ body.app-ui[data-area="home"] .site-footer .foot-bottom { margin-top: 8px !impor
 .more-share .wa-share svg { width: 20px; height: 20px; }
 .share-row .wa-share, .more-share .wa-share { background: #556B2F !important; border-color: #556B2F !important; color: #fff !important; }
 .app-ui .home-grid > section { margin: 0 !important; } .app-ui .home-grid > section > .lib-feature { margin: 0 !important; height: 100%; box-sizing: border-box; }
+/* أيقونات المربعات: نقية بلا مربعات خلفية */
+.app-ui .home-grid .lib-feature .cover-img { width: 72px !important; height: 72px !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; object-fit: contain !important; }
+:root[data-theme="dark"] .app-ui .home-grid .lib-feature .cover-img { background: none !important; }
