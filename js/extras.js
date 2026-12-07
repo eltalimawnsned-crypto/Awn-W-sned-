@@ -617,7 +617,7 @@
   const qzBest = () => ls.json("mahajja-quiz-best", {});
   function quizIndex(h) {
     return `
-    ${h.pageHead("فوائد وأسئلة", "اختبروا معلوماتكم: اختاروا الإجابة، وسيظهر لكم الصواب مع توضيح مختصر.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["فوائد وأسئلة"]])}
+    ${h.pageHead("فوائد وأسئلة", "اختر إجابتك، واكتشف الفائدة.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["فوائد وأسئلة"]])}
     <section class="wrap section narrow mx qz">
       <div id="qzBox">${loading}</div>
     </section>`;
