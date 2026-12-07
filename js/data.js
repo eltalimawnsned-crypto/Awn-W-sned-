@@ -96,7 +96,7 @@ const NEW_TOPIC_AFTER = { anbiya: "seerah", adhkar: "aqeedah", fatawa: "fiqh" };
 
 /* مشروع «نور بيت المسلم» — مشروع تربوي مستقل داخل المنصة */
 const DEFAULT_NOOR = {
-  title: "نور بيت المسلم",
+  title: "زاد الأسرة المسلمة",
   slogan: "بيتٌ يضيئه الإيمان، وتزيّنه الأخلاق",
   mission: "بناء أسرة مسلمة واعية، تنشئ أبناءها على الإيمان والأخلاق، وتحصّنهم بالعلم والتربية الصالحة.",
   cover: "assets/library/family.jpg",

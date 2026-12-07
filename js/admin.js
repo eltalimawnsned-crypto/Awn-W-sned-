@@ -721,7 +721,7 @@
       <p class="muted small">الرئيسية فيها ثلاث بطاقات: المكتبة العلمية، وفضاء الطلاب، ومشروع «نور بيت المسلم». والأقسام العلمية وصورها تُدار من «الأقسام العلمية».</p>
       <form class="box form" id="homeForm">
         <h3>${ic("library")} قسم المكتبة العلمية</h3>
-        <label>العنوان<input name="libTitle" value="${esc(h.libTitle || "المكتبة العلمية المفتوحة")}"></label>
+        <label>العنوان<input name="libTitle" value="${esc(h.libTitle || "مكتبة الطالب")}"></label>
         <label>الشعار التعريفي<input name="libSlogan" value="${esc(h.libSlogan || "ادخل واحصل على كتابك")}"></label>
         <h3 class="mt">${ic("users")} التواصل مع الإدارة</h3>
         <label>رقم واتساب الإدارة (مع رمز الدولة، مثل 22233445566) — يظهر زر واتساب في صفحة الدورة و«حسابي»، ويختفي إن تُرك فارغًا<input name="whatsapp" dir="ltr" inputmode="tel" value="${esc(h.whatsapp || "")}" placeholder="222XXXXXXXX"></label>
@@ -738,7 +738,7 @@
         <label>الفوائد — فائدة في كل فقرة (افصل بينها بسطر فارغ). ويُكتب المصدر في سطر يبدأ بـ «—». تظهر في الرئيسية فائدة واحدة كل يوم بالتناوب، ولا يظهر القسم إن تُرك فارغًا.
           <textarea name="fawaid" rows="8" placeholder="قال رسول الله ﷺ: «...»&#10;— رواه البخاري&#10;&#10;فائدة ثانية...">${esc(((h.fawaid || []).map((x) => x.text + (x.src ? "\n— " + x.src : ""))).join("\n\n"))}</textarea></label>
         <h3 class="mt">${ic("cap")} قسم فضاء الطلاب</h3>
-        <label>العنوان<input name="spaceTitle" value="${esc(h.spaceTitle || "فضاء الطلاب")}"></label>
+        <label>العنوان<input name="spaceTitle" value="${esc(h.spaceTitle || "مجالس العلم")}"></label>
         <label>الشعار التعريفي<input name="spaceSlogan" value="${esc(h.spaceSlogan || "دروس وسلاسل علمية مفتوحة للجميع")}"></label>
         <h3 class="mt">${ic("home")} مشروع «نور بيت المسلم»</h3>
         <label>العنوان<input name="noorTitle" value="${esc((state.noor || DEFAULT_NOOR).title)}"></label>

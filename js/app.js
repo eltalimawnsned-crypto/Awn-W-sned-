@@ -183,7 +183,7 @@
         ${coverImg(MH.fromRoot(h.libCover || "assets/illus/library.png"))}
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("library")}</span>
-          <h2>${esc(h.libTitle || "المكتبة العلمية المفتوحة")}</h2>
+          <h2>${esc(h.libTitle || "مكتبة الطالب")}</h2>
           <p class="lib-slogan">«${esc(h.libSlogan || "ادخل واحصل على كتابك")}»</p>
           <a class="btn sm lib-go" href="#/library">استكشف المكتبة ←</a>
         </div>
@@ -195,7 +195,7 @@
         ${coverImg(MH.fromRoot(h.spaceCover || "assets/illus/space.png"))}
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("cap")}</span>
-          <h2>${esc(h.spaceTitle || "فضاء الطلاب")}</h2>
+          <h2>${esc(h.spaceTitle || "مجالس العلم")}</h2>
           <p class="lib-slogan">«${esc(h.spaceSlogan || "دروس وسلاسل علمية مفتوحة للجميع")}»</p>
           <a class="btn sm lib-go" href="#/space">تصفّح فضاء الطلاب ←</a>
         </div>
@@ -219,7 +219,7 @@
         ${coverImg(MH.fromRoot(h.supportCover || "assets/illus/support.png"))}
         <div class="lib-feature-body">
           <span class="topic-ic" aria-hidden="true">${ic("heart")}</span>
-          <h2>ادعم المعهد</h2>
+          <h2>ساهم معنا</h2>
           <p class="lib-slogan">«معًا نبني.. وبعطائكم نستمر»</p>
           <a class="btn sm lib-go" href="#/support">ساهم الآن ←</a>
         </div>
