@@ -266,7 +266,7 @@
     const waNum = String(h.supportWa || "49434669").replace(/\D/g, "");
     const wa = (msg) => `https://wa.me/222${waNum}?text=${encodeURIComponent(msg)}`;
     return `
-    ${pageHead("ادعم المعهد", "معًا نبني.. وبعطائكم نستمر", [["الرئيسية", "#/"], ["ادعم المعهد"]])}
+    ${pageHead("ساهم معنا", "معًا نبني.. وبعطائكم نستمر", [["الرئيسية", "#/"], ["ساهم معنا"]])}
     <section class="wrap section narrow support">
       <p class="sup-lead">كل مساهمة، مهما كانت، تصنع فرقًا في استمرار رسالة المعهد التعليمية.</p>
       <div class="sup-num">
@@ -340,7 +340,7 @@
     };
     const catObj = cat !== "all" ? catOf(cat) : null;
     return `
-    ${pageHead("المكتبة العلمية المفتوحة", "«ادخل واحصل على كتابك» — كتب علمية مجانية تفتحها وتنزّلها دون تسجيل.", [["الرئيسية", "#/"], ["المكتبة العلمية", catObj || q ? "#/library" : null], ...(catObj ? [[catObj.name]] : q ? [["نتائج البحث"]] : [])], "المكتبة العلمية — منصة المحجة البيضاء")}
+    ${pageHead("مكتبة الطالب", "«مفتاحُك إلى الكتب والمتون المعتمدة» — كتب علمية مجانية تفتحها وتنزّلها دون تسجيل.", [["الرئيسية", "#/"], ["مكتبة الطالب", catObj || q ? "#/library" : null], ...(catObj ? [[catObj.name]] : q ? [["نتائج البحث"]] : [])], "المكتبة العلمية — منصة المحجة البيضاء")}
     <section class="wrap section">
       <form class="search" id="libSearch" role="search">
         <input type="search" name="q" placeholder="ابحث عن كتاب أو مؤلف…" value="${esc(q)}" aria-label="بحث في المكتبة">
@@ -368,8 +368,8 @@
       media = `<div class="audio-box"><div class="disc">📖</div><div><strong>${esc(it.title)}</strong><small>بصوت القارئ ${esc(it.author)}</small>${EMBED_OK ? `<audio controls preload="none" src="${esc(it.src)}"></audio>` : `<a class="btn sm" href="${esc(it.src)}" target="_blank" rel="noopener">▶ استماع للتلاوة</a>`}</div></div>`;
     return `
     ${pageHead(it.title, it.desc, av
-      ? [["الرئيسية", "#/"], ["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [it.title]]
-      : [["الرئيسية", "#/"], ["المكتبة العلمية", "#/library"], [cat.name, "#/library?cat=" + cat.id], [it.title]], it.title,
+      ? [["الرئيسية", "#/"], ["مجالس العلم", "#/space"], [cat.name, "#/space/" + cat.id], [it.title]]
+      : [["الرئيسية", "#/"], ["مكتبة الطالب", "#/library"], [cat.name, "#/library?cat=" + cat.id], [it.title]], it.title,
       { k: "item:" + it.id, href: (av ? "#/space/item/" : "#/library/item/") + it.id, title: it.title, sub: it.author || cat.name, kind: it.type })}
     <section class="wrap section detail">
       <div class="detail-main">
@@ -438,7 +438,7 @@
     const gid = params && params.get("g");
     if (gid) setTimeout(() => { const el = document.getElementById("grp-" + gid); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
     return `
-    ${pageHead("فضاء الطلاب", "دروس وسلاسل علمية مفتوحة للجميع، مرتبة حسب الأقسام.", [["الرئيسية", "#/"], ["فضاء الطلاب", q ? "#/space" : null], ...(q ? [["نتائج البحث"]] : [])], "فضاء الطلاب — منصة المحجة البيضاء")}
+    ${pageHead("مجالس العلم", "دروس وسلاسل علمية مفتوحة للجميع، مرتبة حسب الأقسام.", [["الرئيسية", "#/"], ["مجالس العلم", q ? "#/space" : null], ...(q ? [["نتائج البحث"]] : [])], "فضاء الطلاب — منصة المحجة البيضاء")}
     <section class="wrap section">
       <form class="search" id="spaceSearch" role="search">
         <input type="search" name="q" value="${esc(q)}" placeholder="ابحث عن متن أو سلسلة أو حلقة أو مقال…" aria-label="بحث في فضاء الطلاب">
@@ -468,7 +468,7 @@
     const block = (title, list) => (list.length ? `<h2 class="sec-title">${title} <small class="muted">(${arNum(list.length)})</small></h2><div class="row-list mb">${list.map(libCard).join("")}</div>` : "");
     const subObj = subs.find((x) => x.id === sub);
     return `
-    ${pageHead(subObj ? subObj.name : t.name, subObj ? t.name : t.desc, [["الرئيسية", "#/"], ["فضاء الطلاب", "#/space"], [t.name, sub ? "#/space/" + t.id : null], ...(subObj ? [[subObj.name]] : [])], (subObj ? subObj.name : t.name) + " — منصة المحجة البيضاء")}
+    ${pageHead(subObj ? subObj.name : t.name, subObj ? t.name : t.desc, [["الرئيسية", "#/"], ["مجالس العلم", "#/space"], [t.name, sub ? "#/space/" + t.id : null], ...(subObj ? [[subObj.name]] : [])], (subObj ? subObj.name : t.name) + " — منصة المحجة البيضاء")}
     <section class="wrap section">
       ${subs.length ? `<nav class="chips sub-chips mb" aria-label="أبواب القسم">
         <a class="chip ${sub ? "" : "on"}" href="#/space/${esc(t.id)}">الكل</a>
@@ -515,7 +515,7 @@
     const cat = catOf(s.cat);
     const pls = playlistsOf(s.id);
     return `
-    ${pageHead(s.name, s.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name]], s.name, { k: "series:" + s.id, href: "#/series/" + s.id, title: s.name, sub: cat.name, kind: "series" })}
+    ${pageHead(s.name, s.desc, [["مجالس العلم", "#/space"], [cat.name, "#/space/" + cat.id], [s.name]], s.name, { k: "series:" + s.id, href: "#/series/" + s.id, title: s.name, sub: cat.name, kind: "series" })}
     <section class="wrap section detail">
       <div class="detail-main">
         <h2 class="sec-title">قوائم التشغيل</h2>
@@ -554,7 +554,7 @@
     const enrolled = u && u.enrolled[c.id];
     const t = teacher(c.teacher);
     return `
-    ${pageHead(c.title, c.desc, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title]], c.title + " — " + s.name, { k: "pl:" + c.id, href: "#/playlist/" + c.id, title: c.title, sub: s.name, kind: "playlist" })}
+    ${pageHead(c.title, c.desc, [["مجالس العلم", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title]], c.title + " — " + s.name, { k: "pl:" + c.id, href: "#/playlist/" + c.id, title: c.title, sub: s.name, kind: "playlist" })}
     <section class="wrap section detail">
       <div class="detail-main">
         <div class="box">
@@ -657,7 +657,7 @@
     const u = me();
     rememberLast({ href: `#/lesson/${c.id}/${l.id}`, title: lessonName(l), sub: `${s.name} — ${c.title}`, audio: !!l.audio });
     return `
-    ${pageHead(lessonName(l), `${s.name} — ${c.title}`, [["فضاء الطلاب", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title, "#/playlist/" + c.id], [l.title]], lessonName(l) + " — " + s.name, { k: "lesson:" + c.id + "/" + l.id, href: `#/lesson/${c.id}/${l.id}`, title: lessonName(l), sub: `${s.name} — ${c.title}`, kind: l.audio && !l.video ? "audio" : "lesson" })}
+    ${pageHead(lessonName(l), `${s.name} — ${c.title}`, [["مجالس العلم", "#/space"], [cat.name, "#/space/" + cat.id], [s.name, s.id ? "#/series/" + s.id : null], [c.title, "#/playlist/" + c.id], [l.title]], lessonName(l) + " — " + s.name, { k: "lesson:" + c.id + "/" + l.id, href: `#/lesson/${c.id}/${l.id}`, title: lessonName(l), sub: `${s.name} — ${c.title}`, kind: l.audio && !l.video ? "audio" : "lesson" })}
     <section class="wrap section detail">
       <div class="detail-main">
         ${lessonMain(c, l)}
