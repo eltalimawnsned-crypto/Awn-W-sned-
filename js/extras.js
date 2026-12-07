@@ -316,15 +316,14 @@
     const juzOf = (s, a) => { let j = 1; d.j.forEach((x, i) => { if (s > x[0] || (s === x[0] && a >= x[1])) j = i + 1; }); return j; };
     const hizbOf = (s, a) => { let k = 1; (d.h || []).forEach((x, i) => { if (s > x[0] || (s === x[0] && a >= x[1])) k = i + 1; }); return k; };
     PG = { byPage, cur: Math.min(Math.max(1, start), N), N };
-    page.innerHTML = `<div class="mx-pager" id="mxPager" dir="rtl">${Array.from({ length: N }, (_, i) => `<section class="mx-pg" data-pg="${i + 1}" aria-label="الصفحة ${ar(i + 1)}"></section>`).join("")}</div>
-      <div class="pg-nav"><button type="button" class="btn ghost" data-pg-go="-1">› السابقة</button><span id="pgNum"></span><button type="button" class="btn ghost" data-pg-go="1">التالية ‹</button></div>`;
+    page.innerHTML = `<div class="mx-pager" id="mxPager" dir="rtl">${Array.from({ length: N }, (_, i) => `<section class="mx-pg" data-pg="${i + 1}" aria-label="الصفحة ${ar(i + 1)}"></section>`).join("")}</div>`;
     const pager = document.getElementById("mxPager");
     const slots = pager.children;
     const fitH = () => {
       const nav = document.querySelector(".bottom-nav");
       const bottom = nav && getComputedStyle(nav).display !== "none" ? nav.getBoundingClientRect().height : 0;
       const top = pager.getBoundingClientRect().top + window.scrollY;
-      pager.style.height = Math.max(360, window.innerHeight - top - bottom - 58) + "px";
+      pager.style.height = Math.max(360, window.innerHeight - top - bottom - 10) + "px";
     };
     fitH();
     const rendered = new Set();
@@ -377,7 +376,6 @@
       clearTimeout(tm);
       tm = setTimeout(() => { const p = Math.round(Math.abs(pager.scrollLeft) / pager.clientWidth) + 1; if (p !== PG.cur) show(p); }, 90);
     }, { passive: true });
-    page.querySelectorAll("[data-pg-go]").forEach((b) => b.addEventListener("click", () => go(PG.cur + +b.dataset.pgGo, true)));
     const key = (e) => { if (!document.body.contains(pager)) return document.removeEventListener("keydown", key); if (e.key === "ArrowLeft") go(PG.cur + 1, true); if (e.key === "ArrowRight") go(PG.cur - 1, true); };
     document.addEventListener("keydown", key);
     let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!document.body.contains(pager)) return; fitH(); rendered.forEach((k) => fit(slots[k - 1])); go(PG.cur); }, 200); });
