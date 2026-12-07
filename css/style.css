@@ -2407,3 +2407,10 @@ body, button, input, select, textarea, .btn { font-family: var(--font); }
 /* نص التعريف في صفحة إنشاء الحساب */
 .reg-about { margin: 0 0 4px; padding: 10px 12px; border-radius: 14px; background: #F6EBEC; color: #1F1D33; font-size: .86rem; line-height: 1.75; text-align: center; }
 :root[data-theme="dark"] .reg-about { background: var(--surface-2); color: var(--ink); }
+/* التاريخ الهجري في البطاقة الكحلية أسفل الرئيسية */
+.foot-hijri { margin: 6px 0 0; color: #F3E3E5; font-size: .9rem; font-weight: 600; }
+.foot-hijri:empty { display: none; }
+/* المشاركة في الإعدادات */
+.set-share .share-row { display: grid; gap: 8px; padding: 10px; }
+.set-share .wa-share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.set-share .wa-share svg { width: 18px; height: 18px; }

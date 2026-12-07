@@ -143,10 +143,8 @@
       <div class="wrap hero-inner">
         <div class="hero-text">
           <img class="hero-logo" src="assets/logo-splash.png" alt="شعار معهد المحجة البيضاء" width="104" height="104">
-          ${hijriToday() ? `<p class="hijri">${esc(hijriToday())}</p>` : ""}
           <h1>${esc(SITE.name)}</h1>
           <p class="slogan">«${esc(SITE.slogan)}»</p>
-          ${headShare([SITE.name + " — «" + SITE.slogan + "»", "#/"])}
         </div>
         <div class="hero-art" aria-hidden="true">
           <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--sand)"/><stop offset="1" stop-color="var(--rose)"/></linearGradient></defs>
@@ -1537,6 +1535,12 @@
         <div class="set-row"><span>سرعة التشغيل</span>${seg("set-speed", curSpeed(), SPEEDS.slice().sort((a, b) => a - b).map((r) => [r, speedTxt(r)]))}</div>
       </div>
 
+      <h2 class="sub-title">شارك المنصة</h2>
+      <div class="set-group set-share">
+        <div class="share-row"><button type="button" class="btn block wa-share" data-share-site>${WA_IC} مشاركة عبر واتساب</button>
+        <button type="button" class="btn block ghost" data-copy-link data-url="${esc(location.href.split("#")[0])}">نسخ رابط المنصة</button></div>
+      </div>
+
       <h2 class="sub-title">بياناتك على هذا الجهاز</h2>
       <div class="set-group">
         <button type="button" class="set-row set-link" data-clear-history><span>🗑 مسح سجل الاستماع و«تابع من حيث توقفت»</span></button>
@@ -2086,6 +2090,7 @@
     const v = m && m.content && m.content !== "__BUILD__" ? m.content : "محلي";
     const el = $("#buildVer"); if (el) el.innerHTML = "الإصدار <bdi dir=\"ltr\">" + esc(v) + "</bdi>";
   })();
+  { const fh = $("#footHijri"); if (fh) fh.textContent = hijriToday() || ""; }
   $("#year").textContent = new Date().getFullYear().toLocaleString("ar", { useGrouping: false });
   MH.cloud.whenReady(route);
 })();
