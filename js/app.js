@@ -692,8 +692,7 @@
           <label>كلمة المرور <small class="muted">(6 أحرف أو أرقام على الأقل)</small>${pwInput("password", "new-password", 'minlength="6"')}</label>
 <label class="check remember"><input type="checkbox" name="remember" checked> تذكّرني على هذا الجهاز <small class="muted">(لا تفعّله على جهاز مشترك)</small></label>
           <button class="btn block">أنشئ حسابي وابدأ ←</button>
-          <p class="muted small center-text">مجاني بالكامل · تدخل لاحقًا برقم هاتفك</p>
-          <p class="reg-about">${esc(SITE.mission)}</p> ` : `
+          <p class="muted small center-text">مجاني بالكامل · تدخل لاحقًا برقم هاتفك</p> ` : `
           <div class="empty small">التسجيل مغلق حاليًا، وسيُعلَن عن موعد فتحه.<br>يمكنك تصفّح المكتبة والدروس بحرية، ومن لديه حساب يستطيع الدخول.</div>`}
         </form>`;
   };
@@ -759,7 +758,7 @@
         <img class="gate-logo" src="assets/logo-mahajja.png" alt="شعار معهد المحجة البيضاء" width="88" height="88">
         <h1>${esc(SITE.name)}</h1>
         <p class="gate-slogan">«${esc(SITE.slogan)}»</p>
-        <div class="auth">${authForms(regOpen())}</div>
+        <div class="auth">${authForms(regOpen())}<p class="reg-about">${esc(SITE.mission)}</p></div>
         <button type="button" class="btn ghost block gate-guest" data-guest>الدخول كزائر</button>
         <p class="muted small center-text gate-links"><a href="#/support">🤲 ادعم المعهد</a> · <a href="#/verify">التحقق من شهادة</a></p>
         <p class="muted small center-text" data-ver-tap>الإصدار <bdi dir="ltr">${esc(build && build !== "__BUILD__" ? build : "محلي")}</bdi></p>
