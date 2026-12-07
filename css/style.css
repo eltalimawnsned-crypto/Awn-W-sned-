@@ -2457,3 +2457,6 @@ body.app-ui[data-area="home"] .site-footer .foot-bottom { margin-top: 8px !impor
 /* أيقونات المربعات: نقية بلا مربعات خلفية */
 .app-ui .home-grid .lib-feature .cover-img { width: 72px !important; height: 72px !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; object-fit: contain !important; }
 :root[data-theme="dark"] .app-ui .home-grid .lib-feature .cover-img { background: none !important; }
+/* «نور بيت المسلم»: وردي ترابي أعمق قليلًا */
+.app-ui .home-grid > section:nth-child(3) { --tc: #9C5560; }
+.app-ui .home-grid > section:nth-child(3) .lib-feature { border-color: color-mix(in srgb, #9C5560 62%, #fff) !important; }
