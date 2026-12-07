@@ -2754,3 +2754,10 @@ body.has-player .app-main, body.has-player #app { padding-bottom: 120px; }
 .qz-wide { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; min-height: 0; margin-top: 12px; text-align: start; padding: 16px; }
 .qz-wide > span:last-child { display: flex; flex-direction: column; gap: 2px; }
 .qz-wide .qz-em { font-size: 2.2rem; }
+.qz-t-prophets { background: #E2F4E7; }
+.qz-t-ibadat { background: #F2ECE0; }
+.qz-t-hadith { background: #EDE6FA; }
+.qz-t-sahaba { background: #E0F3F5; }
+.qz-t-aqeedah { background: #FCE8F3; }
+.qz-t-adhkar { background: #E6F8D9; }
+.qz-t-general { background: #E9E9F3; }

@@ -631,7 +631,7 @@
     const n = (id) => d.q.filter((x) => id === "all" || x[0] === id).length;
     /* بطاقات ملوّنة بالباستيل كالمرجع: كل قسم بلون وأيقونة خاصة به */
     const tile = (id, name, em, extra) => `<a class="qz-tile qz-t-${id}" href="#/quiz/${id}"><span class="qz-em" aria-hidden="true">${em}</span><b>${esc(name)}</b>${best[id] != null ? "<small>أفضل " + ar(best[id]) + "٪</small>" : ""}</a>`;
-    const EM = { quran: "📖", sharia: "⚖️", sira: "🌙", akhlaq: "🤝", makkah: "🕋", madinah: "🕌" };
+    const EM = { quran: "📖", sharia: "⚖️", sira: "🌙", akhlaq: "🤝", makkah: "🕋", madinah: "🕌", prophets: "🕊️", ibadat: "🤲", hadith: "📜", sahaba: "🌿", aqeedah: "💡", adhkar: "📿", general: "🧠" };
     box.innerHTML = `<div class="qz-grid">${d.cats.map((c) => tile(c.id, c.name, EM[c.id] || "📚")).join("")}</div>
       <a class="qz-tile qz-t-all qz-wide" href="#/quiz/all"><span class="qz-em" aria-hidden="true">✨</span><span><b>أسئلة منوّعة من كل الأقسام</b></span></a>`;
   }
