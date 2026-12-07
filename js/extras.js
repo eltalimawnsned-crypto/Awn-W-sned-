@@ -30,7 +30,7 @@
       <div class="mx-seg" role="radiogroup" aria-label="اختيار الرواية">${Object.keys(RW).map((k) => `
         <button type="button" role="radio" aria-checked="${k === r}" class="${k === r ? "on" : ""}" data-mx-rw="${k}"><b>${RW_SHORT[k]}</b><small>${RW[k].replace(RW_SHORT[k] + " ", "")}</small></button>`).join("")}</div>
       ${last && last.s ? `<a class="mx-cont" href="#/mushaf/s/${last.s}?a=${last.a || 1}"><span class="mx-cont-ic">${h.ic("book")}</span><span><small>تابعوا القراءة</small><b id="mxContT">سورة رقم ${ar(last.s)} · الآية ${ar(last.a || 1)}</b></span><i>‹</i></a>` : ""}
-      <div class="mx-tabs" role="tablist"><button type="button" class="on" data-mx-tab="s">السور</button><button type="button" data-mx-tab="j">الأجزاء</button></div>
+      <div class="mx-tabs" role="tablist"><button type="button" class="on" data-mx-tab="s">السور</button><button type="button" data-mx-tab="j">الأجزاء</button><button type="button" data-mx-tab="h">الأحزاب</button></div>
       <input class="mx-filter" type="search" id="mxFilter" placeholder="ابحثوا باسم السورة أو رقمها…" aria-label="بحث عن سورة">
       <div id="mxList">${loading}</div>
       <p class="mx-src">ⓘ النصّ والخطّ من إصدارات <b>مجمع الملك فهد لطباعة المصحف الشريف</b> بالمدينة المنورة (رواية ${RW[r]}).</p>
@@ -47,9 +47,10 @@
     if (ct && last && d.s[last.s - 1]) ct.textContent = "سورة " + d.s[last.s - 1][0] + " · الآية " + ar(last.a || 1);
     const surahs = d.s.map((s, i) => `<a class="mx-row" href="#/mushaf/s/${i + 1}" data-q="${esc(s[0] + " " + (i + 1))}"><span class="mx-num">${ar(i + 1)}</span><b class="mx-name">${esc(s[0])}</b><small>${ar(s[1].length)} آية</small></a>`).join("");
     const juz = d.j.map((j, i) => `<a class="mx-row" href="#/mushaf/j/${i + 1}" data-q="${ar(i + 1)} ${i + 1}"><span class="mx-num">${ar(i + 1)}</span><b class="mx-name">الجزء ${ar(i + 1)}</b><small>يبدأ من ${esc(d.s[j[0] - 1][0])} · ${ar(j[1])}</small></a>`).join("");
+    const hizb = (d.h || []).map((x, i) => `<a class="mx-row" href="#/mushaf/h/${i + 1}" data-q="${ar(i + 1)} ${i + 1}"><span class="mx-num">${ar(i + 1)}</span><b class="mx-name">الحزب ${ar(i + 1)}</b><small>يبدأ من ${esc(d.s[x[0] - 1][0])} · ${ar(x[1])}</small></a>`).join("");
     let tab = "s";
     const paint = () => {
-      box.innerHTML = `<div class="mx-list">${tab === "s" ? surahs : juz}</div>`;
+      box.innerHTML = `<div class="mx-list">${tab === "s" ? surahs : tab === "j" ? juz : hizb}</div>`;
       filter();
     };
     const fl = document.getElementById("mxFilter");
@@ -61,7 +62,7 @@
     document.querySelectorAll("[data-mx-tab]").forEach((b) => b.addEventListener("click", () => {
       tab = b.dataset.mxTab;
       document.querySelectorAll("[data-mx-tab]").forEach((x) => x.classList.toggle("on", x === b));
-      fl.placeholder = tab === "s" ? "ابحثوا باسم السورة أو رقمها…" : "رقم الجزء…";
+      fl.placeholder = tab === "s" ? "ابحثوا باسم السورة أو رقمها…" : tab === "j" ? "رقم الجزء…" : "رقم الحزب…";
       paint();
     }));
     paint();
@@ -73,8 +74,8 @@
     <section class="mx-read rw-${r}">
       <div class="mx-bar">
         ${back("#/mushaf", "الفهرس")}
-        <b class="mx-bar-t" id="mxTitle">${kind === "j" ? "الجزء " + ar(n) : "…"}</b>
-        <span class="mx-size"><button type="button" data-mx-size="-1" aria-label="تصغير الخط">أ−</button><button type="button" data-mx-size="1" aria-label="تكبير الخط">أ+</button></span>
+        <b class="mx-bar-t" id="mxTitle">${kind === "j" ? "الجزء " + ar(n) : kind === "h" ? "الحزب " + ar(n) : "…"}</b>
+        <span class="mx-size"><button type="button" data-mx-size="-1" aria-label="تصغير الخط" title="تصغير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h7M6 8.5 9.5 12 6 15.5M22 12h-7M18 8.5 14.5 12 18 15.5"/></svg></button><button type="button" data-mx-size="1" aria-label="تكبير الخط" title="تكبير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 12H2M5.5 8.5 2 12l3.5 3.5M14.5 12H22M18.5 8.5 22 12l-3.5 3.5"/></svg></button></span>
       </div>
       <div class="mx-rwline">رواية ${RW[r]} · <a href="#/mushaf">تغيير الرواية</a></div>
       <div class="mx-page" id="mxPage">${loading}</div>
@@ -152,17 +153,18 @@
       html = surahHead(d, n, r) + `<p class="mx-text">${ayat(d, n, 1, d.s[n - 1][1].length)}</p>`;
       pn.innerHTML = (n > 1 ? `<a class="btn ghost" href="#/mushaf/s/${n - 1}">› ${esc(d.s[n - 2][0])}</a>` : "<span></span>") + (n < 114 ? `<a class="btn ghost" href="#/mushaf/s/${n + 1}">السورة التالية: ${esc(d.s[n][0])} ‹</a>` : "");
     } else {
-      if (!(n >= 1 && n <= d.j.length)) { page.innerHTML = failed; return; }
-      const [s0, a0] = d.j[n - 1];
-      const end = d.j[n] ? [d.j[n][0], d.j[n][1]] : [115, 1];
+      const L = kind === "h" ? d.h || [] : d.j, U = kind === "h" ? "الحزب" : "الجزء";
+      if (!(n >= 1 && n <= L.length)) { page.innerHTML = failed; return; }
+      const [s0, a0] = L[n - 1];
+      const end = L[n] ? [L[n][0], L[n][1]] : [115, 1];
       for (let s = s0; s <= Math.min(end[0], 114); s++) {
         const from = s === s0 ? a0 : 1;
         const to = s === end[0] ? end[1] - 1 : d.s[s - 1][1].length;
         if (to < from) continue;
         html += (from === 1 ? surahHead(d, s, r) : "") + `<p class="mx-text">${ayat(d, s, from, to)}</p>`;
       }
-      document.title = "الجزء " + ar(n) + " — المصحف الشريف";
-      pn.innerHTML = (n > 1 ? `<a class="btn ghost" href="#/mushaf/j/${n - 1}">› الجزء ${ar(n - 1)}</a>` : "<span></span>") + (n < d.j.length ? `<a class="btn ghost" href="#/mushaf/j/${n + 1}">الجزء ${ar(n + 1)} ‹</a>` : "");
+      document.title = U + " " + ar(n) + " — المصحف الشريف";
+      pn.innerHTML = (n > 1 ? `<a class="btn ghost" href="#/mushaf/${kind}/${n - 1}">› ${U} ${ar(n - 1)}</a>` : "<span></span>") + (n < L.length ? `<a class="btn ghost" href="#/mushaf/${kind}/${n + 1}">${U} ${ar(n + 1)} ‹</a>` : "");
     }
     page.innerHTML = html;
     applySize();
@@ -322,7 +324,7 @@
   /* ================= الربط مع التطبيق ================= */
   window.MHX = {
     view(area, seg, params, h) {
-      if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, seg[1] === "j" ? "j" : "s", Number(seg[2]));
+      if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, ["j", "h"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]));
       if (area === "adhkar") return !seg[1] ? adhkarIndex(h) : adhkarCat(h, Number(seg[1]));
       if (area === "tasbih") return tasbih(h, seg[1] === "adhkar");
       return null;
@@ -331,7 +333,7 @@
       if (area === "mushaf") {
         document.querySelectorAll("[data-mx-rw]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-riwaya", b.dataset.mxRw); window.dispatchEvent(new HashChangeEvent("hashchange")); }));
         document.querySelectorAll("[data-mx-size]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-mushaf-size", Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 3) + +b.dataset.mxSize))); applySize(); }));
-        return !seg[1] ? mountMushafIndex(h) : mountMushafRead(h, seg[1] === "j" ? "j" : "s", Number(seg[2]), params);
+        return !seg[1] ? mountMushafIndex(h) : mountMushafRead(h, ["j", "h"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]), params);
       }
       if (area === "adhkar") return !seg[1] ? mountAdhkarIndex(h) : mountAdhkarCat(h, Number(seg[1]));
       if (area === "tasbih") return mountTasbih(seg[1] === "adhkar");
