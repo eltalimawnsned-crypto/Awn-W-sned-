@@ -76,6 +76,7 @@
       <div class="mx-bar">
         ${back("#/mushaf", "الفهرس")}
         <b class="mx-bar-t" id="mxTitle">${kind === "j" ? "الجزء " + ar(n) : kind === "h" ? "الحزب " + ar(n) : "…"}</b>
+        <button type="button" class="mx-mode" id="mxListen" title="استماع للسورة" aria-label="استماع للسورة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z"/></svg></button>
         <button type="button" class="mx-mode" id="mxMode" title="${pagesMode() ? "عرض متصل" : "عرض الصفحات"}" aria-label="${pagesMode() ? "عرض متصل" : "عرض الصفحات"}">${pagesMode() ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg>'}</button>
         <button type="button" class="mx-tj${ls.get("mahajja-tajweed", "") === "1" ? " on" : ""}" id="mxTj" aria-pressed="${ls.get("mahajja-tajweed", "") === "1"}" title="ألوان التجويد"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="2.2" fill="#D9453E" stroke="none"/><circle cx="14" cy="7" r="2.2" fill="#3FA866" stroke="none"/><circle cx="17" cy="12.5" r="2.2" fill="#3B85C2" stroke="none"/><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.7-.9 1.4-1.8-.4-1.1.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/></svg><span>تجويد</span></button>
         <span class="mx-size"><button type="button" data-mx-size="-1" aria-label="تصغير الخط" title="تصغير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h7M6 8.5 9.5 12 6 15.5M22 12h-7M18 8.5 14.5 12 18 15.5"/></svg></button><button type="button" data-mx-size="1" aria-label="تكبير الخط" title="تكبير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 12H2M5.5 8.5 2 12l3.5 3.5M14.5 12H22M18.5 8.5 22 12l-3.5 3.5"/></svg></button></span>
@@ -213,6 +214,7 @@
     page.classList.toggle("hbr", !!SH);
     const pn = document.getElementById("mxPN");
     bindBar(h, kind, n, page);
+    bindListen(d);
     if (pagesMode() && d.p) {
       if (lg) lg.hidden = true;
       pn.innerHTML = "";
@@ -520,8 +522,85 @@
     paint();
   }
 
+  /* ================= التلاوات المسموعة (mp3quran.net) ================= */
+  const reciters = () => load("assets/quran/reciters.json");
+  const recKey = (r) => "mahajja-reciter-" + r;
+  const pad3 = (n) => String(n).padStart(3, "0");
+  let PL = null; // { r, ri, s, names, list }
+  function playerEl() {
+    let el = document.getElementById("mxPlayer");
+    if (el) return el;
+    document.body.insertAdjacentHTML("beforeend", `<div class="mx-player" id="mxPlayer" hidden>
+      <div class="mp-top"><span class="mp-t"><b id="mpTitle"></b><small id="mpSub"></small></span>
+        <button type="button" class="mp-x" id="mpClose" aria-label="إغلاق المشغّل">✕</button></div>
+      <audio id="mpAudio" controls preload="none"></audio>
+      <small class="mp-err" id="mpErr" hidden>تعذّر تشغيل التلاوة. تحقّقوا من الاتصال أو جرّبوا قارئًا آخر.</small>
+    </div>`);
+    el = document.getElementById("mxPlayer");
+    const au = document.getElementById("mpAudio");
+    document.getElementById("mpClose").addEventListener("click", () => { au.pause(); el.hidden = true; document.body.classList.remove("has-player"); });
+    au.addEventListener("ended", () => { if (PL && PL.s < 114) playSurah(PL.r, PL.ri, PL.s + 1); });
+    au.addEventListener("error", () => { document.getElementById("mpErr").hidden = false; });
+    au.addEventListener("playing", () => { document.getElementById("mpErr").hidden = true; markPlaying(); });
+    return el;
+  }
+  const markPlaying = () => document.querySelectorAll("[data-tl-s]").forEach((b) => b.classList.toggle("on", !!PL && +b.dataset.tlS === PL.s && b.dataset.tlR === PL.r));
+  async function playSurah(r, ri, s) {
+    const [rc, d] = await Promise.all([reciters(), quran(r)]);
+    const rec = rc[r][ri] || rc[r][0];
+    PL = { r, ri, s };
+    const el = playerEl(), au = document.getElementById("mpAudio");
+    document.getElementById("mpTitle").textContent = "سورة " + d.s[s - 1][0];
+    document.getElementById("mpSub").textContent = rec[0] + " · رواية " + RW[r];
+    document.getElementById("mpErr").hidden = true;
+    el.hidden = false; document.body.classList.add("has-player");
+    au.src = rec[1] + pad3(s) + ".mp3";
+    au.play().catch(() => { /* يضغط المستخدم تشغيل */ });
+    markPlaying();
+    if ("mediaSession" in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: "سورة " + d.s[s - 1][0], artist: rec[0], album: "رواية " + RW[r] }); } catch (e) { /* */ } }
+  }
+  /* صفحة «تلاوات القرآن الكريم» */
+  async function tilawat(box) {
+    box.innerHTML = loading;
+    let rc, d;
+    const r = riwaya();
+    try { [rc, d] = await Promise.all([reciters(), quran(r)]); } catch (e) { box.innerHTML = failed; return; }
+    let ri = Math.min(+ls.get(recKey(r), 0) || 0, rc[r].length - 1);
+    box.innerHTML = `<div class="mx tlw">
+      <div class="mx-seg" role="radiogroup" aria-label="اختيار الرواية">${Object.keys(RW).map((k) => `<button type="button" role="radio" aria-checked="${k === r}" class="${k === r ? "on" : ""}" data-tl-rw="${k}"><b>${RW_SHORT[k]}</b><small>${RW[k].replace(RW_SHORT[k] + " ", "")}</small></button>`).join("")}</div>
+      <label class="tl-lbl" for="tlRec">القارئ (${ar(rc[r].length)} قرّاء برواية ${RW_SHORT[r]})</label>
+      <select class="mx-filter tl-sel" id="tlRec">${rc[r].map((x, i) => `<option value="${i}"${i === ri ? " selected" : ""}>${esc(x[0])}</option>`).join("")}</select>
+      <input class="mx-filter" type="search" id="tlFilter" placeholder="ابحثوا عن سورة…" aria-label="بحث عن سورة">
+      <div class="mx-list" id="tlList">${d.s.map((x, i) => `<button type="button" class="mx-row tl-row" data-tl-s="${i + 1}" data-tl-r="${r}" data-q="${esc(x[0] + " " + (i + 1))}"><span class="mx-num">${ar(i + 1)}</span><b class="mx-name">${esc(x[0])}</b><span class="tl-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>`).join("")}</div>
+      <p class="mx-src">ⓘ التلاوات من موقع <b>mp3quran.net</b> وتُشغَّل منه مباشرة (تحتاج اتصالًا بالإنترنت).</p>
+    </div>`;
+    box.querySelectorAll("[data-tl-rw]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-riwaya", b.dataset.tlRw); tilawat(box); }));
+    box.querySelector("#tlRec").addEventListener("change", (e) => { ri = +e.target.value; ls.set(recKey(r), ri); if (PL && PL.r === r) playSurah(r, ri, PL.s); });
+    box.querySelectorAll("[data-tl-s]").forEach((b) => b.addEventListener("click", () => playSurah(r, ri, +b.dataset.tlS)));
+    const fl = box.querySelector("#tlFilter");
+    fl.addEventListener("input", () => { const q = fl.value.trim().replace(/[ًٌٍَُِّْ]/g, ""); box.querySelectorAll(".tl-row").forEach((a) => { a.hidden = !!q && !a.dataset.q.replace(/[ًٌٍَُِّْ]/g, "").includes(q); }); });
+    markPlaying();
+  }
+  /* زر الاستماع في قارئ المصحف: يشغّل السورة المعروضة بالقارئ المختار */
+  function bindListen(d) {
+    const b = document.getElementById("mxListen");
+    if (!b || b.dataset.bound) return;
+    b.dataset.bound = "1";
+    b.addEventListener("click", async () => {
+      const r = riwaya();
+      let s = 1;
+      const pm = document.getElementById("mxPage").classList.contains("pmode") && PG;
+      const list = pm ? PG.byPage[PG.cur] || [] : [];
+      const f = list.find((x) => x[1] === 1) || list[0];
+      if (f) s = f[0];
+      else { const vis = [...document.querySelectorAll(".mx-a")].find((el) => el.getBoundingClientRect().bottom > 120); if (vis) s = +vis.dataset.s; }
+      playSurah(r, +ls.get(recKey(r), 0) || 0, s);
+    });
+  }
+
   /* ================= الربط مع التطبيق ================= */
   window.MHX = {
+    tilawat,
     view(area, seg, params, h) {
       if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, ["j", "h", "p"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]));
       if (area === "adhkar") return !seg[1] ? adhkarIndex(h) : adhkarCat(h, Number(seg[1]));

@@ -470,11 +470,12 @@
         <a class="chip ${sub ? "" : "on"}" href="#/space/${esc(t.id)}">الكل</a>
         ${subs.map((x) => `<a class="chip ${sub === x.id ? "on" : ""}" href="#/space/${esc(t.id)}?sub=${esc(x.id)}">${esc(x.name)}${count(x.id) ? ` <small>(${arNum(count(x.id))})</small>` : ""}</a>`).join("")}
       </nav>` : ""}
+      ${t.id === "quran" && !sub ? `<div id="tlwBox"></div>` : ""}
       ${ser.length ? `<h2 class="sec-title">السلاسل وقوائم التشغيل</h2><div class="topic-grid mb">${ser.map(seriesCard).join("")}</div>` : ""}
       ${block("الدروس المرئية والصوتية", singles.filter((i) => i.type === "video" || i.type === "audio"))}
       ${block("المقالات والمواد المكتوبة", singles.filter((i) => i.type === "text"))}
       ${block("الملفات التعليمية", singles.filter((i) => i.type === "file"))}
-      ${!ser.length && !singles.length ? `<div class="empty">لم يُضف محتوى ${subObj ? "لهذا الباب" : "لهذا القسم"} بعد، وسيُضاف قريبًا بإذن الله.</div>` : ""}
+      ${!ser.length && !singles.length && !(t.id === "quran" && !sub) ? `<div class="empty">لم يُضف محتوى ${subObj ? "لهذا الباب" : "لهذا القسم"} بعد، وسيُضاف قريبًا بإذن الله.</div>` : ""}
     </section>`;
   }
 
@@ -1696,6 +1697,7 @@
     enhanceAudio($("#app"));
     markQuran($("#app"));
     if (window.MHX && ["mushaf", "adhkar", "tasbih"].includes(area)) MHX.mount(area, seg, params, mxHelpers());
+    if (window.MHX && MHX.tilawat && $("#tlwBox")) MHX.tilawat($("#tlwBox"));
     enhanceQuiz();
     fillInstall();
     window.scrollTo(0, 0);
