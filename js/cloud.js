@@ -706,7 +706,8 @@
   const whenReady = (fn) => {
     const app = document.getElementById("app");
     if (app && !app.innerHTML.trim()) app.innerHTML = '<div class="wrap" style="padding:60px 16px;text-align:center"><p class="muted">جارٍ التحميل…</p></div>';
-    ready.then(fn, fn);
+    const done = () => { const s = document.getElementById("splash"); if (s) { s.className = "gone"; setTimeout(() => s.remove(), 500); } };
+    ready.then(() => { fn(); done(); }, () => { fn(); done(); });
   };
 
   /* ---- عدّاد الزيارات (لا بيانات شخصية: الصفحة ومعرّف عشوائي للجهاز فقط) ---- */
