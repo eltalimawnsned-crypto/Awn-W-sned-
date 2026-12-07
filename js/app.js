@@ -161,7 +161,7 @@
 
     <section class="wrap home-search">
       <form class="search" data-form="globalSearch" role="search">
-        <input type="search" name="q" placeholder="ابحث عن درس، متن، كتاب، دورة…" aria-label="البحث في المنصة">
+        <span class="hs-field"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" name="q" placeholder="ابحث عن درس، متن، كتاب، دورة…" aria-label="البحث في المنصة"></span>
         <button class="btn">بحث</button>
       </form>
     </section>
@@ -792,6 +792,7 @@
   const staffDevice = () => { try { return localStorage.getItem("mahajja-staff-dev") === "1" || !!localStorage.getItem("mahajja-auth-admin"); } catch (e) { return false; } };
   const moreList = () => `
     <section class="wrap section narrow more-list">
+      <div class="more-share"><button type="button" class="btn block wa-share" data-share-site>${WA_IC} شارك المنصة عبر واتساب</button></div>
       <h2 class="sub-title">المزيد</h2>
       <div class="set-group">
         ${currentStaff() || staffDevice() ? `<a class="set-row set-link" href="admin/#/overview"><span>🛡️ لوحة الإدارة<small>تظهر لأعضاء الإدارة فقط</small></span><i>‹</i></a>` : ""}
@@ -799,7 +800,6 @@
         <a class="set-row set-link" href="#/verify"><span>🏅 التحقق من شهادة</span><i>‹</i></a>
         <a class="set-row set-link" href="#/about"><span>ℹ️ عن المنصة</span><i>‹</i></a>
         <a class="set-row set-link" href="#/" data-show-install><span>📲 تثبيت التطبيق على الهاتف</span><i>‹</i></a>
-        <a class="set-row set-link" href="#/" data-share-site><span>💬 شارك المنصة عبر واتساب</span><i>‹</i></a>
       </div>
     </section>`;
 
