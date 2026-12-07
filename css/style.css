@@ -2736,3 +2736,21 @@ body.has-player .app-main, body.has-player #app { padding-bottom: 120px; }
   :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-exp b.ok { color: #6FCB98; }
   :root:not([data-theme="light"]):not([data-theme="dark"]) .qz-exp b.bad { color: #E58891; }
 }
+
+/* ===== بطاقات الأقسام الدينية بالألوان الباستيل ===== */
+.qz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.qz-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; padding: 14px 10px; border-radius: 20px; text-decoration: none; color: #14121F; text-align: center; box-shadow: 0 3px 10px rgba(41,37,74,.08); -webkit-tap-highlight-color: transparent; }
+.qz-tile:active { transform: scale(.98); }
+.qz-tile b { font-size: 1rem; line-height: 1.5; color: #14121F; }
+.qz-tile small { font-size: .8rem; color: #3A3D4D; }
+.qz-em { font-size: 2.6rem; line-height: 1; }
+.qz-t-quran { background: #F9DDE0; }
+.qz-t-sharia { background: #DDE8F7; }
+.qz-t-sira { background: #E7E0F5; }
+.qz-t-akhlaq { background: #FBF3CF; }
+.qz-t-makkah { background: #D6F2E8; }
+.qz-t-madinah { background: #FBE3D0; }
+.qz-t-all { background: #D9ECF5; }
+.qz-wide { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; min-height: 0; margin-top: 12px; text-align: start; padding: 16px; }
+.qz-wide > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.qz-wide .qz-em { font-size: 2.2rem; }

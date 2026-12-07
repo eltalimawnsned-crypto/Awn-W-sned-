@@ -613,7 +613,6 @@
   /* ================= الأسئلة الدينية والتوعوية ================= */
   /* في الملف: الخيار الأول هو الصحيح دائمًا، وتُخلط الخيارات عند العرض */
   const quizData = () => load("assets/quiz/questions.json");
-  const QN = 10; // عدد أسئلة الجولة
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const qzBest = () => ls.json("mahajja-quiz-best", {});
   function quizIndex(h) {
@@ -630,8 +629,11 @@
     if (!document.body.contains(box)) return;
     const best = qzBest();
     const n = (id) => d.q.filter((x) => id === "all" || x[0] === id).length;
-    const card = (id, name, icon, cls) => `<a class="qz-cat${cls ? " " + cls : ""}" href="#/quiz/${id}"><span class="mx-card-ic">${h.ic(icon) || ""}</span><span><b>${esc(name)}</b><small>${ar(n(id))} سؤالًا${best[id] != null ? " · أفضل نتيجة " + ar(best[id]) + "٪" : ""}</small></span><i>‹</i></a>`;
-    box.innerHTML = card("all", "أسئلة منوّعة من كل الأقسام", "sparkles", "all") + d.cats.map((c) => card(c.id, c.name, c.icon)).join("");
+    /* بطاقات ملوّنة بالباستيل كالمرجع: كل قسم بلون وأيقونة خاصة به */
+    const tile = (id, name, em, extra) => `<a class="qz-tile qz-t-${id}" href="#/quiz/${id}"><span class="qz-em" aria-hidden="true">${em}</span><b>${esc(name)}</b><small>${ar(n(id))} سؤالًا${best[id] != null ? " · أفضل " + ar(best[id]) + "٪" : ""}</small></a>`;
+    const EM = { quran: "📖", sharia: "⚖️", sira: "🌙", akhlaq: "🤝", makkah: "🕋", madinah: "🕌" };
+    box.innerHTML = `<div class="qz-grid">${d.cats.map((c) => tile(c.id, c.name, EM[c.id] || "📚")).join("")}</div>
+      <a class="qz-tile qz-t-all qz-wide" href="#/quiz/all"><span class="qz-em" aria-hidden="true">✨</span><span><b>أسئلة منوّعة من كل الأقسام</b><small>${ar(n("all"))} سؤالًا</small></span></a>`;
   }
   function quizPlay(h, cat) {
     return `
@@ -653,7 +655,7 @@
     document.title = (c ? c.name : "أسئلة منوّعة") + " — الأسئلة الدينية";
     let qs, i, right;
     const $ = (id) => document.getElementById(id);
-    const start = () => { qs = shuffle(pool).slice(0, QN); i = 0; right = 0; show(); };
+    const start = () => { qs = shuffle(pool); i = 0; right = 0; show(); }; // الجولة تشمل كل أسئلة القسم دون تحديد عددها
     const bar = () => { $("qzProg").style.width = (100 * i / qs.length) + "%"; $("qzScore").textContent = ar(right) + " / " + ar(qs.length); };
     function show() {
       bar();
