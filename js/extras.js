@@ -81,18 +81,68 @@
       <nav class="mx-pn" id="mxPN"></nav>
     </section>`;
   }
+  /* رسم النص بمحرّك HarfBuzz نفسه على كل الأجهزة: خطوط المجمع (ورش وقالون خاصة)
+     لا تُظهر النقاط والحركات صحيحة بمحرّك خطوط آبل، فنرسم كل كلمة رسمًا متجهيًا. */
+  const FONT_FILE = { warsh: "warsh.10.ttf", qaloon: "qaloon.10.ttf", hafs: "hafs.18.ttf" };
+  let hbMod = null;
+  const shapers = {};
+  const shaper = (r) => shapers[r] || (shapers[r] = (async () => {
+    hbMod = hbMod || import(new URL("assets/vendor/harfbuzz/index.mjs", location.href).href);
+    const hb = await hbMod;
+    const buf = await fetch("assets/quran/fonts/" + FONT_FILE[r]).then((x) => { if (!x.ok) throw new Error(x.status); return x.arrayBuffer(); });
+    const face = new hb.Face(new hb.Blob(buf), 0);
+    const font = new hb.Font(face);
+    const upem = face.upem;
+    const ext = font.hExtents();
+    const asc = ext.ascender, desc = ext.descender; // desc سالب
+    const H = (asc - desc) / upem;
+    let defs = document.getElementById("mxDefs");
+    if (!defs) { document.body.insertAdjacentHTML("beforeend", `<svg id="mxDefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs></defs></svg>`); defs = document.getElementById("mxDefs"); }
+    const D = defs.querySelector("defs");
+    const have = new Set();
+    const words = new Map();
+    const word = (txt) => {
+      let out = words.get(txt);
+      if (out) return out;
+      const b = new hb.Buffer();
+      b.addText(txt);
+      b.guessSegmentProperties();
+      hb.shape(font, b);
+      const inf = b.getGlyphInfos(), pos = b.getGlyphPositions();
+      let x = 0, uses = "", add = "";
+      for (let i = 0; i < inf.length; i++) {
+        const g = inf[i].codepoint, p = pos[i];
+        const id = "q" + r + g;
+        if (!have.has(id)) { have.add(id); const path = font.glyphToPath(g); if (path) add += `<path id="${id}" d="${path}"/>`; }
+        if (have.has(id)) uses += `<use href="#${id}" x="${x + p.xOffset}" y="${p.yOffset}"/>`;
+        x += p.xAdvance;
+      }
+      if (b.destroy) b.destroy();
+      if (add) D.insertAdjacentHTML("beforeend", add);
+      out = `<svg class="qw" viewBox="0 ${-asc} ${x} ${asc - desc}" style="width:${(x / upem).toFixed(3)}em;height:${H.toFixed(3)}em" aria-hidden="true"><g transform="scale(1,-1)">${uses}</g></svg>`;
+      words.set(txt, out);
+      return out;
+    };
+    const line = (txt) => txt.split(/[ \u00a0]+/).filter(Boolean).map(word).join(" ");
+    return { line };
+  })().catch((e) => { delete shapers[r]; throw e; }));
+  let SH = null; // المُشكِّل الجاهز للرواية الحالية (أو null فيُعرض النص بالخط مباشرة)
+  const qtxt = (t) => (SH ? SH.line(t) : esc(t));
+
   const surahHead = (d, si, r) => {
     const name = d.s[si - 1][0];
     const bas = si !== 9 && !(r === "hafs" && si === 1);
-    return `<header class="mx-sh"><span>سورة ${esc(name)}</span></header>${bas ? `<p class="mx-bas">${esc(d.b)}</p>` : ""}`;
+    return `<header class="mx-sh"><span>سورة ${esc(name)}</span></header>${bas ? `<p class="mx-bas" aria-label="${esc(d.b)}">${qtxt(d.b)}</p>` : ""}`;
   };
-  const ayat = (d, si, from, to) => d.s[si - 1][1].slice(from - 1, to).map((t, k) => `<span class="mx-a" id="a${si}-${from + k}" data-s="${si}" data-a="${from + k}">${esc(t)}</span> `).join("");
+  const ayat = (d, si, from, to) => d.s[si - 1][1].slice(from - 1, to).map((t, k) => `<span class="mx-a" id="a${si}-${from + k}" data-s="${si}" data-a="${from + k}" aria-label="${esc(t)}">${qtxt(t)}</span> `).join("");
   async function mountMushafRead(h, kind, n, params) {
     const r = riwaya();
     const page = document.getElementById("mxPage");
     let d;
     try { d = await quran(r); } catch (e) { page.innerHTML = failed; return; }
+    try { SH = await shaper(r); } catch (e) { SH = null; }
     if (!document.body.contains(page)) return;
+    page.classList.toggle("hbr", !!SH);
     const pn = document.getElementById("mxPN");
     let html = "";
     if (kind === "s") {
@@ -135,7 +185,7 @@
   }
   const SIZES = [1.35, 1.55, 1.8, 2.05, 2.35, 2.7];
   function applySize() {
-    const i = Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 2)));
+    const i = Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 3)));
     const p = document.getElementById("mxPage");
     if (p) p.style.setProperty("--mx-fs", SIZES[i] + "rem");
   }
@@ -280,7 +330,7 @@
     mount(area, seg, params, h) {
       if (area === "mushaf") {
         document.querySelectorAll("[data-mx-rw]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-riwaya", b.dataset.mxRw); window.dispatchEvent(new HashChangeEvent("hashchange")); }));
-        document.querySelectorAll("[data-mx-size]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-mushaf-size", Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 2) + +b.dataset.mxSize))); applySize(); }));
+        document.querySelectorAll("[data-mx-size]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-mushaf-size", Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 3) + +b.dataset.mxSize))); applySize(); }));
         return !seg[1] ? mountMushafIndex(h) : mountMushafRead(h, seg[1] === "j" ? "j" : "s", Number(seg[2]), params);
       }
       if (area === "adhkar") return !seg[1] ? mountAdhkarIndex(h) : mountAdhkarCat(h, Number(seg[1]));

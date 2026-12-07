@@ -2601,3 +2601,8 @@ body.app-ui[data-area="home"] .site-footer .foot-bottom { margin-top: 8px !impor
 :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button.on, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-tg button.on, :root:not([data-theme="light"]):not([data-theme="dark"]) .dk-btn { background: var(--rose); color: #29254A; }
 :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button.on b, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button.on small { color: #29254A; }
 }
+/* كلمات المصحف المرسومة */
+.mx-page .qw { display: inline-block; vertical-align: middle; overflow: visible; fill: currentColor; }
+.mx-page.hbr .mx-text { line-height: 1.35; }
+.mx-page.hbr .mx-bas { line-height: 1.4; }
+#mxDefs { pointer-events: none; }
