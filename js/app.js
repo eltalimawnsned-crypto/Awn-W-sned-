@@ -291,7 +291,7 @@
       <p class="noor-msg">${esc(n.mission)}</p>
       <div class="mx-entry two">
         <a class="mx-card" href="#/adhkar"><span class="mx-card-ic">${ic("hadith")}</span><span><b>الأذكار</b><small>من كتاب حصن المسلم</small></span></a>
-        <a class="mx-card rose" href="#/tasbih"><span class="mx-card-ic">${ic("sparkles")}</span><span><b>المسبحة</b><small>عدّاد للتسبيح والذكر</small></span></a>
+        <a class="mx-card rose" href="#/tasbih"><span class="mx-card-ic">${ic("sparkles")}</span><span><b>المسبحة</b><small>عدّاد حرّ بلا ذكر محدد</small></span></a>
       </div>
       <h2 class="sec-title mt">محاور المشروع</h2>
       <div class="noor-rows">${axes.map((a, i) => `

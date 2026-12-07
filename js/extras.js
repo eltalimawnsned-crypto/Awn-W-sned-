@@ -147,7 +147,7 @@
     return `
     ${h.pageHead("الأذكار — حصن المسلم", "أذكار اليوم والليلة والأدعية المأثورة، مع عدّاد لكل ذكر.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["الأذكار"]])}
     <section class="wrap section narrow mx">
-      <a class="mx-cont tb-link" href="#/tasbih"><span class="mx-cont-ic">${h.ic("heart") || ""}</span><span><small>للتسبيح والعدّ</small><b>المسبحة الإلكترونية</b></span><i>‹</i></a>
+      <a class="mx-cont tb-link" href="#/tasbih/adhkar"><span class="mx-cont-ic">${h.ic("heart") || ""}</span><span><small>سبحان الله · الحمد لله · الله أكبر…</small><b>مسبحة الأذكار</b></span><i>‹</i></a>
       <input class="mx-filter" type="search" id="mxFilter" placeholder="ابحثوا عن ذكر أو دعاء…" aria-label="بحث في الأذكار">
       <div id="mxList">${loading}</div>
       ${SRC}
@@ -217,30 +217,33 @@
 
   /* ================= المسبحة ================= */
   const PHRASES = ["سبحان الله", "الحمد لله", "الله أكبر", "لا إله إلا الله", "أستغفر الله", "سبحان الله وبحمده", "لا حول ولا قوة إلا بالله", "اللهم صلِّ على محمد"];
-  function tasbih(h) {
-    const st = ls.json("mahajja-tasbih", { c: 0, t: 33, p: 0, total: 0 });
+  /* مسبحتان: «حرّة» بلا ذكر محدد، و«مسبحة الأذكار» مع اختيار الذكر */
+  const tbKey = (dk) => (dk ? "mahajja-tasbih-dk" : "mahajja-tasbih");
+  function tasbih(h, dk) {
+    const st = ls.json(tbKey(dk), { c: 0, t: 33, p: 0, total: 0 });
     return `
-    ${h.pageHead("المسبحة", "عدّاد للتسبيح والذكر: اضغطوا على الدائرة للعدّ.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["المسبحة"]])}
+    ${dk ? h.pageHead("مسبحة الأذكار", "اختاروا الذكر ثم اضغطوا على الدائرة للعدّ.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["الأذكار", "#/adhkar"], ["مسبحة الأذكار"]])
+      : h.pageHead("المسبحة", "عدّاد حرّ للتسبيح بلا ذكر محدد: اضغطوا على الدائرة للعدّ.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["المسبحة"]])}
     <section class="wrap section narrow mx tb">
-      <div class="tb-ph" id="tbPh">${PHRASES.map((p, i) => `<button type="button" class="${i === st.p ? "on" : ""}" data-p="${i}">${p}</button>`).join("")}</div>
+      ${dk ? `<div class="tb-ph" id="tbPh">${PHRASES.map((p, i) => `<button type="button" class="${i === st.p ? "on" : ""}" data-p="${i}">${p}</button>`).join("")}</div>` : ""}
       <button type="button" class="tb-ring" id="tbRing" aria-label="تسبيحة">
         <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="tb-bg"/><circle cx="60" cy="60" r="54" class="tb-fg" id="tbArc"/></svg>
-        <span class="tb-in"><small id="tbPhT">${PHRASES[st.p] || PHRASES[0]}</small><b id="tbC">${ar(st.c)}</b><small id="tbT"></small></span>
+        <span class="tb-in"><small id="tbPhT">${dk ? PHRASES[st.p] || PHRASES[0] : "اضغطوا للعدّ"}</small><b id="tbC">${ar(st.c)}</b><small id="tbT"></small></span>
       </button>
       <div class="tb-tg" role="radiogroup" aria-label="الهدف">${[33, 100, 0].map((t) => `<button type="button" data-t="${t}" class="${t === st.t ? "on" : ""}">${t ? ar(t) : "مفتوح"}</button>`).join("")}</div>
       <div class="tb-row"><span>المجموع: <b id="tbTot">${ar(st.total)}</b></span><button type="button" class="btn ghost" id="tbReset">تصفير العدّاد</button></div>
     </section>`;
   }
-  function mountTasbih() {
-    const st = ls.json("mahajja-tasbih", { c: 0, t: 33, p: 0, total: 0 });
+  function mountTasbih(dk) {
+    const st = ls.json(tbKey(dk), { c: 0, t: 33, p: 0, total: 0 });
     const $ = (id) => document.getElementById(id);
-    const save = () => ls.set("mahajja-tasbih", JSON.stringify(st));
+    const save = () => ls.set(tbKey(dk), JSON.stringify(st));
     const L = 2 * Math.PI * 54;
     const paint = () => {
       $("tbC").textContent = ar(st.c);
       $("tbTot").textContent = ar(st.total);
       $("tbT").textContent = st.t ? "من " + ar(st.t) : "";
-      $("tbPhT").textContent = PHRASES[st.p] || PHRASES[0];
+      if (dk) $("tbPhT").textContent = PHRASES[st.p] || PHRASES[0];
       const frac = st.t ? (st.c % st.t || (st.c ? st.t : 0)) / st.t : 0;
       $("tbArc").style.strokeDasharray = L;
       $("tbArc").style.strokeDashoffset = L * (1 - frac);
@@ -271,7 +274,7 @@
     view(area, seg, params, h) {
       if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, seg[1] === "j" ? "j" : "s", Number(seg[2]));
       if (area === "adhkar") return !seg[1] ? adhkarIndex(h) : adhkarCat(h, Number(seg[1]));
-      if (area === "tasbih") return tasbih(h);
+      if (area === "tasbih") return tasbih(h, seg[1] === "adhkar");
       return null;
     },
     mount(area, seg, params, h) {
@@ -281,7 +284,7 @@
         return !seg[1] ? mountMushafIndex(h) : mountMushafRead(h, seg[1] === "j" ? "j" : "s", Number(seg[2]), params);
       }
       if (area === "adhkar") return !seg[1] ? mountAdhkarIndex(h) : mountAdhkarCat(h, Number(seg[1]));
-      if (area === "tasbih") return mountTasbih();
+      if (area === "tasbih") return mountTasbih(seg[1] === "adhkar");
     },
   };
 })();
