@@ -2392,3 +2392,18 @@ body { background: var(--paper); }
 :root:not([data-theme="dark"]) .app-ui .empty { color: #1A1A1A !important; font-weight: 500; border-color: #C9CEDA; }
 :root:not([data-theme="dark"]) .app-ui .muted { opacity: 1 !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="dark"]) { --muted: #B4ABBC; } :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .page-head p, :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .crumbs, :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .crumbs span, :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .empty { color: var(--ink) !important; } :root:not([data-theme="light"]):not([data-theme="dark"]) .app-ui .crumbs a { color: var(--rose) !important; } }
+/* خط المسيري لكامل المنصة (القرآن والحديث يبقيان بخط أميري) */
+:root { --font: "El Messiri", system-ui, sans-serif; --font-head: "El Messiri", system-ui, sans-serif; }
+body, button, input, select, textarea, .btn { font-family: var(--font); }
+/* الواجهة: الشعار مكبَّر في الوسط، دون نص التعريف */
+.app-ui .hero-slim .hero-text { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; }
+.app-ui .hero-slim .hero-text > * { flex-basis: auto; }
+.app-ui .hero-slim .hero-logo { display: block; width: 104px !important; height: 104px !important; margin: 0 auto 8px !important; border: 3px solid #fff; box-shadow: 0 8px 22px rgba(41,37,74,.22); background: #29254A; }
+.app-ui .hero-slim .hijri { margin: 0 auto; }
+.app-ui .hero-slim h1 { margin: 8px 0 2px !important; }
+.app-ui .hero-slim .slogan { margin: 0 0 6px !important; }
+.app-ui .hero-slim .ph-share-row, .app-ui .hero-slim .head-share { justify-content: center; }
+.app-ui .hero-slim .hadith, .app-ui .hero-slim blockquote { text-align: center; }
+/* نص التعريف في صفحة إنشاء الحساب */
+.reg-about { margin: 0 0 4px; padding: 10px 12px; border-radius: 14px; background: #F6EBEC; color: #1F1D33; font-size: .86rem; line-height: 1.75; text-align: center; }
+:root[data-theme="dark"] .reg-about { background: var(--surface-2); color: var(--ink); }

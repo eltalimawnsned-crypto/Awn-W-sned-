@@ -142,10 +142,9 @@
     <section class="hero hero-slim">
       <div class="wrap hero-inner">
         <div class="hero-text">
-          <img class="hero-logo" src="assets/logo-mahajja.png" alt="شعار معهد المحجة البيضاء" width="72" height="72">
+          <img class="hero-logo" src="assets/logo-splash.png" alt="شعار معهد المحجة البيضاء" width="104" height="104">
           ${hijriToday() ? `<p class="hijri">${esc(hijriToday())}</p>` : ""}
           <h1>${esc(SITE.name)}</h1>
-          <p class="lead">${esc(SITE.mission)}</p>
           <p class="slogan">«${esc(SITE.slogan)}»</p>
           ${headShare([SITE.name + " — «" + SITE.slogan + "»", "#/"])}
         </div>
@@ -693,6 +692,7 @@
         </form>
         <form class="form" data-form="register" data-pane="register" ${reg ? "" : "hidden"}>
           ${open ? `
+          <p class="reg-about">${esc(SITE.mission)}</p>
           <label>الاسم الكامل<input name="name" required minlength="3" autocomplete="name"></label>
           <label>رقم الهاتف<input type="tel" name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="22 33 44 55"></label>
           <label>كلمة المرور <small class="muted">(6 أحرف أو أرقام على الأقل)</small>${pwInput("password", "new-password", 'minlength="6"')}</label>
