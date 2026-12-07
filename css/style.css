@@ -2609,3 +2609,7 @@ body.app-ui[data-area="home"] .site-footer .foot-bottom { margin-top: 8px !impor
 .mx-size button { display: grid; place-items: center; width: 42px; height: 38px; padding: 0; }
 .mx-size button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mx-tabs button { padding: 9px 4px; }
+.app-ui .topic-card.mushaf-tc { background: linear-gradient(135deg, #29254A, #3B3566) !important; border-color: transparent !important; }
+.app-ui .topic-card.mushaf-tc b { color: #fff !important; }
+.app-ui .topic-card.mushaf-tc small { color: #F3E3E5 !important; }
+.app-ui .topic-card.mushaf-tc .topic-ic { background: rgba(255,255,255,.16) !important; color: #fff !important; }

@@ -116,6 +116,15 @@
   /* بطاقة موضوع في فضاء الطلاب: صورة واسعة + العنوان + زر الدخول */
   /* أيقونات مجموعات فضاء الطلاب */
   const GROUP_ICON = { "g-quran": "quran", "g-iman": "sparkles", "g-sunnah": "hadith", "g-fiqh": "scale" };
+  /* المصحف الشريف: أول بطاقة داخل مجموعة «القرآن الكريم» */
+  const mushafCard = () => `
+    <a class="topic-card mushaf-tc" href="#/mushaf">
+      <span class="topic-body">
+        <span class="topic-ic" aria-hidden="true">${ic("book")}</span>
+        <b>المصحف الشريف</b>
+        <small>ورش · قالون · حفص</small>
+      </span>
+    </a>`;
   const topicCard = (t) => {
     const n = state.series.filter((s) => s.cat === t.id).length + state.library.filter((i) => isAV(i) && i.cat === t.id).length;
     return `
@@ -431,13 +440,12 @@
         <input type="search" name="q" value="${esc(q)}" placeholder="ابحث عن متن أو سلسلة أو حلقة أو مقال…" aria-label="بحث في فضاء الطلاب">
         <button class="btn">بحث</button>
       </form>
-      ${q ? "" : `<div class="mx-entry"><a class="mx-card wide" href="#/mushaf"><span class="mx-card-ic">${ic("quran")}</span><span><b>المصحف الشريف</b><small>برواية ورش وقالون وحفص — بخط مجمع الملك فهد</small></span><i aria-hidden="true">‹</i></a></div>`}
       ${spaceResults(q)}
       ${q ? "" : `<nav class="grp-nav" aria-label="أقسام فضاء الطلاب">${groupsOf(topics()).map(({ g }, i) => `
         <a href="#/space?g=${esc(g.id)}" class="grp-dot g${i % 4}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><b>${esc(g.name)}</b></a>`).join("")}</nav>`}
       ${groupsOf(topics()).map(({ g, items }, i) => `
-        <div class="grp-head g${i % 4}" id="grp-${esc(g.id)}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><span><h2>${esc(g.name)}</h2><small>${arNum(items.length)} أقسام</small></span></div>
-        <div class="topic-grid grp-grid g${i % 4} mb">${items.map(topicCard).join("")}</div>`).join("")}
+        <div class="grp-head g${i % 4}" id="grp-${esc(g.id)}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><span><h2>${esc(g.name)}</h2><small>${arNum(items.length + (g.id === "g-quran" ? 1 : 0))} أقسام</small></span></div>
+        <div class="topic-grid grp-grid g${i % 4} mb">${g.id === "g-quran" ? mushafCard() : ""}${items.map(topicCard).join("")}</div>`).join("")}
       <p class="note mt">ⓘ الاختبارات والامتحانات والشهادات في قسم <a href="#/courses">الدورات المتاحة</a>.</p>
     </section>`;
   }
