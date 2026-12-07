@@ -2463,3 +2463,141 @@ body.app-ui[data-area="home"] .site-footer .foot-bottom { margin-top: 8px !impor
 /* الأيقونات: ارتفاع موحّد وعرض حسب الرسم، في وسط البطاقة */
 .app-ui .home-grid .lib-feature .cover-img { width: auto !important; max-width: 86% !important; height: 68px !important; margin: 0 auto 4px !important; display: block; object-fit: contain !important; filter: drop-shadow(0 3px 6px rgba(41,37,74,.10)); }
 .reg-about { margin: 8px 0 0 !important; }
+
+/* ===== المصحف · الأذكار · المسبحة ===== */
+@font-face { font-family: "warsh10"; src: url("../assets/quran/fonts/warsh.10.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "qaloon10"; src: url("../assets/quran/fonts/qaloon.10.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "hafs18"; src: url("../assets/quran/fonts/hafs.18.woff2") format("woff2"); font-display: block; }
+.mx-entry { display: grid; gap: 10px; margin: 0 0 16px; }
+.mx-entry.two { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.mx-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: #fff; border: 1.5px solid #E3E1EC; box-shadow: 0 4px 14px rgba(41,37,74,.07); color: var(--navy); text-decoration: none; }
+.mx-card b { display: block; font-size: 1.05rem; color: var(--navy); }
+.mx-card small { display: block; font-size: .8rem; color: #3A3D4D; line-height: 1.5; margin-top: 2px; }
+.mx-card i { margin-inline-start: auto; font-style: normal; font-size: 1.6rem; color: var(--navy); }
+.mx-card-ic { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--navy); color: #fff; }
+.mx-card-ic .ic { width: 26px; height: 26px; }
+.mx-card.rose .mx-card-ic { background: #9C5560; }
+.mx-card.wide { background: linear-gradient(135deg, #29254A, #3B3566); border: 0; }
+.mx-card.wide b, .mx-card.wide small, .mx-card.wide i { color: #fff; }
+.mx-card.wide small { opacity: .9; }
+.mx-card.wide .mx-card-ic { background: rgba(255,255,255,.14); }
+.mx-entry.two .mx-card { flex-direction: column; text-align: center; gap: 8px; }
+
+.mx-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; background: #F4F6F9; border-radius: 16px; margin-bottom: 14px; }
+.mx-seg button { border: 0; background: transparent; border-radius: 12px; padding: 9px 4px; font: inherit; color: var(--navy); cursor: pointer; }
+.mx-seg button b { display: block; font-size: 1.05rem; }
+.mx-seg button small { display: block; font-size: .72rem; color: #3A3D4D; }
+.mx-seg button.on { background: var(--navy); box-shadow: 0 3px 10px rgba(41,37,74,.25); }
+.mx-seg button.on b, .mx-seg button.on small { color: #fff; }
+.mx-cont { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #F6EBEC; color: var(--navy); text-decoration: none; margin-bottom: 14px; }
+.mx-cont small { display: block; font-size: .78rem; color: #6B3F46; }
+.mx-cont b { display: block; }
+.mx-cont i { margin-inline-start: auto; font-style: normal; font-size: 1.5rem; }
+.mx-cont-ic { width: 40px; height: 40px; border-radius: 12px; background: #9C5560; color: #fff; display: grid; place-items: center; flex: none; }
+.mx-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.mx-tabs button { flex: 1; border: 1.5px solid #E3E1EC; background: #fff; border-radius: 12px; padding: 9px; font: inherit; font-weight: 600; color: var(--navy); cursor: pointer; }
+.mx-tabs button.on { border-color: var(--navy); background: #EEEDF5; }
+.mx-filter { width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1.5px solid #D9D7E4; padding: 0 14px; font: inherit; font-size: 1rem; color: #14121F; background: #fff; margin-bottom: 12px; }
+.mx-list { display: grid; gap: 6px; }
+.mx-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px; background: #fff; border: 1px solid #EAE8F1; color: #14121F; text-decoration: none; }
+.mx-row[hidden] { display: none; }
+.mx-num { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #EEEDF5; color: var(--navy); font-weight: 700; font-size: .9rem; }
+.mx-name { font-size: 1.05rem; color: var(--navy); }
+.mx-row small { margin-inline-start: auto; color: #3A3D4D; font-size: .8rem; text-align: left; }
+.mx-src { margin-top: 16px; font-size: .82rem; color: #3A3D4D; background: #F4F6F9; border-radius: 12px; padding: 10px 12px; line-height: 1.7; }
+.mx-loading { text-align: center; color: #3A3D4D; padding: 30px 0; }
+.mx-spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #D9D7E4; border-top-color: var(--navy); border-radius: 50%; animation: mxspin .8s linear infinite; vertical-align: -3px; }
+@keyframes mxspin { to { transform: rotate(360deg); } }
+.mx-h { font-size: 1rem; color: var(--navy); margin: 6px 0 8px; }
+.mx-h small { color: #3A3D4D; font-weight: 500; }
+.mx-h[hidden], .mx-chips[hidden] { display: none; }
+.mx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.mx-chips a { padding: 7px 12px; border-radius: 999px; background: #F6EBEC; color: #6B2F38; text-decoration: none; font-size: .88rem; font-weight: 600; }
+
+/* القارئ */
+.mx-read { max-width: 760px; margin: 0 auto; padding: 0 12px 24px; }
+.mx-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 2px; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-bottom: 1px solid #EAE8F1; }
+.mx-back { color: var(--navy); text-decoration: none; font-weight: 700; white-space: nowrap; padding: 6px 10px; border-radius: 10px; background: #EEEDF5; font-size: .9rem; }
+.mx-bar-t { flex: 1; text-align: center; color: var(--navy); font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-size { display: flex; gap: 4px; }
+.mx-size button, .mx-reset { border: 1.5px solid #D9D7E4; background: #fff; border-radius: 10px; padding: 5px 9px; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; white-space: nowrap; }
+.mx-rwline { text-align: center; font-size: .8rem; color: #3A3D4D; margin: 8px 0 4px; }
+.mx-rwline a { color: #9C5560; }
+.mx-page { --mx-fs: 1.8rem; }
+.mx-sh { margin: 18px 0 8px; border: 2px solid #B9A06A; border-radius: 14px; padding: 4px; background: #FBF7EE; }
+.mx-sh span { display: block; text-align: center; border: 1px solid #D8C79E; border-radius: 10px; padding: 8px; font-family: "Amiri", serif; font-weight: 700; font-size: 1.35rem; color: #29254A; }
+.mx-bas { text-align: center; font-size: var(--mx-fs); margin: 6px 0 4px; color: #14121F; }
+.mx-text { text-align: justify; text-align-last: center; font-size: var(--mx-fs); line-height: 2.15; color: #14121F; margin: 0 0 8px; word-spacing: .04em; }
+.rw-warsh .mx-text, .rw-warsh .mx-bas { font-family: "warsh10", "Amiri Quran", serif; }
+.rw-qaloon .mx-text, .rw-qaloon .mx-bas { font-family: "qaloon10", "Amiri Quran", serif; }
+.rw-hafs .mx-text, .rw-hafs .mx-bas { font-family: "hafs18", "Amiri Quran", serif; }
+.mx-a { border-radius: 6px; transition: background .6s; }
+.mx-a.hl { background: #F6EBEC; }
+.mx-pn { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.mx-pn .btn { font-size: .9rem; }
+
+/* بطاقات الذكر */
+.mx .mx-bar { margin: 0 -2px 12px; }
+.dk { background: #fff; border: 1.5px solid #EAE8F1; border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(41,37,74,.05); transition: opacity .3s, border-color .3s; }
+.dk-t { margin: 0 0 12px; font-size: 1.12rem; line-height: 2; color: #14121F; white-space: pre-line; }
+.dk-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px dashed #E3E1EC; padding-top: 10px; }
+.dk-rep { font-size: .85rem; color: #3A3D4D; font-weight: 600; }
+.dk-btn { min-width: 64px; height: 48px; border-radius: 14px; border: 0; background: var(--navy); color: #fff; font: inherit; font-size: 1.15rem; cursor: pointer; box-shadow: 0 3px 10px rgba(41,37,74,.25); }
+.dk-btn:active { transform: scale(.95); }
+.dk.done { opacity: .6; border-color: #556B2F; }
+.dk.done .dk-btn { background: #556B2F; }
+
+/* المسبحة */
+.tb { text-align: center; }
+.tb-ph { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+.tb-ph::-webkit-scrollbar { display: none; }
+.tb-ph button { flex: none; border: 1.5px solid #E3E1EC; background: #fff; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--navy); cursor: pointer; }
+.tb-ph button.on { background: #9C5560; border-color: #9C5560; color: #fff; }
+.tb-ring { position: relative; width: min(74vw, 290px); aspect-ratio: 1; margin: 18px auto; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; display: block; }
+.tb-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.tb-bg { fill: #fff; stroke: #EEEDF5; stroke-width: 9; }
+.tb-fg { fill: none; stroke: var(--navy); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset .25s; }
+.tb-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.tb-in b { font-size: 4rem; line-height: 1; color: var(--navy); }
+.tb-in small { font-size: .95rem; color: #3A3D4D; font-weight: 600; }
+.tb-ring:active .tb-in b { transform: scale(.94); }
+.tb-ring.pulse { animation: tbpulse .6s; }
+@keyframes tbpulse { 50% { transform: scale(1.05); } }
+.tb-tg { display: inline-flex; gap: 6px; padding: 5px; background: #F4F6F9; border-radius: 14px; }
+.tb-tg button { border: 0; background: transparent; border-radius: 10px; padding: 8px 16px; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; }
+.tb-tg button.on { background: var(--navy); color: #fff; }
+.tb-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; color: #14121F; }
+
+/* المصحف والأذكار: الوضع الليلي */
+:root[data-theme="dark"] .mx-card, :root[data-theme="dark"] .mx-row, :root[data-theme="dark"] .mx-tabs button, :root[data-theme="dark"] .mx-filter, :root[data-theme="dark"] .dk, :root[data-theme="dark"] .tb-ph button, :root[data-theme="dark"] .mx-size button, :root[data-theme="dark"] .mx-reset { background: var(--surface); border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .mx-card b, :root[data-theme="dark"] .mx-name, :root[data-theme="dark"] .mx-bar-t, :root[data-theme="dark"] .mx-back, :root[data-theme="dark"] .tb-in b, :root[data-theme="dark"] .mx-h, :root[data-theme="dark"] .mx-seg button b, :root[data-theme="dark"] .mx-tabs button, :root[data-theme="dark"] .tb-tg button, :root[data-theme="dark"] .mx-size button, :root[data-theme="dark"] .mx-reset, :root[data-theme="dark"] .mx-num { color: var(--ink); }
+:root[data-theme="dark"] .mx-card small, :root[data-theme="dark"] .mx-row small, :root[data-theme="dark"] .mx-src, :root[data-theme="dark"] .mx-loading, :root[data-theme="dark"] .mx-rwline, :root[data-theme="dark"] .dk-rep, :root[data-theme="dark"] .tb-in small, :root[data-theme="dark"] .mx-seg button small, :root[data-theme="dark"] .mx-h small { color: var(--muted); }
+:root[data-theme="dark"] .mx-seg, :root[data-theme="dark"] .tb-tg, :root[data-theme="dark"] .mx-src, :root[data-theme="dark"] .mx-back, :root[data-theme="dark"] .mx-num, :root[data-theme="dark"] .mx-tabs button.on { background: var(--surface-2); }
+:root[data-theme="dark"] .mx-cont, :root[data-theme="dark"] .mx-chips a { background: var(--surface-2); color: var(--ink); }
+:root[data-theme="dark"] .mx-cont small { color: var(--rose); }
+:root[data-theme="dark"] .mx-bar { background: color-mix(in srgb, var(--paper) 94%, transparent); border-color: var(--line); }
+:root[data-theme="dark"] .mx-text, :root[data-theme="dark"] .mx-bas, :root[data-theme="dark"] .dk-t, :root[data-theme="dark"] .tb-row { color: var(--ink); }
+:root[data-theme="dark"] .mx-sh { background: var(--surface-2); border-color: #8C7A50; }
+:root[data-theme="dark"] .mx-sh span { color: var(--ink); border-color: #6F6243; }
+:root[data-theme="dark"] .mx-a.hl { background: var(--surface-2); }
+:root[data-theme="dark"] .tb-bg { fill: var(--surface); stroke: var(--line); }
+:root[data-theme="dark"] .tb-fg { stroke: var(--rose); }
+:root[data-theme="dark"] .mx-seg button.on, :root[data-theme="dark"] .tb-tg button.on, :root[data-theme="dark"] .dk-btn { background: var(--rose); color: #29254A; }
+:root[data-theme="dark"] .mx-seg button.on b, :root[data-theme="dark"] .mx-seg button.on small { color: #29254A; }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-card, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-row, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-tabs button, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-filter, :root:not([data-theme="light"]):not([data-theme="dark"]) .dk, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-ph button, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-size button, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-reset { background: var(--surface); border-color: var(--line); color: var(--ink); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-card b, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-name, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-bar-t, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-back, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-in b, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-h, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button b, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-tabs button, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-tg button, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-size button, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-reset, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-num { color: var(--ink); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-card small, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-row small, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-src, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-loading, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-rwline, :root:not([data-theme="light"]):not([data-theme="dark"]) .dk-rep, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-in small, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button small, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-h small { color: var(--muted); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-tg, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-src, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-back, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-num, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-tabs button.on { background: var(--surface-2); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-cont, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-chips a { background: var(--surface-2); color: var(--ink); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-cont small { color: var(--rose); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-bar { background: color-mix(in srgb, var(--paper) 94%, transparent); border-color: var(--line); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-text, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-bas, :root:not([data-theme="light"]):not([data-theme="dark"]) .dk-t, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-row { color: var(--ink); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-sh { background: var(--surface-2); border-color: #8C7A50; }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-sh span { color: var(--ink); border-color: #6F6243; }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-a.hl { background: var(--surface-2); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .tb-bg { fill: var(--surface); stroke: var(--line); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .tb-fg { stroke: var(--rose); }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button.on, :root:not([data-theme="light"]):not([data-theme="dark"]) .tb-tg button.on, :root:not([data-theme="light"]):not([data-theme="dark"]) .dk-btn { background: var(--rose); color: #29254A; }
+:root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button.on b, :root:not([data-theme="light"]):not([data-theme="dark"]) .mx-seg button.on small { color: #29254A; }
+}

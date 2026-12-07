@@ -1,0 +1,287 @@
+/* المصحف الشريف (ورش · قالون · حفص) · الأذكار من حصن المسلم · المسبحة
+   النصوص تُحمَّل كما هي من ملفات المصادر (assets/quran · assets/adhkar) دون أي تعديل. */
+(function () {
+  "use strict";
+  const RW = { warsh: "ورش عن نافع", qaloon: "قالون عن نافع", hafs: "حفص عن عاصم" };
+  const RW_SHORT = { warsh: "ورش", qaloon: "قالون", hafs: "حفص" };
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } },
+    json(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } },
+  };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ar = (n) => Number(n).toLocaleString("ar");
+  const cache = {};
+  const load = (url) => cache[url] || (cache[url] = fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { delete cache[url]; throw e; }));
+  const riwaya = () => { const r = ls.get("mahajja-riwaya", "warsh"); return RW[r] ? r : "warsh"; };
+  const quran = (r) => load("assets/quran/" + r + ".json");
+  const hisn = () => load("assets/adhkar/hisn.json");
+  const loading = `<p class="mx-loading"><span class="mx-spin"></span> جارٍ التحميل…</p>`;
+  const failed = `<p class="mx-loading">تعذّر التحميل. تحقّقوا من الاتصال ثم أعيدوا المحاولة.</p>`;
+  const back = (href, label) => `<a class="mx-back" href="${href}">› ${label}</a>`;
+
+  /* ================= المصحف ================= */
+  function mushafIndex(h) {
+    const r = riwaya();
+    const last = ls.json("mahajja-mushaf-last", null);
+    return `
+    ${h.pageHead("المصحف الشريف", "اقرؤوا القرآن الكريم برواية ورش أو قالون أو حفص، بنصّ مجمع الملك فهد لطباعة المصحف الشريف وخطّه.", [["الرئيسية", "#/"], ["فضاء الطلاب", "#/space"], ["المصحف الشريف"]])}
+    <section class="wrap section narrow mx">
+      <div class="mx-seg" role="radiogroup" aria-label="اختيار الرواية">${Object.keys(RW).map((k) => `
+        <button type="button" role="radio" aria-checked="${k === r}" class="${k === r ? "on" : ""}" data-mx-rw="${k}"><b>${RW_SHORT[k]}</b><small>${RW[k].replace(RW_SHORT[k] + " ", "")}</small></button>`).join("")}</div>
+      ${last && last.s ? `<a class="mx-cont" href="#/mushaf/s/${last.s}?a=${last.a || 1}"><span class="mx-cont-ic">${h.ic("book")}</span><span><small>تابعوا القراءة</small><b id="mxContT">سورة رقم ${ar(last.s)} · الآية ${ar(last.a || 1)}</b></span><i>‹</i></a>` : ""}
+      <div class="mx-tabs" role="tablist"><button type="button" class="on" data-mx-tab="s">السور</button><button type="button" data-mx-tab="j">الأجزاء</button></div>
+      <input class="mx-filter" type="search" id="mxFilter" placeholder="ابحثوا باسم السورة أو رقمها…" aria-label="بحث عن سورة">
+      <div id="mxList">${loading}</div>
+      <p class="mx-src">ⓘ النصّ والخطّ من إصدارات <b>مجمع الملك فهد لطباعة المصحف الشريف</b> بالمدينة المنورة (رواية ${RW[r]}).</p>
+    </section>`;
+  }
+  async function mountMushafIndex(h) {
+    const r = riwaya();
+    const box = document.getElementById("mxList");
+    let d;
+    try { d = await quran(r); } catch (e) { box.innerHTML = failed; return; }
+    if (!document.body.contains(box)) return;
+    const last = ls.json("mahajja-mushaf-last", null);
+    const ct = document.getElementById("mxContT");
+    if (ct && last && d.s[last.s - 1]) ct.textContent = "سورة " + d.s[last.s - 1][0] + " · الآية " + ar(last.a || 1);
+    const surahs = d.s.map((s, i) => `<a class="mx-row" href="#/mushaf/s/${i + 1}" data-q="${esc(s[0] + " " + (i + 1))}"><span class="mx-num">${ar(i + 1)}</span><b class="mx-name">${esc(s[0])}</b><small>${ar(s[1].length)} آية</small></a>`).join("");
+    const juz = d.j.map((j, i) => `<a class="mx-row" href="#/mushaf/j/${i + 1}" data-q="${ar(i + 1)} ${i + 1}"><span class="mx-num">${ar(i + 1)}</span><b class="mx-name">الجزء ${ar(i + 1)}</b><small>يبدأ من ${esc(d.s[j[0] - 1][0])} · ${ar(j[1])}</small></a>`).join("");
+    let tab = "s";
+    const paint = () => {
+      box.innerHTML = `<div class="mx-list">${tab === "s" ? surahs : juz}</div>`;
+      filter();
+    };
+    const fl = document.getElementById("mxFilter");
+    const filter = () => {
+      const q = (fl.value || "").trim().replace(/[ًٌٍَُِّْـ]/g, "");
+      box.querySelectorAll(".mx-row").forEach((a) => { a.hidden = !!q && !a.dataset.q.replace(/[ًٌٍَُِّْ]/g, "").includes(q); });
+    };
+    fl.addEventListener("input", filter);
+    document.querySelectorAll("[data-mx-tab]").forEach((b) => b.addEventListener("click", () => {
+      tab = b.dataset.mxTab;
+      document.querySelectorAll("[data-mx-tab]").forEach((x) => x.classList.toggle("on", x === b));
+      fl.placeholder = tab === "s" ? "ابحثوا باسم السورة أو رقمها…" : "رقم الجزء…";
+      paint();
+    }));
+    paint();
+  }
+
+  function mushafRead(h, kind, n) {
+    const r = riwaya();
+    return `
+    <section class="mx-read rw-${r}">
+      <div class="mx-bar">
+        ${back("#/mushaf", "الفهرس")}
+        <b class="mx-bar-t" id="mxTitle">${kind === "j" ? "الجزء " + ar(n) : "…"}</b>
+        <span class="mx-size"><button type="button" data-mx-size="-1" aria-label="تصغير الخط">أ−</button><button type="button" data-mx-size="1" aria-label="تكبير الخط">أ+</button></span>
+      </div>
+      <div class="mx-rwline">رواية ${RW[r]} · <a href="#/mushaf">تغيير الرواية</a></div>
+      <div class="mx-page" id="mxPage">${loading}</div>
+      <nav class="mx-pn" id="mxPN"></nav>
+    </section>`;
+  }
+  const surahHead = (d, si, r) => {
+    const name = d.s[si - 1][0];
+    const bas = si !== 9 && !(r === "hafs" && si === 1);
+    return `<header class="mx-sh"><span>سورة ${esc(name)}</span></header>${bas ? `<p class="mx-bas">${esc(d.b)}</p>` : ""}`;
+  };
+  const ayat = (d, si, from, to) => d.s[si - 1][1].slice(from - 1, to).map((t, k) => `<span class="mx-a" id="a${si}-${from + k}" data-s="${si}" data-a="${from + k}">${esc(t)}</span> `).join("");
+  async function mountMushafRead(h, kind, n, params) {
+    const r = riwaya();
+    const page = document.getElementById("mxPage");
+    let d;
+    try { d = await quran(r); } catch (e) { page.innerHTML = failed; return; }
+    if (!document.body.contains(page)) return;
+    const pn = document.getElementById("mxPN");
+    let html = "";
+    if (kind === "s") {
+      if (!(n >= 1 && n <= 114)) { page.innerHTML = failed; return; }
+      document.getElementById("mxTitle").textContent = "سورة " + d.s[n - 1][0];
+      document.title = "سورة " + d.s[n - 1][0] + " — المصحف الشريف";
+      html = surahHead(d, n, r) + `<p class="mx-text">${ayat(d, n, 1, d.s[n - 1][1].length)}</p>`;
+      pn.innerHTML = (n > 1 ? `<a class="btn ghost" href="#/mushaf/s/${n - 1}">› ${esc(d.s[n - 2][0])}</a>` : "<span></span>") + (n < 114 ? `<a class="btn ghost" href="#/mushaf/s/${n + 1}">السورة التالية: ${esc(d.s[n][0])} ‹</a>` : "");
+    } else {
+      if (!(n >= 1 && n <= d.j.length)) { page.innerHTML = failed; return; }
+      const [s0, a0] = d.j[n - 1];
+      const end = d.j[n] ? [d.j[n][0], d.j[n][1]] : [115, 1];
+      for (let s = s0; s <= Math.min(end[0], 114); s++) {
+        const from = s === s0 ? a0 : 1;
+        const to = s === end[0] ? end[1] - 1 : d.s[s - 1][1].length;
+        if (to < from) continue;
+        html += (from === 1 ? surahHead(d, s, r) : "") + `<p class="mx-text">${ayat(d, s, from, to)}</p>`;
+      }
+      document.title = "الجزء " + ar(n) + " — المصحف الشريف";
+      pn.innerHTML = (n > 1 ? `<a class="btn ghost" href="#/mushaf/j/${n - 1}">› الجزء ${ar(n - 1)}</a>` : "<span></span>") + (n < d.j.length ? `<a class="btn ghost" href="#/mushaf/j/${n + 1}">الجزء ${ar(n + 1)} ‹</a>` : "");
+    }
+    page.innerHTML = html;
+    applySize();
+    /* الانتقال إلى آخر آية مقروءة */
+    const ta = params && Number(params.get("a"));
+    if (ta > 1) { const el = page.querySelector(`[data-a="${ta}"]`); if (el) setTimeout(() => { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); }, 60); }
+    /* حفظ موضع القراءة */
+    if ("IntersectionObserver" in window) {
+      let t;
+      const io = new IntersectionObserver((es) => {
+        const vis = es.filter((e) => e.isIntersecting).map((e) => e.target);
+        if (!vis.length) return;
+        const el = vis[0];
+        clearTimeout(t);
+        t = setTimeout(() => ls.set("mahajja-mushaf-last", JSON.stringify({ r, s: +el.dataset.s, a: +el.dataset.a })), 400);
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      page.querySelectorAll(".mx-a").forEach((el) => io.observe(el));
+    }
+    if (kind === "s" && !(ta > 1)) ls.set("mahajja-mushaf-last", JSON.stringify({ r, s: n, a: 1 }));
+  }
+  const SIZES = [1.35, 1.55, 1.8, 2.05, 2.35, 2.7];
+  function applySize() {
+    const i = Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 2)));
+    const p = document.getElementById("mxPage");
+    if (p) p.style.setProperty("--mx-fs", SIZES[i] + "rem");
+  }
+
+  /* ================= الأذكار (حصن المسلم) ================= */
+  const MAIN = ["أذكار الصباح والمساء", "أذكار النوم", "أذكار الاستيقاظ من النوم", "الأذكار بعد السلام من الصلاة", "الذكر عند الخروج من المنزل", "الذكر عند دخول المنزل", "دعاء دخول المسجد", "دعاء الخروج من المسجد", "أذكار الآذان", "دعاء الهم والحزن", "دعاء الكرب", "دعاء صلاة الاستخارة"];
+  const SRC = `<p class="mx-src">ⓘ من كتاب <b>«حصن المسلم من أذكار الكتاب والسنة»</b> للشيخ سعيد بن علي بن وهف القحطاني رحمه الله.</p>`;
+  function adhkarIndex(h) {
+    return `
+    ${h.pageHead("الأذكار — حصن المسلم", "أذكار اليوم والليلة والأدعية المأثورة، مع عدّاد لكل ذكر.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["الأذكار"]])}
+    <section class="wrap section narrow mx">
+      <a class="mx-cont tb-link" href="#/tasbih"><span class="mx-cont-ic">${h.ic("heart") || ""}</span><span><small>للتسبيح والعدّ</small><b>المسبحة الإلكترونية</b></span><i>‹</i></a>
+      <input class="mx-filter" type="search" id="mxFilter" placeholder="ابحثوا عن ذكر أو دعاء…" aria-label="بحث في الأذكار">
+      <div id="mxList">${loading}</div>
+      ${SRC}
+    </section>`;
+  }
+  async function mountAdhkarIndex() {
+    const box = document.getElementById("mxList");
+    let d;
+    try { d = await hisn(); } catch (e) { box.innerHTML = failed; return; }
+    if (!document.body.contains(box)) return;
+    const row = (c, i) => `<a class="mx-row" href="#/adhkar/${i + 1}" data-q="${esc(c[0])}"><span class="mx-num">${ar(i + 1)}</span><b class="mx-name">${esc(c[0])}</b><small>${ar(c[1].length)}</small></a>`;
+    const main = d.c.map((c, i) => [c, i]).filter(([c]) => MAIN.includes(c[0]));
+    box.innerHTML = `<h2 class="mx-h">الأذكار اليومية</h2><div class="mx-chips">${main.map(([c, i]) => `<a href="#/adhkar/${i + 1}">${esc(c[0])}</a>`).join("")}</div>
+      <h2 class="mx-h">جميع الأبواب <small>(${ar(d.c.length)})</small></h2><div class="mx-list">${d.c.map(row).join("")}</div>`;
+    const fl = document.getElementById("mxFilter");
+    fl.addEventListener("input", () => {
+      const q = fl.value.trim().replace(/[ًٌٍَُِّْ]/g, "");
+      box.querySelectorAll(".mx-row").forEach((a) => { a.hidden = !!q && !a.dataset.q.replace(/[ًٌٍَُِّْ]/g, "").includes(q); });
+      box.querySelectorAll(".mx-chips, .mx-h:first-child").forEach((x) => { x.hidden = !!q; });
+    });
+  }
+  function adhkarCat(h, n) {
+    return `
+    <section class="wrap section narrow mx">
+      <div class="mx-bar">${back("#/adhkar", "الأذكار")}<b class="mx-bar-t" id="mxTitle">…</b><button type="button" class="mx-reset" id="mxReset">إعادة العدّ</button></div>
+      <div id="mxList">${loading}</div>
+      <nav class="mx-pn" id="mxPN"></nav>
+      ${SRC}
+    </section>`;
+  }
+  async function mountAdhkarCat(h, n) {
+    const box = document.getElementById("mxList");
+    let d;
+    try { d = await hisn(); } catch (e) { box.innerHTML = failed; return; }
+    if (!document.body.contains(box)) return;
+    const c = d.c[n - 1];
+    if (!c) { box.innerHTML = failed; return; }
+    document.getElementById("mxTitle").textContent = c[0];
+    document.title = c[0] + " — حصن المسلم";
+    box.innerHTML = c[1].map((x, i) => `
+      <article class="dk" data-n="${x[1]}">
+        <p class="dk-t">${esc(x[0])}</p>
+        <div class="dk-f"><span class="dk-rep">${x[1] > 1 ? "يُقال " + ar(x[1]) + " مرات" : "مرة واحدة"}</span>
+          <button type="button" class="dk-btn" data-i="${i}" aria-label="عدّ"><b>${ar(x[1])}</b></button></div>
+      </article>`).join("");
+    if (h.markQuran) h.markQuran(box);
+    box.querySelectorAll(".dk-btn").forEach((b) => b.addEventListener("click", () => {
+      const card = b.closest(".dk");
+      let left = card.dataset.left != null ? +card.dataset.left : +card.dataset.n;
+      if (left <= 0) return;
+      left--;
+      card.dataset.left = left;
+      b.querySelector("b").textContent = left ? ar(left) : "✓";
+      if (navigator.vibrate) navigator.vibrate(left ? 12 : [30, 60, 30]);
+      if (!left) {
+        card.classList.add("done");
+        const nx = card.nextElementSibling;
+        if (nx) setTimeout(() => nx.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+      }
+    }));
+    document.getElementById("mxReset").addEventListener("click", () => box.querySelectorAll(".dk").forEach((card) => {
+      delete card.dataset.left; card.classList.remove("done"); card.querySelector(".dk-btn b").textContent = ar(card.dataset.n);
+    }));
+    const pn = document.getElementById("mxPN");
+    pn.innerHTML = (n > 1 ? `<a class="btn ghost" href="#/adhkar/${n - 1}">› ${esc(d.c[n - 2][0])}</a>` : "<span></span>") + (d.c[n] ? `<a class="btn ghost" href="#/adhkar/${n + 1}">${esc(d.c[n][0])} ‹</a>` : "");
+  }
+
+  /* ================= المسبحة ================= */
+  const PHRASES = ["سبحان الله", "الحمد لله", "الله أكبر", "لا إله إلا الله", "أستغفر الله", "سبحان الله وبحمده", "لا حول ولا قوة إلا بالله", "اللهم صلِّ على محمد"];
+  function tasbih(h) {
+    const st = ls.json("mahajja-tasbih", { c: 0, t: 33, p: 0, total: 0 });
+    return `
+    ${h.pageHead("المسبحة", "عدّاد للتسبيح والذكر: اضغطوا على الدائرة للعدّ.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["المسبحة"]])}
+    <section class="wrap section narrow mx tb">
+      <div class="tb-ph" id="tbPh">${PHRASES.map((p, i) => `<button type="button" class="${i === st.p ? "on" : ""}" data-p="${i}">${p}</button>`).join("")}</div>
+      <button type="button" class="tb-ring" id="tbRing" aria-label="تسبيحة">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="tb-bg"/><circle cx="60" cy="60" r="54" class="tb-fg" id="tbArc"/></svg>
+        <span class="tb-in"><small id="tbPhT">${PHRASES[st.p] || PHRASES[0]}</small><b id="tbC">${ar(st.c)}</b><small id="tbT"></small></span>
+      </button>
+      <div class="tb-tg" role="radiogroup" aria-label="الهدف">${[33, 100, 0].map((t) => `<button type="button" data-t="${t}" class="${t === st.t ? "on" : ""}">${t ? ar(t) : "مفتوح"}</button>`).join("")}</div>
+      <div class="tb-row"><span>المجموع: <b id="tbTot">${ar(st.total)}</b></span><button type="button" class="btn ghost" id="tbReset">تصفير العدّاد</button></div>
+    </section>`;
+  }
+  function mountTasbih() {
+    const st = ls.json("mahajja-tasbih", { c: 0, t: 33, p: 0, total: 0 });
+    const $ = (id) => document.getElementById(id);
+    const save = () => ls.set("mahajja-tasbih", JSON.stringify(st));
+    const L = 2 * Math.PI * 54;
+    const paint = () => {
+      $("tbC").textContent = ar(st.c);
+      $("tbTot").textContent = ar(st.total);
+      $("tbT").textContent = st.t ? "من " + ar(st.t) : "";
+      $("tbPhT").textContent = PHRASES[st.p] || PHRASES[0];
+      const frac = st.t ? (st.c % st.t || (st.c ? st.t : 0)) / st.t : 0;
+      $("tbArc").style.strokeDasharray = L;
+      $("tbArc").style.strokeDashoffset = L * (1 - frac);
+    };
+    $("tbRing").addEventListener("click", () => {
+      st.c++; st.total++;
+      const hit = st.t && st.c % st.t === 0;
+      if (navigator.vibrate) navigator.vibrate(hit ? [40, 80, 40] : 10);
+      if (hit) { $("tbRing").classList.remove("pulse"); void $("tbRing").offsetWidth; $("tbRing").classList.add("pulse"); }
+      save(); paint();
+    });
+    document.querySelectorAll(".tb-tg button").forEach((b) => b.addEventListener("click", () => {
+      st.t = +b.dataset.t; st.c = 0;
+      document.querySelectorAll(".tb-tg button").forEach((x) => x.classList.toggle("on", x === b));
+      save(); paint();
+    }));
+    document.querySelectorAll("#tbPh button").forEach((b) => b.addEventListener("click", () => {
+      st.p = +b.dataset.p; st.c = 0;
+      document.querySelectorAll("#tbPh button").forEach((x) => x.classList.toggle("on", x === b));
+      save(); paint();
+    }));
+    $("tbReset").addEventListener("click", () => { st.c = 0; st.total = 0; save(); paint(); });
+    paint();
+  }
+
+  /* ================= الربط مع التطبيق ================= */
+  window.MHX = {
+    view(area, seg, params, h) {
+      if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, seg[1] === "j" ? "j" : "s", Number(seg[2]));
+      if (area === "adhkar") return !seg[1] ? adhkarIndex(h) : adhkarCat(h, Number(seg[1]));
+      if (area === "tasbih") return tasbih(h);
+      return null;
+    },
+    mount(area, seg, params, h) {
+      if (area === "mushaf") {
+        document.querySelectorAll("[data-mx-rw]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-riwaya", b.dataset.mxRw); window.dispatchEvent(new HashChangeEvent("hashchange")); }));
+        document.querySelectorAll("[data-mx-size]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-mushaf-size", Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 2) + +b.dataset.mxSize))); applySize(); }));
+        return !seg[1] ? mountMushafIndex(h) : mountMushafRead(h, seg[1] === "j" ? "j" : "s", Number(seg[2]), params);
+      }
+      if (area === "adhkar") return !seg[1] ? mountAdhkarIndex(h) : mountAdhkarCat(h, Number(seg[1]));
+      if (area === "tasbih") return mountTasbih();
+    },
+  };
+})();

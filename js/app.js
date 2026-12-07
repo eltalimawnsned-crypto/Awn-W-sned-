@@ -289,6 +289,10 @@
     ${pageHead(n.title, "«" + n.slogan + "»", [["الرئيسية", "#/"], [n.title]], n.title + " — «" + n.slogan + "»")}
     <section class="wrap section narrow">
       <p class="noor-msg">${esc(n.mission)}</p>
+      <div class="mx-entry two">
+        <a class="mx-card" href="#/adhkar"><span class="mx-card-ic">${ic("hadith")}</span><span><b>الأذكار</b><small>من كتاب حصن المسلم</small></span></a>
+        <a class="mx-card rose" href="#/tasbih"><span class="mx-card-ic">${ic("sparkles")}</span><span><b>المسبحة</b><small>عدّاد للتسبيح والذكر</small></span></a>
+      </div>
       <h2 class="sec-title mt">محاور المشروع</h2>
       <div class="noor-rows">${axes.map((a, i) => `
         <details class="noor-row">
@@ -427,6 +431,7 @@
         <input type="search" name="q" value="${esc(q)}" placeholder="ابحث عن متن أو سلسلة أو حلقة أو مقال…" aria-label="بحث في فضاء الطلاب">
         <button class="btn">بحث</button>
       </form>
+      ${q ? "" : `<div class="mx-entry"><a class="mx-card wide" href="#/mushaf"><span class="mx-card-ic">${ic("quran")}</span><span><b>المصحف الشريف</b><small>برواية ورش وقالون وحفص — بخط مجمع الملك فهد</small></span><i aria-hidden="true">‹</i></a></div>`}
       ${spaceResults(q)}
       ${q ? "" : `<nav class="grp-nav" aria-label="أقسام فضاء الطلاب">${groupsOf(topics()).map(({ g }, i) => `
         <a href="#/space?g=${esc(g.id)}" class="grp-dot g${i % 4}"><span class="grp-ic">${ic(GROUP_ICON[g.id] || "book")}</span><b>${esc(g.name)}</b></a>`).join("")}</nav>`}
@@ -1642,6 +1647,7 @@
     else if (area === "verify") html = viewVerify(params);
     else if (area === "plan") html = viewNotFound(); // المخطط السنوي قيد النقاش: يُعرض في لوحة الإدارة فقط
     else if (area === "noor") html = viewNoor();
+    else if (["mushaf", "adhkar", "tasbih"].includes(area)) html = window.MHX ? MHX.view(area, seg, params, mxHelpers()) : viewNotFound();
     else if (area === "courses") html = seg[1] ? viewCourseInfo(seg[1]) : viewStudentCourses();
     else if (area === "about") html = viewAbout();
     else if (area === "settings") html = viewSettings();
@@ -1681,6 +1687,7 @@
     trackView(area, seg);
     enhanceAudio($("#app"));
     markQuran($("#app"));
+    if (window.MHX && ["mushaf", "adhkar", "tasbih"].includes(area)) MHX.mount(area, seg, params, mxHelpers());
     enhanceQuiz();
     fillInstall();
     window.scrollTo(0, 0);
@@ -1690,6 +1697,7 @@
     else if (navStack[navStack.length - 1] !== cur) navStack.push(cur);
   }
   const navStack = [];
+  const mxHelpers = () => ({ pageHead, ic, markQuran });
   /* الآيات القرآنية بين القوسين ﴿ ﴾ تُعرض بالخط العثماني */
   function markQuran(root) {
     if (!root || !root.textContent.includes("﴿")) return;
