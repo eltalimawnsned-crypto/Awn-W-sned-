@@ -68,6 +68,7 @@
     paint();
   }
 
+  const pagesMode = () => ls.get("mahajja-mushaf-mode", "pages") === "pages";
   function mushafRead(h, kind, n) {
     const r = riwaya();
     return `
@@ -75,12 +76,13 @@
       <div class="mx-bar">
         ${back("#/mushaf", "الفهرس")}
         <b class="mx-bar-t" id="mxTitle">${kind === "j" ? "الجزء " + ar(n) : kind === "h" ? "الحزب " + ar(n) : "…"}</b>
+        <button type="button" class="mx-mode" id="mxMode" title="${pagesMode() ? "عرض متصل" : "عرض الصفحات"}" aria-label="${pagesMode() ? "عرض متصل" : "عرض الصفحات"}">${pagesMode() ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg>'}</button>
         <button type="button" class="mx-tj${ls.get("mahajja-tajweed", "") === "1" ? " on" : ""}" id="mxTj" aria-pressed="${ls.get("mahajja-tajweed", "") === "1"}" title="ألوان التجويد"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="2.2" fill="#D9453E" stroke="none"/><circle cx="14" cy="7" r="2.2" fill="#3FA866" stroke="none"/><circle cx="17" cy="12.5" r="2.2" fill="#3B85C2" stroke="none"/><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.7-.9 1.4-1.8-.4-1.1.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/></svg><span>تجويد</span></button>
         <span class="mx-size"><button type="button" data-mx-size="-1" aria-label="تصغير الخط" title="تصغير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h7M6 8.5 9.5 12 6 15.5M22 12h-7M18 8.5 14.5 12 18 15.5"/></svg></button><button type="button" data-mx-size="1" aria-label="تكبير الخط" title="تكبير الخط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 12H2M5.5 8.5 2 12l3.5 3.5M14.5 12H22M18.5 8.5 22 12l-3.5 3.5"/></svg></button></span>
       </div>
       <div class="mx-rwline">رواية ${RW[r]} · <a href="#/mushaf">تغيير الرواية</a></div>
       <div class="mx-legend" id="mxLegend" hidden></div>
-      <div class="mx-page" id="mxPage">${loading}</div>
+      <div class="mx-page${pagesMode() ? " pmode" : ""}" id="mxPage">${loading}</div>
       <nav class="mx-pn" id="mxPN"></nav>
     </section>`;
   }
@@ -210,6 +212,19 @@
     }
     page.classList.toggle("hbr", !!SH);
     const pn = document.getElementById("mxPN");
+    bindBar(h, kind, n, page);
+    if (pagesMode() && d.p) {
+      if (lg) lg.hidden = true;
+      pn.innerHTML = "";
+      let sa;
+      if (kind === "p") sa = null;
+      else if (kind === "s") sa = [n, 1];
+      else { const L = kind === "h" ? d.h || [] : d.j; sa = L[n - 1]; }
+      const ta0 = params && Number(params.get("a")), ts0 = params && Number(params.get("s"));
+      if (ta0 >= 1) sa = [ts0 || (kind === "s" ? n : sa ? sa[0] : 1), ta0];
+      const pg = kind === "p" && !(ta0 >= 1) ? n : sa && d.p[sa[0] - 1] ? d.p[sa[0] - 1][sa[1] - 1] || 1 : 1;
+      return mountPages(h, d, r, page, pg);
+    }
     let html = "";
     if (kind === "s") {
       if (!(n >= 1 && n <= 114)) { page.innerHTML = failed; return; }
@@ -250,7 +265,14 @@
       page.querySelectorAll(".mx-a").forEach((el) => io.observe(el));
     }
     if (kind === "s" && !(ta > 1)) ls.set("mahajja-mushaf-last", JSON.stringify({ r, s: n, a: 1 }));
-    /* زر ألوان التجويد: إعادة الرسم في المكان نفسه */
+  }
+  /* أزرار الشريط: ألوان التجويد · نمط العرض — إعادة الرسم من الموضع نفسه */
+  function bindBar(h, kind, n, page) {
+    const here = () => {
+      if (page.classList.contains("pmode")) { const f = curPageFirst(); return new URLSearchParams(f ? "s=" + f[0] + "&a=" + f[1] : ""); }
+      const vis = [...page.querySelectorAll(".mx-a")].find((el) => el.getBoundingClientRect().bottom > 120);
+      return new URLSearchParams(vis ? "s=" + vis.dataset.s + "&a=" + vis.dataset.a : "");
+    };
     const tb = document.getElementById("mxTj");
     if (tb && !tb.dataset.bound) {
       tb.dataset.bound = "1";
@@ -258,11 +280,108 @@
         const on = ls.get("mahajja-tajweed", "") !== "1";
         ls.set("mahajja-tajweed", on ? "1" : "0");
         tb.classList.toggle("on", on); tb.setAttribute("aria-pressed", on);
-        const vis = [...page.querySelectorAll(".mx-a")].find((el) => el.getBoundingClientRect().bottom > 120);
-        page.innerHTML = loading;
-        mountMushafRead(h, kind, n, new URLSearchParams(vis ? "s=" + vis.dataset.s + "&a=" + vis.dataset.a : ""));
+        const at = here(); page.innerHTML = loading;
+        mountMushafRead(h, kind, n, at);
       });
     }
+    const mb = document.getElementById("mxMode");
+    if (mb && !mb.dataset.bound) {
+      mb.dataset.bound = "1";
+      mb.addEventListener("click", () => {
+        const at = here();
+        ls.set("mahajja-mushaf-mode", pagesMode() ? "scroll" : "pages");
+        const sa = at.get("a") ? "?s=" + at.get("s") + "&a=" + at.get("a") : "";
+        const nh = "#/mushaf/s/" + (at.get("s") || 1) + sa.replace(/^\?s=\d+&/, "?");
+        if (location.hash === nh) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = nh;
+      });
+    }
+  }
+
+  /* ================= عرض الصفحات (مثل المصحف المطبوع) ================= */
+  const LG_SHORT = { hafs: { "#B4B4B4": "لا يُلفظ", "#45BC73": "غنّة", "#1FAA94": "إخفاء مفخّم", "#75B233": "إقلاب", "#78CCF9": "قلقلة", "#3B85C2": "تفخيم", "#B98C2F": "مدّ حركتان", "#E37935": "مدّ الوقف", "#EB51AA": "مدّ منفصل", "#D9453E": "مدّ متصل", "#AE2517": "مدّ لازم" },
+    q: { khilaf_harf: "خلاف حفص", idgham: "إدغام", taqlil: "تقليل", madd_badal: "مدّ البدل", raa_muraqqaqah: "راء مرققة", lam_mughallazah: "لام مغلظة", madd_leen: "مدّ اللين", silah_meem: "صلة الميم" } };
+  const Q_RULE = { m: "khilaf_harf", b: "idgham", r: "taqlil", c: "madd_badal", g: "raa_muraqqaqah", l: "lam_mughallazah", y: "madd_leen", o: "silah_meem" };
+  const legendLine = () => {
+    if (!TJA) return "";
+    const seen = new Set();
+    const items = TJA.legend.filter((x) => (seen.has(x[2]) ? false : seen.add(x[2])));
+    return `<div class="pg-lg">${items.map((x) => `<span><i style="background:${x[2]}"></i>${esc(TJA.r === "hafs" ? LG_SHORT.hafs[x[2]] || x[1] : LG_SHORT.q[Q_RULE[x[0]]] || x[1])}</span>`).join("")}</div>`;
+  };
+  let PG = null; // حالة عارض الصفحات
+  const curPageFirst = () => (PG ? (PG.byPage[PG.cur] || [])[0] : null);
+  function mountPages(h, d, r, page, start) {
+    const byPage = [];
+    d.p.forEach((arr, si) => arr.forEach((pg, ai) => { (byPage[pg] = byPage[pg] || []).push([si + 1, ai + 1]); }));
+    const N = byPage.length - 1;
+    const juzOf = (s, a) => { let j = 1; d.j.forEach((x, i) => { if (s > x[0] || (s === x[0] && a >= x[1])) j = i + 1; }); return j; };
+    const hizbOf = (s, a) => { let k = 1; (d.h || []).forEach((x, i) => { if (s > x[0] || (s === x[0] && a >= x[1])) k = i + 1; }); return k; };
+    PG = { byPage, cur: Math.min(Math.max(1, start), N), N };
+    page.innerHTML = `<div class="mx-pager" id="mxPager" dir="rtl">${Array.from({ length: N }, (_, i) => `<section class="mx-pg" data-pg="${i + 1}" aria-label="الصفحة ${ar(i + 1)}"></section>`).join("")}</div>
+      <div class="pg-nav"><button type="button" class="btn ghost" data-pg-go="-1">› السابقة</button><span id="pgNum"></span><button type="button" class="btn ghost" data-pg-go="1">التالية ‹</button></div>`;
+    const pager = document.getElementById("mxPager");
+    const slots = pager.children;
+    const fitH = () => {
+      const nav = document.querySelector(".bottom-nav");
+      const bottom = nav && getComputedStyle(nav).display !== "none" ? nav.getBoundingClientRect().height : 0;
+      const top = pager.getBoundingClientRect().top + window.scrollY;
+      pager.style.height = Math.max(360, window.innerHeight - top - bottom - 58) + "px";
+    };
+    fitH();
+    const rendered = new Set();
+    const renderPage = async (p) => {
+      if (p < 1 || p > N || rendered.has(p)) return;
+      rendered.add(p);
+      const list = byPage[p];
+      if (ls.get("mahajja-tajweed", "") === "1" && SH) {
+        try {
+          const surahs = [...new Set(list.map((x) => x[0]))];
+          if (!TJA || TJA.r !== r) TJA = await loadTajweed(r, surahs);
+          else if (r === "hafs") await Promise.all(surahs.filter((x) => !TJA.per[x]).map(async (x) => { TJA.per[x] = await load("assets/quran/tajweed/hafs/" + String(x).padStart(3, "0") + ".json"); }));
+        } catch (e) { /* بلا ألوان */ }
+      }
+      let body = "", open = false;
+      list.forEach(([s, a]) => {
+        if (a === 1) { if (open) body += "</p>"; body += surahHead(d, s, r); open = false; }
+        if (!open) { body += `<p class="mx-text">`; open = true; }
+        body += ayat(d, s, a, a);
+      });
+      if (open) body += "</p>";
+      const [fs, fa] = list[0];
+      const el = slots[p - 1];
+      el.innerHTML = `<header class="pg-h"><span>سورة ${esc(d.s[fs - 1][0])}</span><span>الجزء ${ar(juzOf(fs, fa))} · الحزب ${ar(hizbOf(fs, fa))}</span></header>
+        <div class="pg-b"><div class="pg-in">${body}</div></div>
+        <footer class="pg-f">${legendLine()}<b>${ar(p)}</b></footer>`;
+      fit(el);
+    };
+    const fit = (el) => {
+      const box = el.querySelector(".pg-b"), inner = el.querySelector(".pg-in");
+      if (!box || !inner) return;
+      let fsz = 2.2;
+      inner.style.fontSize = fsz + "rem";
+      for (let k = 0; k < 24 && inner.scrollHeight > box.clientHeight && fsz > 0.9; k++) { fsz *= 0.94; inner.style.fontSize = fsz.toFixed(3) + "rem"; }
+    };
+    const unrender = (p) => { if (rendered.has(p)) { rendered.delete(p); slots[p - 1].innerHTML = ""; } };
+    const show = (p) => {
+      PG.cur = p;
+      for (let k = p - 2; k <= p + 2; k++) renderPage(k);
+      rendered.forEach((k) => { if (Math.abs(k - p) > 4) unrender(k); });
+      const f = byPage[p][0];
+      const t = document.getElementById("mxTitle");
+      if (t) t.textContent = "سورة " + d.s[f[0] - 1][0];
+      const nn = document.getElementById("pgNum"); if (nn) nn.textContent = "صفحة " + ar(p) + " من " + ar(N);
+      ls.set("mahajja-mushaf-last", JSON.stringify({ r, s: f[0], a: f[1] }));
+    };
+    const go = (p, smooth) => { p = Math.min(Math.max(1, p), N); slots[p - 1].scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "nearest", inline: "start" }); show(p); };
+    let tm;
+    pager.addEventListener("scroll", () => {
+      clearTimeout(tm);
+      tm = setTimeout(() => { const p = Math.round(Math.abs(pager.scrollLeft) / pager.clientWidth) + 1; if (p !== PG.cur) show(p); }, 90);
+    }, { passive: true });
+    page.querySelectorAll("[data-pg-go]").forEach((b) => b.addEventListener("click", () => go(PG.cur + +b.dataset.pgGo, true)));
+    const key = (e) => { if (!document.body.contains(pager)) return document.removeEventListener("keydown", key); if (e.key === "ArrowLeft") go(PG.cur + 1, true); if (e.key === "ArrowRight") go(PG.cur - 1, true); };
+    document.addEventListener("keydown", key);
+    let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!document.body.contains(pager)) return; fitH(); rendered.forEach((k) => fit(slots[k - 1])); go(PG.cur); }, 200); });
+    requestAnimationFrame(() => go(PG.cur));
   }
   /* أسماء مجمّعة لألوان حفص (اللون الواحد قد يجمع أكثر من حكم) */
   const HAFS_GROUP = { "#B4B4B4": "ما لا يُلفظ وإدغام بلا غنّة", "#45BC73": "غنّة (إدغام بغنّة وإخفاء)", "#B98C2F": "مدّ طبيعي (حركتان)" };
@@ -406,7 +525,7 @@
   /* ================= الربط مع التطبيق ================= */
   window.MHX = {
     view(area, seg, params, h) {
-      if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, ["j", "h"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]));
+      if (area === "mushaf") return !seg[1] ? mushafIndex(h) : mushafRead(h, ["j", "h", "p"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]));
       if (area === "adhkar") return !seg[1] ? adhkarIndex(h) : adhkarCat(h, Number(seg[1]));
       if (area === "tasbih") return tasbih(h, seg[1] === "adhkar");
       return null;
@@ -415,7 +534,7 @@
       if (area === "mushaf") {
         document.querySelectorAll("[data-mx-rw]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-riwaya", b.dataset.mxRw); window.dispatchEvent(new HashChangeEvent("hashchange")); }));
         document.querySelectorAll("[data-mx-size]").forEach((b) => b.addEventListener("click", () => { ls.set("mahajja-mushaf-size", Math.min(SIZES.length - 1, Math.max(0, +ls.get("mahajja-mushaf-size", 3) + +b.dataset.mxSize))); applySize(); }));
-        return !seg[1] ? mountMushafIndex(h) : mountMushafRead(h, ["j", "h"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]), params);
+        return !seg[1] ? mountMushafIndex(h) : mountMushafRead(h, ["j", "h", "p"].includes(seg[1]) ? seg[1] : "s", Number(seg[2]), params);
       }
       if (area === "adhkar") return !seg[1] ? mountAdhkarIndex(h) : mountAdhkarCat(h, Number(seg[1]));
       if (area === "tasbih") return mountTasbih(seg[1] === "adhkar");
