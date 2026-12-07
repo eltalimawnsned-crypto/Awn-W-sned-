@@ -125,8 +125,20 @@
         <small>ورش · قالون · حفص</small>
       </span>
     </a>`;
+  const topicCount = (id) => state.series.filter((s) => s.cat === id).length + state.library.filter((i) => isAV(i) && i.cat === id).length;
   const topicCard = (t) => {
-    const n = state.series.filter((s) => s.cat === t.id).length + state.library.filter((i) => isAV(i) && i.cat === t.id).length;
+    const n = topicCount(t.id);
+    /* «الأدعية والأذكار» بلا محتوى: تفتح الأذكار (حصن المسلم) مباشرة بدل قسم فارغ مكرر */
+    if (t.id === "adhkar" && !n) return `
+    <a class="topic-card" href="#/adhkar">
+      ${coverImg(catCover(t.id))}
+      <span class="topic-body">
+        <span class="topic-ic" aria-hidden="true">${catIc(t.id)}</span>
+        <b>${esc(t.name)}</b>
+        <small>من كتاب حصن المسلم · مع عدّاد لكل ذكر</small>
+        <span class="topic-go">تصفّح ←</span>
+      </span>
+    </a>`;
     return `
     <a class="topic-card" href="#/space/${esc(t.id)}">
       ${coverImg(catCover(t.id))}
@@ -1645,6 +1657,7 @@
     if (area === "library" && !seg[1] && params.get("cat") && params.get("cat") !== "general" && topicsAll().some((t) => t.id === params.get("cat")) && !libDocs().some((i) => i.cat === params.get("cat")) && redirect("#/space/" + params.get("cat"))) return;
     if (area === "student" && seg[1] === "courses" && redirect("#/courses")) return;
     if (area === "account" && redirect("#/student")) return;
+    if (area === "space" && seg[1] === "adhkar" && !params.get("sub") && !topicCount("adhkar") && redirect("#/adhkar")) return;
 
     /* واجهة الدخول أولًا: من لم يدخل حسابه يرى الدخول/إنشاء الحساب قبل التطبيق
        (تبقى مفتوحة: ادعم المعهد، والتحقق من الشهادات، ولأعضاء الإدارة) */
