@@ -2761,3 +2761,13 @@ body.has-player .app-main, body.has-player #app { padding-bottom: 120px; }
 .qz-t-aqeedah { background: #FCE8F3; }
 .qz-t-adhkar { background: #E6F8D9; }
 .qz-t-general { background: #E9E9F3; }
+
+/* ===== فوائد وأسئلة: ثلاثة في الصف، أيقونات أصغر، والمنوّعة في الأعلى ===== */
+.qz-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.qz-tile { min-height: 112px; padding: 10px 6px; gap: 4px; border-radius: 16px; }
+.qz-em { font-size: 1.7rem; }
+.qz-tile b { font-size: .86rem; line-height: 1.45; }
+.qz-tile small { font-size: .72rem; }
+.qz-wide { margin: 0 0 12px; min-height: 0; padding: 14px 16px; }
+.qz-wide .qz-em { font-size: 1.8rem; }
+.qz-wide b { font-size: 1rem; }

@@ -610,14 +610,14 @@
   }
 
 
-  /* ================= الأسئلة الدينية والتوعوية ================= */
+  /* ================= فوائد وأسئلة (الأسئلة الدينية والتوعوية) ================= */
   /* في الملف: الخيار الأول هو الصحيح دائمًا، وتُخلط الخيارات عند العرض */
   const quizData = () => load("assets/quiz/questions.json");
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const qzBest = () => ls.json("mahajja-quiz-best", {});
   function quizIndex(h) {
     return `
-    ${h.pageHead("الأسئلة الدينية والتوعوية", "اختبروا معلوماتكم: اختاروا الإجابة، وسيظهر لكم الصواب مع توضيح مختصر.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["الأسئلة الدينية"]])}
+    ${h.pageHead("فوائد وأسئلة", "اختبروا معلوماتكم: اختاروا الإجابة، وسيظهر لكم الصواب مع توضيح مختصر.", [["الرئيسية", "#/"], ["نور بيت المسلم", "#/noor"], ["فوائد وأسئلة"]])}
     <section class="wrap section narrow mx qz">
       <div id="qzBox">${loading}</div>
     </section>`;
@@ -632,13 +632,13 @@
     /* بطاقات ملوّنة بالباستيل كالمرجع: كل قسم بلون وأيقونة خاصة به */
     const tile = (id, name, em, extra) => `<a class="qz-tile qz-t-${id}" href="#/quiz/${id}"><span class="qz-em" aria-hidden="true">${em}</span><b>${esc(name)}</b>${best[id] != null ? "<small>أفضل " + ar(best[id]) + "٪</small>" : ""}</a>`;
     const EM = { quran: "📖", sharia: "⚖️", sira: "🌙", akhlaq: "🤝", makkah: "🕋", madinah: "🕌", prophets: "🕊️", ibadat: "🤲", hadith: "📜", sahaba: "🌿", aqeedah: "💡", adhkar: "📿", general: "🧠" };
-    box.innerHTML = `<div class="qz-grid">${d.cats.map((c) => tile(c.id, c.name, EM[c.id] || "📚")).join("")}</div>
-      <a class="qz-tile qz-t-all qz-wide" href="#/quiz/all"><span class="qz-em" aria-hidden="true">✨</span><span><b>أسئلة منوّعة من كل الأقسام</b></span></a>`;
+    box.innerHTML = `<a class="qz-tile qz-t-all qz-wide" href="#/quiz/all"><span class="qz-em" aria-hidden="true">✨</span><span><b>أسئلة منوّعة من كل الأقسام</b></span></a>
+      <div class="qz-grid">${d.cats.map((c) => tile(c.id, c.name, EM[c.id] || "📚")).join("")}</div>`;
   }
   function quizPlay(h, cat) {
     return `
     <section class="wrap section narrow mx qz">
-      <div class="mx-bar">${back("#/quiz", "الأسئلة الدينية")}<b class="mx-bar-t" id="qzTitle">…</b><span class="qz-score" id="qzScore"></span></div>
+      <div class="mx-bar">${back("#/quiz", "فوائد وأسئلة")}<b class="mx-bar-t" id="qzTitle">…</b><span class="qz-score" id="qzScore"></span></div>
       <div class="qz-prog"><i id="qzProg"></i></div>
       <div id="qzBox">${loading}</div>
     </section>`;
@@ -652,7 +652,7 @@
     const pool = d.q.filter((x) => cat === "all" || x[0] === cat);
     if (!pool.length) { box.innerHTML = failed; return; }
     document.getElementById("qzTitle").textContent = c ? c.name : "أسئلة منوّعة";
-    document.title = (c ? c.name : "أسئلة منوّعة") + " — الأسئلة الدينية";
+    document.title = (c ? c.name : "أسئلة منوّعة") + " — فوائد وأسئلة";
     let qs, i, right;
     const $ = (id) => document.getElementById(id);
     const start = () => { qs = shuffle(pool); i = 0; right = 0; show(); }; // الجولة تشمل كل أسئلة القسم دون تحديد عددها
