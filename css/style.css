@@ -2462,3 +2462,4 @@ body.app-ui[data-area="home"] .site-footer .foot-bottom { margin-top: 8px !impor
 .app-ui .home-grid > section:nth-child(3) .lib-feature { border-color: color-mix(in srgb, #9C5560 62%, #fff) !important; }
 /* الأيقونات: ارتفاع موحّد وعرض حسب الرسم، في وسط البطاقة */
 .app-ui .home-grid .lib-feature .cover-img { width: auto !important; max-width: 86% !important; height: 68px !important; margin: 0 auto 4px !important; display: block; object-fit: contain !important; filter: drop-shadow(0 3px 6px rgba(41,37,74,.10)); }
+.reg-about { margin: 8px 0 0 !important; }

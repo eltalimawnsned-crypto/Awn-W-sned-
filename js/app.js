@@ -40,13 +40,10 @@
 
   /* ---------------- القوالب المشتركة ---------------- */
   /* زر «مشاركة» أعلى الصفحة (واتساب). share: عنوان الرسالة، أو [العنوان، الرابط المختصر #/…] */
+  /* المشاركة عبر واتساب في «الإعدادات» فقط؛ رأس الصفحة يحمل زر المفضلة وحده */
   const headShare = (share, fav) => {
     const favHtml = fav ? favBtn(fav) : "";
-    if (!share) return favHtml ? `<div class="ph-share-row">${favHtml}</div>` : "";
-    const [t, h] = Array.isArray(share) ? share : [share, null];
-    const url = h ? location.href.split("#")[0] + h : location.href;
-    return `<div class="ph-share-row"><a class="ph-share" href="https://wa.me/?text=${encodeURIComponent(t + "\n" + url)}" target="_blank" rel="noopener">${WA_IC} مشاركة عبر واتساب</a>
-      <button type="button" class="ph-share ph-copy" data-copy-link${h ? ` data-url="${esc(url)}"` : ""}>نسخ الرابط</button>${favHtml}</div>`;
+    return favHtml ? `<div class="ph-share-row">${favHtml}</div>` : "";
   };
   const pageHead = (title, sub, crumbs = [], share, fav) => `
     <section class="page-head">
@@ -690,13 +687,13 @@
         </form>
         <form class="form" data-form="register" data-pane="register" ${reg ? "" : "hidden"}>
           ${open ? `
-          <p class="reg-about">${esc(SITE.mission)}</p>
           <label>الاسم الكامل<input name="name" required minlength="3" autocomplete="name"></label>
           <label>رقم الهاتف<input type="tel" name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="22 33 44 55"></label>
           <label>كلمة المرور <small class="muted">(6 أحرف أو أرقام على الأقل)</small>${pwInput("password", "new-password", 'minlength="6"')}</label>
 <label class="check remember"><input type="checkbox" name="remember" checked> تذكّرني على هذا الجهاز <small class="muted">(لا تفعّله على جهاز مشترك)</small></label>
           <button class="btn block">أنشئ حسابي وابدأ ←</button>
-          <p class="muted small center-text">مجاني بالكامل · تدخل لاحقًا برقم هاتفك</p> ` : `
+          <p class="muted small center-text">مجاني بالكامل · تدخل لاحقًا برقم هاتفك</p>
+          <p class="reg-about">${esc(SITE.mission)}</p> ` : `
           <div class="empty small">التسجيل مغلق حاليًا، وسيُعلَن عن موعد فتحه.<br>يمكنك تصفّح المكتبة والدروس بحرية، ومن لديه حساب يستطيع الدخول.</div>`}
         </form>`;
   };
@@ -792,7 +789,6 @@
   const staffDevice = () => { try { return localStorage.getItem("mahajja-staff-dev") === "1" || !!localStorage.getItem("mahajja-auth-admin"); } catch (e) { return false; } };
   const moreList = () => `
     <section class="wrap section narrow more-list">
-      <div class="more-share"><button type="button" class="btn block wa-share" data-share-site>${WA_IC} شارك المنصة عبر واتساب</button></div>
       <h2 class="sub-title">المزيد</h2>
       <div class="set-group">
         ${currentStaff() || staffDevice() ? `<a class="set-row set-link" href="admin/#/overview"><span>🛡️ لوحة الإدارة<small>تظهر لأعضاء الإدارة فقط</small></span><i>‹</i></a>` : ""}
@@ -1292,11 +1288,8 @@
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } };
 
   /* ---- مشاركة عبر واتساب ونسخ الرابط ---- */
-  const shareButtons = (title) => `<div class="share-row">
-      <a class="btn block wa-share" href="https://wa.me/?text=${encodeURIComponent(title + "\n" + location.href)}" target="_blank" rel="noopener">${WA_IC} مشاركة عبر واتساب</a>
-      <button type="button" class="btn block ghost" data-copy-link>نسخ الرابط</button>
-    </div>`;
-  const shareBox = (title) => `<div class="box">${shareButtons(title)}</div>`;
+  const shareButtons = () => "";
+  const shareBox = () => "";
   const WA_IC = `<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>`;
 
   /* ---- «تابع من حيث توقفت» لكل زائر (آخر حلقة أو مادة فتحها) ---- */
@@ -1607,11 +1600,9 @@
     if (!xs.length) return "";
     const d = new Date(); const day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
     const f = xs[day % xs.length];
-    const msg = `💡 فائدة اليوم\n${f.text}${f.src ? "\n— " + f.src : ""}\n\n${location.href.split("#")[0]}`;
     return `<section class="wrap section fawaid-sec"><div class="fawaid">
       <span class="fawaid-tag">💡 فائدة اليوم</span>
       <p>${esc(f.text)}</p>${f.src ? `<small>— ${esc(f.src)}</small>` : ""}
-      <a class="ph-share" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA_IC} أرسلها لمن تحب</a>
     </div></section>`;
   }
 
