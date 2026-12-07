@@ -2414,3 +2414,8 @@ body, button, input, select, textarea, .btn { font-family: var(--font); }
 .set-share .share-row { display: grid; gap: 8px; padding: 10px; }
 .set-share .wa-share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .set-share .wa-share svg { width: 18px; height: 18px; }
+/* نصوص المربعات الأربعة كاملة دون اقتطاع */
+.app-ui .home-grid .lib-feature .lib-slogan { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; white-space: normal !important; text-overflow: clip !important; }
+.app-ui .home-grid { align-items: stretch !important; }
+.app-ui .home-grid > section { display: flex; }
+.app-ui .home-grid > section > .lib-feature { flex: 1; width: 100%; }
